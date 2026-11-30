@@ -71,8 +71,8 @@
     },
     {
       "id": "wacli",
-      "need": "Your WhatsApp chats kept as folders on your computer, and messages sent when you ask",
-      "name": "wacli",
+      "need": "Your WhatsApp, Telegram and Signal chats kept as folders on your computer, and messages sent when you ask",
+      "name": "Messages",
       "source": "https://github.com/ferdousbhai/messages-for-omarchy",
       "cli": "wacli",
       "skill": "wacli",
