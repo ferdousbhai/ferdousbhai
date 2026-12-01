@@ -19,11 +19,12 @@ set -euo pipefail
 # The catalog, written here by the site's build from content/products.json:
 #   product <id> <name> <what it's for> <command it provides> <installer URL>
 #           <links iCloud> <said once it is installed> <the question, if optional>
+#           <the SHA-256 that installer must have, where its page gives one>
 IDS=()
-declare -A NAME NEED CLI FROM LINK HINT OFFER
+declare -A NAME NEED CLI FROM LINK HINT OFFER SHA256
 product() {
   IDS+=("$1")
-  NAME[$1]=$2 NEED[$1]=$3 CLI[$1]=$4 FROM[$1]=$5 LINK[$1]=$6 HINT[$1]=$7 OFFER[$1]=$8
+  NAME[$1]=$2 NEED[$1]=$3 CLI[$1]=$4 FROM[$1]=$5 LINK[$1]=$6 HINT[$1]=$7 OFFER[$1]=$8 SHA256[$1]=${9:-}
 }
 # {products}
 
@@ -75,6 +76,12 @@ install_one() {
   if ! curl -fsSL "${FROM[$id]}" -o "$script"; then
     rm -f "$script"
     echo "Could not download ${FROM[$id]}" >&2
+    return 1
+  fi
+  # Run only the file its page was written for.
+  if [[ -n ${SHA256[$id]} && $(sha256sum < "$script" | cut -d' ' -f1) != "${SHA256[$id]}" ]]; then
+    rm -f "$script"
+    echo "${FROM[$id]} is not the file expected (its SHA-256 differs); not running it." >&2
     return 1
   fi
   CLOUDMAIL_NO_INIT=1 bash "$script" </dev/null || { rm -f "$script"; return 1; }

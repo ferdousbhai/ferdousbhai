@@ -63,6 +63,11 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   `public/img/` (with the drawn share cards in `public/img/og/` and the recorded project
   pictures and clips in `public/img/work/`) and `public/fonts/` (Geist and Geist Mono, OFL) —
   the tracked static assets
+- Install commands in `content/products.json` are the checked form: a release's `install.sh` by version, and the
+  SHA-256 it must have (`curl -fsSLO …/releases/download/vX.Y.Z/install.sh`, then `echo "<sha256>  install.sh" |
+  sha256sum -c && sudo bash install.sh`). They are the same two lines as that project's README; when a project's
+  release changes its `install.sh`, move the version and hash here too. The build refuses a piped command, and
+  `/icloud/install.sh` holds each installer it downloads to the same hash.
 - `public/_redirects` — each project's `/<slug>/install.sh` to the install script attached to that project's latest release,
   retired install paths to their replacement's script, and retired page paths to where their content moved
 - `src/worker.js` — the only script, run for `/img/work/*.mp4` alone: static assets are served

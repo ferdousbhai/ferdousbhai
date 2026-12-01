@@ -57,14 +57,25 @@ const expandProducts = (markdownText) =>
 // asks about a product with an `offer` (its question). `icloud` is the command that links the
 // iCloud sign in to a product, run as the desktop user once everything is in; `hint` is said last.
 const INSTALLER_PATH = "/icloud/install.sh";
+const CHECKED_INSTALL = /^curl -fsSLO (https:\/\/github\.com\/ferdousbhai\/[a-z0-9-]+\/releases\/download\/v[0-9.]+\/install\.sh)\necho "([0-9a-f]{64})  install\.sh" \| sha256sum -c && sudo bash install\.sh$/;
+// A product of ours with an installer gives the checked command, never a download piped into a shell
+// (the iCloud ones still do, until their installers are release files with a hash to give).
+for (const { id, install = "", third_party } of products) {
+  if (!third_party && /\|\s*(sudo\s+)?bash/.test(install.replace(/\| sha256sum -c && sudo bash install\.sh$/, "")) && id !== "icloud")
+    throw new Error(`${id} pipes a download into a shell: give the release's install.sh with its SHA-256`);
+  if (install.includes("sha256sum") && !CHECKED_INSTALL.test(install)) throw new Error(`${id}'s checked install command is not in the one form the build reads`);
+}
 const shellQuote = (text = "") => `'${text.replaceAll("'", `'\\''`)}'`;
 const installerProducts = products
   .filter((entry) => entry.install && !entry.third_party && (entry.replaces || entry.offer))
   .map((entry) => {
-    const [, script] = entry.install.match(/^curl -fsSL (https:\/\/\S+) \| sudo bash$/) ?? [];
-    const from = entry.script ?? script;
+    // A checked command names a release's install.sh and the SHA-256 it must have; this
+    // installer holds each download to the same hash before running it.
+    const [, checked, sha256] = entry.install.match(CHECKED_INSTALL) ?? [];
+    const [, piped] = entry.install.match(/^curl -fsSL (https:\/\/\S+) \| sudo bash$/) ?? [];
+    const from = entry.script ?? checked ?? piped;
     if (!from || from === SITE_URL + INSTALLER_PATH) throw new Error(`${entry.id} has no installer of its own for ${INSTALLER_PATH} to run`);
-    const fields = [entry.id, entry.name, entry.need, entry.cli, from, entry.icloud, entry.hint, entry.offer];
+    const fields = [entry.id, entry.name, entry.need, entry.cli, from, entry.icloud, entry.hint, entry.offer, entry.script ? "" : sha256];
     return `product ${fields.map(shellQuote).join(" ")}`;
   })
   .join("\n");
