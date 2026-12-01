@@ -5,7 +5,7 @@ description: Keep your iCloud on Omarchy: Mail, Calendar, Contacts, Reminders, N
 
 # iCloud for Omarchy
 
-Moving from a Mac to [Omarchy](https://omarchy.org)? Your iCloud account comes with you. Mail, Calendar, Contacts, Reminders, Notes, Photos and Find My are native apps here, each with a CLI, and iCloud Drive is a folder in your home. All of it syncs straight to iCloud, so your iPhone and the Mac you left stay in step.
+When you move from a Mac to [Omarchy](https://omarchy.org), you keep your iCloud account. Mail, Calendar, Contacts, Reminders, Notes, Photos and Find My are native apps here, each with a CLI. iCloud Drive is a folder in your home directory. All of it syncs directly with iCloud, so your iPhone and the Mac you left stay in sync.
 
 ## Install
 
@@ -13,15 +13,15 @@ One script installs all of them, then opens Apple's own sign in page once. Every
 
 {install:icloud}
 
-The first line downloads the script, so you can read it. The second runs it only if it is the file this page was written for (its SHA-256), and the script holds each app's own installer to a SHA-256 the same way, so nothing unchecked runs as root.
+The first line downloads the script, so you can read it. The second line runs the script only if its SHA-256 shows that it is the file this page was written for. The script checks each app's own installer against a SHA-256 in the same way, so nothing unchecked runs as root.
 
-Each app adds its own signed package repository, so `omarchy update` keeps it current with the rest of your system. The script is safe to run again. To install only some, name them, from `icloud` (Notes, Reminders, Photos, Find My and iCloud Drive), `cloudmail`, `cloud-calendar`, `cloud-contacts` and `recall`:
+Each app adds its own signed package repository, so `omarchy update` keeps it current with the rest of your system. The script is safe to run again. To install only some of the apps, give their names. The names are `icloud` (Notes, Reminders, Photos, Find My and iCloud Drive), `cloudmail`, `cloud-calendar`, `cloud-contacts` and `recall`. For example:
 
 ```sh
 sudo bash install-everything.sh icloud cloud-calendar
 ```
 
-It asks one question: whether to add [Recall](/recall), which lets these apps search by meaning.
+The script asks one question: whether to add [Recall](/recall), which lets these apps search by meaning.
 
 ## What replaces what {#mac}
 
@@ -42,7 +42,7 @@ The mail and calendar apps show your Google accounts in the same window, and Clo
 - Omarchy, or any Arch Linux desktop.
 - An Apple ID with Advanced Data Protection off and Access iCloud Data on the Web on.
 
-Find My asks for your Apple password now and then, as icloud.com does. Store it in the keyring once (or pipe it in, e.g. from `bw get password "Apple ID"`) and it signs itself back in:
+Find My sometimes asks for your Apple password, as icloud.com does. Store the password in the keyring once, and Find My signs itself back in. Type the password, or pipe it in (for example from `bw get password "Apple ID"`):
 
 ```sh
 icloud-session set-password
@@ -52,7 +52,7 @@ icloud-session set-password
 
 ![iCloud Notes in the Tokyo Night theme: folders, a note list, and a note with a checklist](/img/icloud-notes.webp)
 
-Your notes as Markdown files in `~/Documents/icloud-notes`, in the same folders as Apple Notes, synced both ways even while the app is closed. When both sides change the same lines, you pick a version. Sync is a Rust port of Adam Coddington's [icloud-md](https://github.com/coddingtonbear/icloud-md).
+Your notes are Markdown files in `~/Documents/icloud-notes`, in the same folders as in Apple Notes. They sync both ways, even while the app is closed. When both sides change the same lines, you pick a version. The sync is a Rust port of Adam Coddington's [icloud-md](https://github.com/coddingtonbear/icloud-md).
 
 {install:icloud icloud-notes}
 
@@ -60,7 +60,7 @@ Your notes as Markdown files in `~/Documents/icloud-notes`, in the same folders 
 
 ![iCloud Photos: albums on the left and the library grouped by month](/img/icloud-photos.webp)
 
-Browse by album and month, download originals with their Live Photos, upload photos and videos. Deleting moves to Recently Deleted, with Undo. Copy a photo to paste anywhere, or make it your wallpaper.
+Browse by album and month. Download originals with their Live Photos. Upload photos and videos. A deleted item moves to Recently Deleted, and Undo restores it. Copy a photo to paste it anywhere, or make it your wallpaper.
 
 {install:icloud icloud-photos}
 
@@ -68,39 +68,39 @@ Browse by album and month, download originals with their Live Photos, upload pho
 
 ![Find My: devices with battery and last seen on the left, and their positions on an OpenStreetMap map](/img/icloud-findmy.webp)
 
-Your devices on a map with battery, last-seen time and a trail. Play Sound and Lost Mode are in the menu.
+Find My shows your devices on a map, with battery, last-seen time and a trail. Play Sound and Lost Mode are in the menu.
 
 {install:icloud icloud-findmy}
 
 ## iCloud Drive {#drive}
 
-Not an app: a folder, `~/iCloud Drive`, kept in step with iCloud Drive both ways, like Dropbox. Open, save, rename and move files there with anything. When a file changed on both sides, both versions are kept. A file removed on one side goes to the other side's trash, so nothing is lost for good.
+iCloud Drive is not an app. It is a folder, `~/iCloud Drive`, that syncs with iCloud Drive both ways, like Dropbox. Open, save, rename and move files there with any program. When a file changed on both sides, both versions are kept. A file removed on one side goes to the trash on the other side, so nothing is lost permanently.
 
-It stays off until you turn it on, because the first sync downloads your whole Drive:
+The sync stays off until you turn it on, because the first sync downloads your whole Drive:
 
 ```sh
 icloud-drive start
 ```
 
-`icloud-drive status` says what it is doing. App folders such as Pages and Shortcuts, Pages, Numbers and Keynote documents, and folders other people shared with you are left out for now.
+`icloud-drive status` says what the sync is doing. For now, the sync leaves out app folders such as Pages and Shortcuts. It also leaves out Pages, Numbers and Keynote documents, and folders that other people shared with you.
 
 {install:icloud icloud-drive}
 
 ## Reminders {#reminders}
 
-Your iCloud Reminders lists, with due dates, notes and flags. Reminders that come due notify you while the app is closed.
+The app shows your iCloud Reminders lists, with due dates, notes and flags. A reminder that comes due notifies you, also while the app is closed.
 
 {install:icloud icloud-reminders}
 
 ## Contacts {#contacts}
 
-Your iCloud address book, and your Google contacts beside it if you add that account: search, add, edit and delete contacts, and export them as vCards. With both, Cloud Contacts can mirror them, so a contact saved on your iPhone shows up on an Android phone too. It's an app of its own, [Cloud Contacts](https://github.com/ferdousbhai/cloud-contacts), on the same iCloud sign in.
+The app shows your iCloud address book, and your Google contacts beside it if you add that account. Search, add, edit and delete contacts, and export them as vCards. With both accounts, Cloud Contacts can mirror the contacts between them, so a contact saved on your iPhone also appears on an Android phone. Contacts is a separate app, [Cloud Contacts](https://github.com/ferdousbhai/cloud-contacts), which uses the same iCloud sign in.
 
 {install:cloud-contacts}
 
 ## Mail and Calendar {#more}
 
-These live in apps of their own, because mail and invitations arrive at your other accounts too, and both use the same iCloud sign in: [Cloudmail](/cloudmail) and [Cloud Calendar](/omarchy#cloud-calendar). Each also installs alone, from its entry there.
+Mail and Calendar are separate apps, because mail and invitations also arrive at your other accounts: [Cloudmail](/cloudmail) and [Cloud Calendar](/omarchy#cloud-calendar). Both use the same iCloud sign in. Each also installs alone, from its entry there.
 
 ## Links
 

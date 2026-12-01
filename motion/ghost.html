@@ -1,7 +1,8 @@
 <!doctype html>
-<!-- ghost: the owner asks the HUD for a draft; claude has hit its limit
-     before saying anything, so Ghost hands the turn to codex, and the answer
-     arrives in the same conversation. -->
+<!-- ghost: the owner asks from the prompt at the bottom of the screen; the
+     prompt fades and the screen is theirs while the ghost works, its icon
+     breathing yellow; a ring of light round the screen's edges and a red
+     icon say the answer is ready; a click on the icon shows it. -->
 <meta charset="utf-8">
 <style>
 @font-face { font-family: "Geist Mono"; src: url("../public/fonts/GeistMono-Variable.woff2"); font-weight: 100 900; }
@@ -9,138 +10,144 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; background: #000; }
 .stage { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 0%, #1d2030 0%, #12131b 70%); font-family: "Geist", sans-serif; color: #c0caf5; }
-.hud { position: absolute; left: 130px; top: 40px; width: 1020px; height: 720px; border-radius: 20px; background: #1a1b26; border: 1px solid #2f3549; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
-.header { position: absolute; left: 32px; right: 32px; top: 22px; height: 52px; display: flex; align-items: center; gap: 16px; }
-.header .name { font-size: 32px; font-weight: 650; color: #e0e4f7; }
-.header .who { margin-left: auto; font-size: 24px; color: #737aa2; font-family: "Geist Mono", monospace; }
-.chips { position: absolute; left: 32px; top: 96px; display: flex; gap: 12px; }
-.chip { position: relative; width: 148px; height: 56px; border-radius: 12px; border: 2px solid #2f3549; background: #1f2130; display: flex; align-items: center; justify-content: center; font-family: "Geist Mono", monospace; font-size: 25px; color: #737aa2; }
-.ring { position: absolute; top: 96px; width: 148px; height: 56px; border-radius: 12px; border: 2px solid #fbbf24; box-shadow: 0 0 24px rgba(251, 191, 36, 0.35); }
-.status { position: absolute; left: 32px; top: 166px; font-size: 26px; color: #737aa2; white-space: pre; font-family: "Geist Mono", monospace; }
-.status b { font-weight: 500; }
-.rule { position: absolute; left: 0; right: 0; top: 214px; height: 1px; background: #2a2e42; }
-.me { position: absolute; right: 32px; top: 230px; max-width: 700px; padding: 18px 26px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.1); background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(249, 115, 22, 0.15) 55%, rgba(251, 113, 133, 0.1)); font-size: 31px; line-height: 1.35; color: #e0e4f7; }
-.note { position: absolute; left: 32px; top: 362px; display: flex; align-items: center; gap: 12px; font-size: 25px; color: #f7a3b3; padding: 8px 18px; border-radius: 10px; background: rgba(247, 118, 142, 0.1); border: 1px solid rgba(247, 118, 142, 0.3); font-family: "Geist Mono", monospace; }
-.note i { width: 10px; height: 10px; border-radius: 50%; background: #f7768e; }
-.reply { position: absolute; left: 32px; top: 430px; width: 900px; display: flex; gap: 18px; }
-.reply .body { font-size: 31px; line-height: 1.42; color: #c0caf5; white-space: pre-wrap; }
-.reply .body q { color: #e0e4f7; quotes: "“" "”"; }
-.reply .via { margin-top: 10px; font-size: 22px; color: #565f89; font-family: "Geist Mono", monospace; }
-.dots { position: absolute; left: 82px; top: 422px; display: flex; gap: 10px; }
-.dots i { width: 12px; height: 12px; border-radius: 50%; background: #c8dcff; }
-.composer { position: absolute; left: 32px; right: 32px; bottom: 26px; height: 72px; border-radius: 14px; border: 1px solid #2f3549; background: #16161e; display: flex; align-items: center; padding: 0 24px; font-size: 28px; color: #e0e4f7; white-space: pre; }
-.composer .ph { color: #565f89; }
-.caret { display: inline-block; width: 3px; height: 32px; margin-left: 2px; vertical-align: -6px; background: #fbbf24; }
+
+/* The desktop's own bar, along the top. */
+.top { position: absolute; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center; padding: 0 26px; gap: 14px; font-family: "Geist Mono", monospace; font-size: 22px; color: #a9b1d6; }
+.top .spaces { display: flex; gap: 10px; }
+.top .spaces i { width: 10px; height: 10px; border-radius: 50%; background: #414868; }
+.top .spaces i.on { background: #7aa2f7; }
+.top .right { margin-left: auto; display: flex; align-items: center; gap: 22px; }
+.top .dot { width: 18px; height: 18px; border-radius: 5px; border: 2px solid #565f89; }
+.ghost { width: 30px; height: 30px; display: block; }
+
+/* What the owner is working on meanwhile: an editor, its lines only shapes. */
+.work { position: absolute; left: 150px; top: 96px; width: 980px; height: 470px; border-radius: 16px; background: #1a1b26; border: 1px solid #2f3549; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); overflow: hidden; }
+.work .bar { height: 44px; border-bottom: 1px solid #2a2e42; display: flex; align-items: center; padding: 0 20px; gap: 10px; font-family: "Geist Mono", monospace; font-size: 20px; color: #565f89; }
+.work .lines { position: absolute; left: 34px; top: 78px; right: 34px; }
+.work .line { height: 14px; border-radius: 7px; background: #2a2e42; margin-bottom: 22px; }
+.work .caret { position: absolute; width: 3px; height: 26px; background: #7aa2f7; }
+
+/* Ghost's bar: what it said, and the prompt under it. */
+.panel { position: absolute; left: 200px; width: 880px; bottom: 150px; padding: 22px 26px; border-radius: 14px; background: rgba(22, 22, 30, 0.96); border: 1px solid #2f3549; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
+.panel .asked { font-family: "Geist Mono", monospace; font-size: 20px; color: #737aa2; margin-bottom: 14px; }
+.panel .said { font-size: 27px; line-height: 1.42; color: #c0caf5; }
+.panel .said b { color: #e0e4f7; font-weight: 650; }
+.panel .said ul { margin: 12px 0 0; padding: 0; list-style: none; }
+.panel .said li { padding-left: 30px; position: relative; margin-top: 8px; }
+.panel .said li::before { content: ""; position: absolute; left: 8px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: #e0af68; }
+.prompt { position: absolute; left: 200px; width: 880px; bottom: 76px; height: 62px; border-radius: 12px; border: 1px solid #e0af68; background: rgba(22, 22, 30, 0.96); display: flex; align-items: center; padding: 0 24px; font-family: "Geist Mono", monospace; font-size: 26px; color: #e0e4f7; white-space: pre; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); }
+.prompt .ph { color: #565f89; }
+.caret { display: inline-block; width: 3px; height: 30px; margin-left: 2px; vertical-align: -6px; background: #e0af68; }
+
+/* The ring of light: its colours turn, a frame keeps only the screen's
+   edges, and the outer sweep lights it from the bottom centre both ways. */
+.sweep { position: absolute; inset: 0; pointer-events: none; }
+.ring { position: absolute; inset: 0; filter: blur(6px);
+  mask-image: linear-gradient(to right, #000, transparent 54px, transparent calc(100% - 54px), #000), linear-gradient(to bottom, #000, transparent 54px, transparent calc(100% - 54px), #000);
+  mask-composite: add; }
+
+.pointer { position: absolute; width: 26px; height: 26px; }
 </style>
 <div class="stage" id="stage">
-  <div class="hud" id="hud">
-    <div class="header" id="header">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 8px rgba(251,191,36,0.6))"><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8zM9 10h.01M15 10h.01"/></svg>
-      <span class="name">Wren</span>
-      <span class="who">one conversation</span>
-    </div>
-    <div class="chips" id="chips"></div>
-    <div class="ring" id="ring"></div>
-    <div class="status" id="status"></div>
-    <div class="rule"></div>
-    <div class="me" id="me">Draft a reply to Acme about moving the launch.</div>
-    <div class="note" id="note"><i></i>claude: limit reached · codex takes the turn</div>
-    <div class="dots" id="dots"><i></i><i></i><i></i></div>
-    <div class="reply" id="reply">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px"><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8zM9 10h.01M15 10h.01"/></svg>
-      <div><div class="body" id="body"></div><div class="via" id="via">via codex</div></div>
-    </div>
-    <div class="composer" id="composer"></div>
+  <div class="work" id="work">
+    <div class="bar">notes.md</div>
+    <div class="lines" id="lines"></div>
+    <div class="caret" id="workcaret"></div>
   </div>
+  <div class="top" id="top">
+    <div class="spaces"><i class="on"></i><i></i><i></i></div>
+    <div class="right">
+      <span class="dot"></span><span class="dot"></span>
+      <svg class="ghost" id="ghost" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/><path d="M9 10h.01" id="eye1"/><path d="M15 10h.01" id="eye2"/></svg>
+      <span>Fri 14:02</span>
+    </div>
+  </div>
+  <div class="panel" id="panel">
+    <div class="asked">When does the ferry leave tomorrow?</div>
+    <div class="said">The ferry leaves at <b>09:10</b> from the north pier.<ul><li>The crossing takes 40 minutes.</li><li>Your ticket is in Notes, under Travel.</li></ul></div>
+  </div>
+  <div class="prompt" id="prompt"></div>
+  <div class="sweep" id="sweep"><div class="ring" id="ring"></div></div>
+  <svg class="pointer" id="pointer" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9.5 19z" fill="#e0e4f7" stroke="#12131b" stroke-width="1.5" stroke-linejoin="round"/></svg>
 </div>
 <script src="lib.js"></script>
 <script>
 window.CYCLE = 13;
-window.POSTER = 9.8;
+window.POSTER = 8.9;
 
-const HARNESSES = ["claude", "codex", "grok", "copilot", "opencode", "pi"];
-const ASK = "Draft a reply to Acme about moving the launch.";
-const ANSWER = 'Here is a draft:\n<q>Hi Maya, the launch moves to 14 March. Same scope, and the new plan reaches you Friday.</q>';
-const PLAIN = ANSWER.replace(/<\/?q>/g, "");
+const ASK = "When does the ferry leave tomorrow?";
 const $ = (id) => document.getElementById(id);
-const chips = HARNESSES.map((name) => {
-  const chip = document.createElement("div");
-  chip.className = "chip";
-  chip.textContent = name;
-  $("chips").append(chip);
-  return chip;
+
+// The editor's lines, each a share of the width; the last grows while the owner works on.
+const WIDTHS = [0.62, 0.84, 0.47, 0.76, 0.58, 0.3];
+const lines = WIDTHS.map(() => {
+  const line = document.createElement("div");
+  line.className = "line";
+  $("lines").append(line);
+  return line;
 });
-const chipX = (i) => 32 + i * (148 + 12);
 
-// Beats: type (1.0), send (2.9), claude tries (3.1), limit (4.4), hand-off
-// (5.5), codex answers (6.2 onward).
-const TYPE = 1.0, STEP = 0.035, SEND = TYPE + ASK.length * STEP + 0.3;
-const LIMIT = 4.4, HAND = 5.5, SPEAK = 6.2, CHAR = 0.028;
-
-// The streamed answer up to n plain characters, keeping the quote markup.
-const streamed = (n) => {
-  let out = "", seen = 0;
-  for (let i = 0; i < ANSWER.length && seen < n; i++) {
-    if (ANSWER[i] === "<") { const j = ANSWER.indexOf(">", i); out += ANSWER.slice(i, j + 1); i = j; continue; }
-    out += ANSWER[i];
-    seen++;
-  }
-  return out.includes("<q>") && !out.includes("</q>") ? out + "</q>" : out;
-};
+// Beats: type (1.0), send (2.7), the prompt fades and the ghost works
+// (2.8 to 6.0), ready (6.0): the ring and the red icon; the pointer goes to
+// the icon (7.2) and clicks (8.1); the answer is on screen (8.2 onward).
+const TYPE = 1.0, STEP = 0.04, SEND = TYPE + ASK.length * STEP + 0.3;
+const READY = 6.0, MOVE = 7.2, CLICK = 8.1, SHOW = 8.2;
+const YELLOW = "#e0af68", RED = "#f7768e", REST = "#a9b1d6";
 
 window.render = (t) => {
   cycleFade($("stage"), t, CYCLE);
+  appear($("top"), progress(t, 0.1, 0.5), 0);
+  appear($("work"), progress(t, 0.2, 0.6));
 
-  appear($("header"), progress(t, 0.2, 0.6));
-  chips.forEach((chip, i) => appear(chip, progress(t, 0.4 + i * 0.06, 0.6)));
-
-  // Composer: the question is typed, then sent into the thread.
-  const typing = t >= TYPE && t < SEND;
-  const caret = Math.floor(t * 2.4) % 2 === 0 || typing;
-  const draft = t < SEND ? typed(ASK, t, TYPE, STEP) : "";
-  $("composer").innerHTML = draft
-    ? draft + (caret ? '<span class="caret"></span>' : "")
-    : (t > 0.6 ? '<span class="ph">Ask Wren…</span>' : "");
-  appear($("composer"), progress(t, 0.6, 0.6));
-  appear($("me"), progress(t, SEND, 0.5), 16);
-
-  // claude takes the turn first, then hits its limit before any text.
-  const claudeOn = t >= SEND + 0.2 && t < LIMIT;
-  const out = t >= LIMIT;
-  const codexOn = t >= HAND;
-  chips.forEach((chip, i) => {
-    const active = (i === 0 && claudeOn) || (i === 1 && codexOn);
-    chip.style.color = active ? "#fcd34d" : i === 0 && out ? "#9a5a6a" : "#737aa2";
-    chip.style.borderColor = i === 0 && out ? "rgba(247, 118, 142, 0.45)" : "#2f3549";
-    chip.style.textDecoration = i === 0 && out ? "line-through" : "none";
-    chip.style.background = i === 0 && out ? "#181922" : active ? "rgba(251, 191, 36, 0.08)" : "#1f2130";
-    chip.style.borderStyle = i === 0 && out ? "dashed" : "solid";
+  // The owner's own work goes on while the ghost works: a line is written.
+  const writing = clamp((t - (SEND + 0.6)) / (READY - SEND - 0.9));
+  lines.forEach((line, i) => {
+    const grown = i === WIDTHS.length - 1 ? 0.04 + (WIDTHS[i] + 0.3) * writing : WIDTHS[i];
+    line.style.width = `${grown * 100}%`;
   });
-  const ringIn = progress(t, SEND + 0.2, 0.4);
-  const ringX = track([[HAND - 0.1, chipX(0)], [HAND + 0.5, chipX(1)]], t);
-  const ringDim = 1 - 0.85 * (progress(t, LIMIT, 0.2) - progress(t, HAND - 0.1, 0.3));
-  $("ring").style.left = `${ringX}px`;
-  $("ring").style.opacity = ringIn * ringDim;
-  $("ring").style.borderColor = t >= LIMIT && t < HAND ? "#f7768e" : "#fbbf24";
+  const last = lines[lines.length - 1];
+  const atWork = t > SEND + 0.5 && t < CLICK;
+  $("workcaret").style.left = `${34 + last.offsetWidth + 6}px`;
+  $("workcaret").style.top = `${78 + (WIDTHS.length - 1) * 36 - 6}px`;
+  $("workcaret").style.opacity = atWork && (t < READY || Math.floor(t * 2.4) % 2 === 0) ? 1 : 0;
 
-  let status = "";
-  if (t >= SEND + 0.2 && t < LIMIT) status = "<b style='color:#fcd34d'>claude</b> is taking the turn…";
-  else if (t >= LIMIT && t < HAND) status = "<b style='color:#f7768e'>claude</b> <span style='color:#f7a3b3'>limit reached</span>, trying codex";
-  else if (t >= HAND && t < SPEAK + PLAIN.length * CHAR) status = "<b style='color:#fcd34d'>codex</b> is answering";
-  else if (t >= HAND) status = "<b style='color:#9ece6a'>codex</b> answered · same conversation";
-  $("status").innerHTML = status;
-  $("status").style.opacity = progress(t, SEND + 0.2, 0.3);
+  // The prompt: typed into, sent, and gone while the ghost works; back with the answer.
+  const typing = t >= TYPE && t < SEND;
+  const caret = typing || Math.floor(t * 2.4) % 2 === 0;
+  const draft = t < SEND ? typed(ASK, t, TYPE, STEP) : "";
+  $("prompt").innerHTML = draft ? draft + (caret ? '<span class="caret"></span>' : "") : '<span class="ph">Ask your ghost</span>';
+  const here = clamp(Math.min(progress(t, 0.5, 0.5), 1 - progress(t, SEND + 0.1, 0.35)) + progress(t, SHOW, 0.35));
+  $("prompt").style.opacity = here;
+  $("prompt").style.transform = `translateY(${(1 - here) * 8}px)`;
+  appear($("panel"), progress(t, SHOW, 0.4), 14);
 
-  // Thinking dots while a harness holds the turn without text yet.
-  const thinking = Math.min(progress(t, SEND + 0.3, 0.3), 1 - progress(t, SPEAK - 0.1, 0.2));
-  $("dots").style.opacity = thinking;
-  [...$("dots").children].forEach((dot, i) => (dot.style.opacity = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 7 - i * 0.9))));
-  $("dots").style.top = `${t < LIMIT ? 382 : 444}px`;
+  // The icon: at rest, breathing yellow while the ghost works, red when it has answered, at rest once looked at.
+  const working = t >= SEND + 0.2 && t < READY;
+  const waiting = t >= READY && t < SHOW;
+  const breath = 0.675 + 0.325 * Math.cos((t - SEND - 0.2) * Math.PI / 0.9);
+  const colour = working ? YELLOW : waiting ? RED : REST;
+  $("ghost").style.stroke = colour;
+  $("ghost").style.fill = waiting ? RED : "none";
+  $("ghost").style.opacity = working ? breath : 1;
+  $("ghost").style.filter = waiting ? "drop-shadow(0 0 8px rgba(247,118,142,0.7))" : "none";
+  for (const eye of [$("eye1"), $("eye2")]) eye.style.stroke = waiting ? "#12131b" : colour;
 
-  appear($("note"), progress(t, LIMIT + 0.15, 0.5));
-  appear($("reply"), progress(t, SPEAK - 0.1, 0.4));
-  $("body").innerHTML = streamed(Math.floor(Math.max(0, t - SPEAK) / CHAR));
-  $("via").style.opacity = progress(t, SPEAK + PLAIN.length * CHAR, 0.5);
+  // The ring: lit from the bottom centre, its fronts run round to meet at the top; it flows, then fades.
+  const strength = track([[READY, 0], [READY + 0.4, 0.9], [READY + 3.0, 0.9], [READY + 4.4, 0]], t);
+  const half = progress(t, READY, 0.95, (x) => 1 - (1 - x) * (1 - x)) * 190;
+  $("sweep").style.opacity = strength;
+  // Once the fronts have met the ring is whole.
+  $("sweep").style.maskImage = half >= 186 ? "none" : `conic-gradient(from ${180 - half}deg at 50% 50%, transparent 0deg, #000 12deg, #000 ${Math.max(12, 2 * half - 12)}deg, transparent ${Math.max(13, 2 * half)}deg)`;
+  $("ring").style.background = `conic-gradient(from ${t * 60}deg, #e0af68, #f7768e, #bb8cc2, #7aa2f7, #e0af68, #f7768e, #bb8cc2, #7aa2f7, #e0af68)`;
+
+  // The pointer goes up to the icon and clicks it.
+  const icon = $("ghost").getBoundingClientRect();
+  const at = track([[MOVE, [760, 610]], [CLICK - 0.1, [icon.left + 12, icon.top + 16]]], t);
+  const press = 1 - 0.18 * (progress(t, CLICK - 0.05, 0.08) - progress(t, CLICK + 0.05, 0.12));
+  $("pointer").style.left = `${at[0]}px`;
+  $("pointer").style.top = `${at[1]}px`;
+  $("pointer").style.transform = `scale(${press})`;
+  $("pointer").style.opacity = Math.min(progress(t, MOVE - 0.2, 0.3), 1 - progress(t, SHOW + 0.7, 0.4));
 };
 render(window.POSTER);
 </script>

@@ -5,17 +5,17 @@ description: Search your files by meaning, locally. A native Omarchy app with a 
 
 # Recall
 
-Find files by what's in them: a scene in a photo, a passage in a document, an interval in a recording, source code by what it does. A native Omarchy search panel, a CLI and a bundled agent skill share one local engine (EmbeddingGemma 2). Files, OCR text and the index stay on your computer, and only the folders you choose are indexed: Documents and Pictures to start.
+Find files by what is in them: a scene in a photo, a passage in a document, an interval in a recording, or source code by what it does. A native Omarchy search panel, a CLI and a bundled agent skill share one local engine (EmbeddingGemma 2). Files, OCR text and the index stay on your computer. Recall indexes only the folders you choose. At the start, these are Documents and Pictures.
 
 ## Install
 
 {install:recall}
 
-For Omarchy on x86_64 and aarch64. Adds Recall's signed package repository, installs it, and sets up the desktop integration and agent skill for you; run it from a terminal on your desktop. Updates arrive with `omarchy update`. The model (about 865 MB) downloads once; first indexing takes a while.
+Recall is for Omarchy on x86_64 and aarch64. The install command adds Recall's signed package repository, installs Recall, and sets up the desktop integration and the agent skill for you. Run it from a terminal on your desktop. Updates arrive with `omarchy update`. The model (about 865 MB) downloads once. The first indexing takes some time.
 
 ## On your desktop
 
-`Super+Ctrl+Shift+F`, or the magnifying glass in the bar. Try "a screenshot showing a payment error"; prefix `code:` to search selected repositories. Enter opens a result at its page, line or interval; Ctrl+Enter reveals it in the file manager. Settings picks folders and exclusions; Pause stops background indexing.
+Press `Super+Ctrl+Shift+F`, or click the magnifying glass in the bar. Try "a screenshot showing a payment error". Put `code:` before a query to search selected repositories. Enter opens a result at its page, line or interval. Ctrl+Enter shows it in the file manager. In Settings, you pick folders and exclusions. Pause stops background indexing.
 
 ## For agents
 
@@ -33,11 +33,11 @@ recall skill install
 
 ## Details
 
-- Native Rust CLI and coordinator with a QML panel; no Python or GTK at runtime.
-- OCR uses Omarchy's Tesseract (English by default; add language packs through Omarchy, list them with `recall ocr`).
+- The CLI and the coordinator are native Rust, with a QML panel. Recall uses no Python or GTK at runtime.
+- OCR uses Omarchy's Tesseract, with English by default. Add language packs through Omarchy, and list them with `recall ocr`.
 - Audio results are matching intervals, not word-level transcripts.
-- Vulkan GPU indexing with CPU fallback; Apple Silicon uses Asahi's Honeykrisp driver, which the installer adds. Short queries run on CPU to skip GPU startup.
+- Indexing runs on the GPU through Vulkan, and falls back to the CPU. On Apple silicon, it uses Asahi's Honeykrisp driver, which the installer adds. Short queries run on the CPU to skip GPU startup.
 
 ## Open source
 
-[Source and releases](https://github.com/ferdousbhai/recall-for-omarchy), MIT. Based on [Recall by pdstn12](https://github.com/pdstn12/Recall), inspired by [DigUp by Abdur Rahim](https://github.com/ARahim3/DigUp).
+[Source and releases](https://github.com/ferdousbhai/recall-for-omarchy), MIT. It is based on [Recall by pdstn12](https://github.com/pdstn12/Recall), and inspired by [DigUp by Abdur Rahim](https://github.com/ARahim3/DigUp).
