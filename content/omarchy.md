@@ -1,6 +1,6 @@
 ---
 title: Omarchy apps
-description: Every Omarchy app I make, each with its one line install: Ghost, iCloud, Cloudmail, Recall and more.
+description: Every Omarchy app I make, each with its install command: Ghost, iCloud for Omarchy, Cloudmail, Recall and others.
 ---
 
 # Omarchy apps

@@ -1,6 +1,6 @@
 ---
 title: Recall
-description: Search your files by meaning, locally. A native Omarchy app with a CLI and bundled skill so agents can search too.
+description: Search your files by meaning, on your computer. Recall is a native Omarchy app with a CLI and a skill, so your agents can search too.
 ---
 
 # Recall

@@ -1,6 +1,6 @@
 ---
 title: Lastbook
-description: An offline survival library for Omarchy. Manuals, videos, encyclopedias and a world map, all on your computer, for you and for your AI agents.
+description: An offline survival library for Omarchy. It holds manuals, videos, encyclopedias and a world map on your computer. You and your AI agents can search it.
 ---
 
 # Lastbook
