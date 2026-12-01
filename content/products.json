@@ -52,8 +52,8 @@
       "source": "https://github.com/ferdousbhai/icloud-for-omarchy",
       "cli": "icloud-session",
       "skill": "icloud",
-      "install": "curl -fsSLO https://github.com/ferdousbhai/icloud-for-omarchy/releases/download/v0.15.0/install-everything.sh\necho \"b871c1bf21904cd410670a4ae68a7c6230293de4ca90a87141e91e25fd9ea8c5  install-everything.sh\" | sha256sum -c && sudo bash install-everything.sh",
-      "alone": "curl -fsSLO https://github.com/ferdousbhai/icloud-for-omarchy/releases/download/v0.14.0/install.sh\necho \"d8565a78a62dda37c4b5f8a49cc7909ba5858dc302bc4aaca69646f8ab691292  install.sh\" | sha256sum -c && sudo bash install.sh",
+      "install": "curl -fsSLO https://github.com/ferdousbhai/icloud-for-omarchy/releases/download/v0.15.1/install-everything.sh\necho \"2cf944f0320d346edde539863d86c8d4ad5f8dbe8a719f6ee3b67e47187bcf5c  install-everything.sh\" | sha256sum -c && sudo bash install-everything.sh",
+      "alone": "curl -fsSLO https://github.com/ferdousbhai/icloud-for-omarchy/releases/download/v0.15.1/install.sh\necho \"f29c8437689072603c92cce18e13ec3b89a878d24f02307e8406287b3de7bbb8  install.sh\" | sha256sum -c && sudo bash install.sh",
       "site": "/icloud",
       "replaces": "Notes, Reminders, Photos, Find My and iCloud Drive",
       "note": "it also installs Cloudmail, Cloud Calendar and Cloud Contacts, with one sign in for all; [one app alone](https://ferdousbhai.com/icloud#notes)"
