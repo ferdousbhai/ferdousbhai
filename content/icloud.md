@@ -9,14 +9,16 @@ Moving from a Mac to [Omarchy](https://omarchy.org)? Your iCloud account comes w
 
 ## Install
 
-One command installs all of them, then opens Apple's own sign in page once. Every app uses that one sign in.
+One script installs all of them, then opens Apple's own sign in page once. Every app uses that one sign in.
 
 {install:icloud}
 
-Each app adds its own signed package repository, so `omarchy update` keeps it current with the rest of your system. The command is safe to run again, and you can [read the script](https://ferdousbhai.com/icloud/install.sh) first. To install only some, name them, from `icloud` (Notes, Reminders, Photos, Find My and iCloud Drive), `cloudmail`, `cloud-calendar`, `cloud-contacts` and `recall`:
+The first line downloads the script, so you can read it. The second runs it only if it is the file this page was written for (its SHA-256), and the script holds each app's own installer to a SHA-256 the same way, so nothing unchecked runs as root.
+
+Each app adds its own signed package repository, so `omarchy update` keeps it current with the rest of your system. The script is safe to run again. To install only some, name them, from `icloud` (Notes, Reminders, Photos, Find My and iCloud Drive), `cloudmail`, `cloud-calendar`, `cloud-contacts` and `recall`:
 
 ```sh
-curl -fsSL https://ferdousbhai.com/icloud/install.sh | sudo bash -s -- icloud cloud-calendar
+sudo bash install-everything.sh icloud cloud-calendar
 ```
 
 It asks one question: whether to add [Recall](/recall), which lets these apps search by meaning.
@@ -52,9 +54,7 @@ icloud-session set-password
 
 Your notes as Markdown files in `~/Documents/icloud-notes`, in the same folders as Apple Notes, synced both ways even while the app is closed. When both sides change the same lines, you pick a version. Sync is a Rust port of Adam Coddington's [icloud-md](https://github.com/coddingtonbear/icloud-md).
 
-```sh
-curl -fsSL https://ferdousbhai.com/icloud-notes/install.sh | sudo bash
-```
+{install:icloud icloud-notes}
 
 ## Photos {#photos}
 
@@ -62,9 +62,7 @@ curl -fsSL https://ferdousbhai.com/icloud-notes/install.sh | sudo bash
 
 Browse by album and month, download originals with their Live Photos, upload photos and videos. Deleting moves to Recently Deleted, with Undo. Copy a photo to paste anywhere, or make it your wallpaper.
 
-```sh
-curl -fsSL https://ferdousbhai.com/icloud-photos/install.sh | sudo bash
-```
+{install:icloud icloud-photos}
 
 ## Find My {#findmy}
 
@@ -72,9 +70,7 @@ curl -fsSL https://ferdousbhai.com/icloud-photos/install.sh | sudo bash
 
 Your devices on a map with battery, last-seen time and a trail. Play Sound and Lost Mode are in the menu.
 
-```sh
-curl -fsSL https://ferdousbhai.com/icloud-findmy/install.sh | sudo bash
-```
+{install:icloud icloud-findmy}
 
 ## iCloud Drive {#drive}
 
@@ -88,17 +84,13 @@ icloud-drive start
 
 `icloud-drive status` says what it is doing. App folders such as Pages and Shortcuts, Pages, Numbers and Keynote documents, and folders other people shared with you are left out for now.
 
-```sh
-curl -fsSL https://ferdousbhai.com/icloud-drive/install.sh | sudo bash
-```
+{install:icloud icloud-drive}
 
 ## Reminders {#reminders}
 
 Your iCloud Reminders lists, with due dates, notes and flags. Reminders that come due notify you while the app is closed.
 
-```sh
-curl -fsSL https://ferdousbhai.com/icloud-reminders/install.sh | sudo bash
-```
+{install:icloud icloud-reminders}
 
 ## Contacts {#contacts}
 
@@ -114,4 +106,4 @@ These live in apps of their own, because mail and invitations arrive at your oth
 
 - [Source and issues](https://github.com/ferdousbhai/icloud-for-omarchy)
 - [Releases](https://github.com/ferdousbhai/icloud-for-omarchy/releases)
-- The install scripts, to read before running: [everything](https://ferdousbhai.com/icloud/install.sh), [Notes, Reminders, Photos, Find My and iCloud Drive](https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install.sh), [Notes](https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-notes.sh), [Photos](https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-photos.sh), [Find My](https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-findmy.sh), [iCloud Drive](https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-drive.sh), [Reminders](https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-reminders.sh), [Cloud Contacts](https://github.com/ferdousbhai/cloud-contacts/releases/latest/download/install.sh)
+- The install scripts' source: [everything](https://github.com/ferdousbhai/icloud-for-omarchy/blob/main/install-everything.sh), [Notes, Reminders, Photos, Find My and iCloud Drive](https://github.com/ferdousbhai/icloud-for-omarchy/blob/main/install.sh), [Cloud Contacts](https://github.com/ferdousbhai/cloud-contacts/blob/main/packaging/repo/install.sh)

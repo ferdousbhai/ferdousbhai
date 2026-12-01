@@ -29,11 +29,14 @@ const readContent = (file) => {
 // install it (Ghost's ghost-products skill keeps a copy for agents; see AGENTS.md). On a page, a
 // line `{install:<id>}` becomes that product's install command, and `{omarchy-apps}` the whole
 // list (in the catalog's order; third-party ones are for agents only), in the html and the
-// markdown twin alike.
+// markdown twin alike. `{install:<id> <packages>}` is the product's `alone` command with those
+// packages named: iCloud for Omarchy's own installer, for one of its apps (its `install` is the
+// one for every iCloud app, the other projects' too).
 const products = JSON.parse(readFileSync(contentDir + "products.json", "utf8")).products;
-const installBlock = (id) => {
-  const install = products.find((entry) => entry.id === id)?.install;
-  if (!install) throw new Error(`content/products.json has no install command for "${id}"`);
+const installBlock = (id, packages) => {
+  const entry = products.find((entry) => entry.id === id);
+  const install = packages ? entry?.alone && `${entry.alone} ${packages}` : entry?.install;
+  if (!install) throw new Error(`content/products.json has no ${packages ? "`alone`" : "install"} command for "${id}"`);
   return "```sh\n" + install + "\n```";
 };
 // A note starts lowercase, to follow the command in Ghost's table; here it is its own sentence.
@@ -48,40 +51,21 @@ const appsMarkdown = products
   .join("\n\n");
 const expandProducts = (markdownText) =>
   markdownText
-    .replace(/^\{install:([a-z0-9-]+)\}$/gm, (_, id) => installBlock(id))
+    .replace(/^\{install:([a-z0-9-]+)(?: ([a-z0-9- ]+))?\}$/gm, (_, id, packages) => installBlock(id, packages))
     .replace(/^\{omarchy-apps\}$/gm, () => appsMarkdown);
 
-// /icloud/install.sh is iCloud on Omarchy in one run: scripts/icloud-install.sh with the catalog
-// written in. It installs every product that `replaces` a Mac app, by that product's own installer
-// (the address in its one-liner, or `script` where the one-liner is this installer itself), and
-// asks about a product with an `offer` (its question). `icloud` is the command that links the
-// iCloud sign in to a product, run as the desktop user once everything is in; `hint` is said last.
-const INSTALLER_PATH = "/icloud/install.sh";
-const CHECKED_INSTALL = /^curl -fsSLO (https:\/\/github\.com\/ferdousbhai\/[a-z0-9-]+\/releases\/download\/v[0-9.]+\/install\.sh)\necho "([0-9a-f]{64})  install\.sh" \| sha256sum -c && sudo bash install\.sh$/;
-// A product of ours with an installer gives the checked command, never a download piped into a shell
-// (the iCloud ones still do, until their installers are release files with a hash to give).
-for (const { id, install = "", third_party } of products) {
-  if (!third_party && /\|\s*(sudo\s+)?bash/.test(install.replace(/\| sha256sum -c && sudo bash install\.sh$/, "")) && id !== "icloud")
-    throw new Error(`${id} pipes a download into a shell: give the release's install.sh with its SHA-256`);
-  if (install.includes("sha256sum") && !CHECKED_INSTALL.test(install)) throw new Error(`${id}'s checked install command is not in the one form the build reads`);
+// A product of ours with an installer gives the checked command, never a download piped into a
+// shell: one release's install.sh (or iCloud for Omarchy's install-everything.sh) by its version,
+// then the SHA-256 it must have, which alone runs it.
+const CHECKED_INSTALL = /^curl -fsSLO https:\/\/github\.com\/ferdousbhai\/[a-z0-9-]+\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/(install(?:-everything)?\.sh)\necho "[0-9a-f]{64}  \1" \| sha256sum -c && sudo bash \1$/;
+for (const { id, install = "", alone, third_party } of products) {
+  for (const command of [install, alone ?? ""]) {
+    if (!third_party && /\|\s*(sudo\s+)?bash/.test(command.replace(/\| sha256sum -c && sudo bash install[a-z-]*\.sh$/, "")))
+      throw new Error(`${id} pipes a download into a shell: give the release's install.sh with its SHA-256`);
+    if ((command.includes("sha256sum") || command === alone) && !CHECKED_INSTALL.test(command))
+      throw new Error(`${id}'s checked install command is not in the one form the build reads`);
+  }
 }
-const shellQuote = (text = "") => `'${text.replaceAll("'", `'\\''`)}'`;
-const installerProducts = products
-  .filter((entry) => entry.install && !entry.third_party && (entry.replaces || entry.offer))
-  .map((entry) => {
-    // A checked command names a release's install.sh and the SHA-256 it must have; this
-    // installer holds each download to the same hash before running it.
-    const [, checked, sha256] = entry.install.match(CHECKED_INSTALL) ?? [];
-    const [, piped] = entry.install.match(/^curl -fsSL (https:\/\/\S+) \| sudo bash$/) ?? [];
-    const from = entry.script ?? checked ?? piped;
-    if (!from || from === SITE_URL + INSTALLER_PATH) throw new Error(`${entry.id} has no installer of its own for ${INSTALLER_PATH} to run`);
-    const fields = [entry.id, entry.name, entry.need, entry.cli, from, entry.icloud, entry.hint, entry.offer, entry.script ? "" : sha256];
-    return `product ${fields.map(shellQuote).join(" ")}`;
-  })
-  .join("\n");
-const installerTemplate = readFileSync(repositoryRoot + "scripts/icloud-install.sh", "utf8");
-if (!installerTemplate.includes("\n# {products}\n")) throw new Error("scripts/icloud-install.sh has no `# {products}` line");
-const icloudInstaller = installerTemplate.replace("\n# {products}\n", () => `\n${installerProducts}\n`);
 
 const { meta, markdown } = readContent("index.md");
 const pages = readdirSync(contentDir)
@@ -91,13 +75,14 @@ const pages = readdirSync(contentDir)
     return { path: `/${file.slice(0, -3)}`, ...page, markdown: expandProducts(page.markdown) };
   });
 
-// Every install command through this site needs its redirect to the release's script, except the
-// one script the site writes itself, which a redirect would hide.
+// Every install command through this site needs its redirect to the release's script. So does
+// /icloud/install.sh, which the build wrote until iCloud for Omarchy's releases carried it: the
+// address is in posts and READMEs.
 const redirects = readFileSync(publicDir + "_redirects", "utf8");
-if (redirects.includes(`\n${INSTALLER_PATH} `)) throw new Error(`public/_redirects redirects ${INSTALLER_PATH}, which the build writes`);
+if (!redirects.includes("\n/icloud/install.sh ")) throw new Error("public/_redirects does not redirect /icloud/install.sh, which older pages give");
 for (const { id, install = "" } of products) {
   const [, slug] = install.match(/https:\/\/ferdousbhai\.com\/([a-z0-9-]+)\/install\.sh/) ?? [];
-  if (slug && `/${slug}/install.sh` !== INSTALLER_PATH && !redirects.includes(`\n/${slug}/install.sh `))
+  if (slug && !redirects.includes(`\n/${slug}/install.sh `))
     throw new Error(`${id} installs from /${slug}/install.sh, which public/_redirects does not redirect`);
 }
 
@@ -866,9 +851,6 @@ const generatedFiles = {
 
 ${routeHeaders}
 
-${INSTALLER_PATH}
-  Content-Type: text/plain; charset=utf-8
-
 /favicon.svg
   Cache-Control: public, max-age=604800
 
@@ -899,9 +881,6 @@ for (const route of routes) {
   generatedFiles[`${stem(route.path)}.html`] = shell(route);
   generatedFiles[`${stem(route.path)}.md`] = route.markdown;
 }
-
-mkdirSync(publicDir + "icloud", { recursive: true });
-generatedFiles[INSTALLER_PATH.slice(1)] = icloudInstaller;
 
 for (const [name, content] of Object.entries(generatedFiles)) {
   writeFileSync(publicDir + name, content);

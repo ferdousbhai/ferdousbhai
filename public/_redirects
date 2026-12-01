@@ -1,7 +1,8 @@
-# The install one-liner on each project's page names this site, so the command
-# reads as ours and survives a repo move. Each script is an asset of that
-# project's latest release, the copy that release was verified with, not the
-# branch head behind GitHub's raw-file cache. Ghost's own path is Omarchy's
+# The pages give each project's install command by its release on GitHub, with
+# the SHA-256 the script must have. These are the addresses earlier pages,
+# posts and READMEs gave, kept working: each goes to the script attached to
+# that project's latest release, the copy that release was verified with, not
+# the branch head behind GitHub's raw-file cache. Ghost's own path is Omarchy's
 # package repository; its script installs the latest release ahead of it.
 /icloud-notes/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-notes.sh 302
 /icloud-findmy/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-findmy.sh 302
@@ -9,9 +10,10 @@
 /icloud-drive/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-drive.sh 302
 /icloud-reminders/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-reminders.sh 302
 /icloud-contacts/install.sh https://github.com/ferdousbhai/cloud-contacts/releases/latest/download/install.sh 302
-# /icloud/install.sh is not here: the build writes it (scripts/icloud-install.sh), the one
-# installer for every iCloud app. Its first address was /omarchy/install.sh.
-/omarchy/install.sh /icloud/install.sh 302
+# The one installer for every iCloud app. This site's build wrote it until 2026-12; it is now
+# install-everything.sh in iCloud for Omarchy's releases. Its first address was /omarchy/install.sh.
+/icloud/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-everything.sh 302
+/omarchy/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-everything.sh 302
 /recall/install.sh https://github.com/ferdousbhai/recall-for-omarchy/releases/latest/download/install.sh 302
 /cloudmail/install.sh https://github.com/ferdousbhai/cloud-mail/releases/latest/download/install.sh 302
 /cloud-calendar/install.sh https://github.com/ferdousbhai/cloud-calendar/releases/latest/download/install.sh 302

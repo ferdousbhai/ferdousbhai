@@ -15,11 +15,7 @@ omarchy pkg add ghost
 
 Then [turn it on for your login](https://github.com/ferdousbhai/ghost/blob/master/docs/getting-started.md).
 
-Omarchy's package repository can take a day to carry a new release. For the latest now, run this as yourself; it installs the same package and turns Ghost on, and `omarchy update` keeps it current afterwards:
-
-```sh
-curl -fsSL https://ferdousbhai.com/ghost/install.sh | bash
-```
+Omarchy's package repository can take a day to carry a new release. For the latest now, the [getting started guide](https://github.com/ferdousbhai/ghost/blob/master/docs/getting-started.md) gives the two lines that download that release's installer and run it only if its SHA-256 matches; it installs the same package and turns Ghost on, and `omarchy update` keeps it current.
 
 Ghost needs a model on your machine: a GGUF file and `llama-server`. The getting started guide covers both.
 

@@ -27,17 +27,13 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   page, install command). A page line `{install:<id>}` becomes that product's install command and
   `{omarchy-apps}` the list on `/omarchy` (third-party entries are for agents only); the build fails
   when an install command through this site has no `/<slug>/install.sh` line in `_redirects`.
-  A product with `replaces` (the Mac apps it stands in for) is installed by the iCloud installer,
-  which asks about one with an `offer` (the question); `icloud` is the command that links the
-  iCloud sign in to it, `hint` a line said once it is in, and `script` its own installer where its
-  one-liner is the iCloud installer itself.
+  `replaces` names the Mac apps a product stands in for, and `icloud` the command that links the
+  iCloud sign in to it. iCloud for Omarchy's `install` is `install-everything.sh` of its releases
+  (every iCloud app, the other projects' too; that script, not this site, holds what it installs),
+  and its `alone` is its own `install.sh`: a page line `{install:icloud icloud-notes}` becomes that
+  command with the package named.
   Ghost's `packages/daemon/src/products.json` (shown by `ghost help products`) is a copy for agents: change this one, then copy
   it there. Its `host` entry is Ghost itself, which that guide's table skips.
-- `scripts/icloud-install.sh` — the iCloud installer: every iCloud app in one run. The build writes
-  the catalog over its `# {products}` line and serves it at `/icloud/install.sh` (generated,
-  gitignored; `_redirects` must not redirect that path). It runs each product's own installer,
-  then as the desktop user signs in to iCloud once and links it to each app. No repository or
-  signing logic of its own.
 - `motion/<slug>.html` — a project's clip as a scene: a 1280×800 stage whose `render(t)` sets
   everything from the time alone (helpers in `motion/lib.js`, model in `motion/keep-going.html`).
   The recorded clips and posters in `public/img/work/` are tracked; the repo no longer has a
@@ -66,9 +62,10 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
 - Install commands in `content/products.json` are the checked form: a release's `install.sh` by version, and the
   SHA-256 it must have (`curl -fsSLO …/releases/download/vX.Y.Z/install.sh`, then `echo "<sha256>  install.sh" |
   sha256sum -c && sudo bash install.sh`). They are the same two lines as that project's README; when a project's
-  release changes its `install.sh`, move the version and hash here too. The build refuses a piped command, and
-  `/icloud/install.sh` holds each installer it downloads to the same hash.
-- `public/_redirects` — each project's `/<slug>/install.sh` to the install script attached to that project's latest release,
+  release changes its `install.sh`, move the version and hash here too (for iCloud for Omarchy, `install` follows
+  its `install-everything.sh` and `alone` its `install.sh`). The build refuses a piped command.
+- `public/_redirects` — each project's `/<slug>/install.sh` (the address earlier pages gave) to the install script attached to that project's latest release,
+  `/icloud/install.sh`, which the build wrote until 2026-12, to `install-everything.sh` of iCloud for Omarchy's latest release,
   retired install paths to their replacement's script, and retired page paths to where their content moved
 - `src/worker.js` — the only script, run for `/img/work/*.mp4` alone: static assets are served
   without byte ranges, and Safari plays video only from a server that answers a Range request
