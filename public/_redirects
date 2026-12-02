@@ -1,8 +1,7 @@
-# The pages give each project's install command by its release on GitHub, with
-# the SHA-256 the script must have. These are the addresses earlier pages,
-# posts and READMEs gave, kept working: each goes to the script attached to
-# that project's latest release, the copy that release was verified with, not
-# the branch head behind GitHub's raw-file cache. Ghost's own path is Omarchy's
+# Each project's install command is its address here, piped into a shell: each goes to the script
+# attached to that project's latest release (the copy that release was verified with, not the branch
+# head behind GitHub's raw-file cache), so a new release needs no edit on this site. Older addresses
+# that earlier pages, posts and READMEs gave stay working too. Ghost's own path is Omarchy's
 # package repository; its script installs the latest release ahead of it.
 /icloud-notes/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-notes.sh 302
 /icloud-findmy/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-findmy.sh 302
@@ -24,6 +23,7 @@
 # Messages was wacli (WhatsApp only) until 2026-11-28; its first address stays, for the posts and
 # READMEs that carry it.
 /wacli/install.sh https://github.com/ferdousbhai/messages-for-omarchy/releases/latest/download/install.sh 302
+/omacloud/install.sh https://github.com/ferdousbhai/omacloud/releases/latest/download/install.sh 302
 /keep-going/install.sh https://github.com/ferdousbhai/keep-going/releases/latest/download/install.sh 302
 /lastbook/install.sh https://github.com/ferdousbhai/lastbook-for-omarchy/releases/latest/download/install.sh 302
 /ghost/install.sh https://github.com/ferdousbhai/ghost/releases/latest/download/install.sh 302

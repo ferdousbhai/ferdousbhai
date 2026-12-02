@@ -13,15 +13,13 @@ One script installs all of them, then opens Apple's own sign in page once. Every
 
 {install:icloud}
 
-The first line downloads the script, so you can read it. The second line runs the script only if its SHA-256 shows that it is the file this page was written for. The script checks each app's own installer against a SHA-256 in the same way, so nothing unchecked runs as root.
-
-Each app adds its own signed package repository, so `omarchy update` keeps it current with the rest of your system. The script is safe to run again. To install only some of the apps, give their names. The names are `icloud` (Notes, Reminders, Photos, Find My and iCloud Drive), `cloudmail`, `cloud-calendar`, `cloud-contacts` and `recall`. For example:
+It installs the latest release of each app. Each app adds its own signed package repository, so `omarchy update` keeps it current with the rest of your system. The script is safe to run again. To install only some of the apps, give their names. The names are `icloud` (Notes, Reminders, Photos, Find My and iCloud Drive), `cloudmail`, `cloud-calendar`, `cloud-contacts` and `recall`. For example:
 
 ```sh
-sudo bash install-everything.sh icloud cloud-calendar
+curl -fsSL https://ferdousbhai.com/icloud/install.sh | sudo bash -s -- icloud cloud-calendar
 ```
 
-The script asks one question: whether to add [Recall](/recall), which lets these apps search by meaning.
+Run this way, the script asks nothing and leaves out [Recall](/recall), which lets these apps search by meaning. To add it, run the command again with `-s -- recall`.
 
 ## What replaces what {#mac}
 

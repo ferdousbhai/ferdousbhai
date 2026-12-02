@@ -29,13 +29,13 @@ const readContent = (file) => {
 // install it (Ghost's ghost-products skill keeps a copy for agents; see AGENTS.md). On a page, a
 // line `{install:<id>}` becomes that product's install command, and `{omarchy-apps}` the whole
 // list (in the catalog's order; third-party ones are for agents only), in the html and the
-// markdown twin alike. `{install:<id> <packages>}` is the product's `alone` command with those
-// packages named: iCloud for Omarchy's own installer, for one of its apps (its `install` is the
-// one for every iCloud app, the other projects' too).
+// markdown twin alike. `{install:<id> <package>}` is the product's `alone` command with `{package}`
+// in it replaced by that package: one iCloud app's own installer, or one Messages package (iCloud for
+// Omarchy's `install` is the one for every iCloud app, the other projects' too).
 const products = JSON.parse(readFileSync(contentDir + "products.json", "utf8")).products;
 const installBlock = (id, packages) => {
   const entry = products.find((entry) => entry.id === id);
-  const install = packages ? entry?.alone && `${entry.alone} ${packages}` : entry?.install;
+  const install = packages ? entry?.alone?.includes("{package}") && entry.alone.replace("{package}", packages) : entry?.install;
   if (!install) throw new Error(`content/products.json has no ${packages ? "`alone`" : "install"} command for "${id}"`);
   return "```sh\n" + install + "\n```";
 };
@@ -54,16 +54,15 @@ const expandProducts = (markdownText) =>
     .replace(/^\{install:([a-z0-9-]+)(?: ([a-z0-9- ]+))?\}$/gm, (_, id, packages) => installBlock(id, packages))
     .replace(/^\{omarchy-apps\}$/gm, () => appsMarkdown);
 
-// A product of ours with an installer gives the checked command, never a download piped into a
-// shell: one release's install.sh (or iCloud for Omarchy's install-everything.sh) by its version,
-// then the SHA-256 it must have, which alone runs it.
-const CHECKED_INSTALL = /^curl -fsSLO https:\/\/github\.com\/ferdousbhai\/[a-z0-9-]+\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/(install(?:-everything)?\.sh)\necho "[0-9a-f]{64}  \1" \| sha256sum -c && sudo bash \1$/;
+// A product of ours with an installer gives one command that always installs the latest release: its
+// address on this site, which public/_redirects sends to the script attached to the project's latest
+// release (checked below), piped into a shell. So a release never needs an edit here.
+const OWN_INSTALL = /^curl -fsSL https:\/\/ferdousbhai\.com\/([a-z0-9-]+|\{package\})\/install\.sh \| sudo bash( -s -- \{package\})?$/;
 for (const { id, install = "", alone, third_party } of products) {
   for (const command of [install, alone ?? ""]) {
-    if (!third_party && /\|\s*(sudo\s+)?bash/.test(command.replace(/\| sha256sum -c && sudo bash install[a-z-]*\.sh$/, "")))
-      throw new Error(`${id} pipes a download into a shell: give the release's install.sh with its SHA-256`);
-    if ((command.includes("sha256sum") || command === alone) && !CHECKED_INSTALL.test(command))
-      throw new Error(`${id}'s checked install command is not in the one form the build reads`);
+    if (third_party || !command.includes("install.sh")) continue;
+    if (!OWN_INSTALL.test(command))
+      throw new Error(`${id}'s install command is not \`curl -fsSL https://ferdousbhai.com/<slug>/install.sh | sudo bash\``);
   }
 }
 

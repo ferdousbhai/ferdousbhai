@@ -13,10 +13,10 @@ One script installs the three messengers and the app.
 
 {install:messages}
 
-The first line downloads the script, so you can read it. The second line runs the script only if its SHA-256 shows that it is the file this page was written for, so nothing unchecked runs as root. It adds one signed package repository, and `omarchy update` keeps everything current with the rest of your system. To install only some, give their names: `wacli` (WhatsApp), `tgcli` (Telegram), `sigcli` (Signal) and `messages` (the app). For example:
+It installs the latest release and adds one signed package repository, so `omarchy update` keeps everything current with the rest of your system. To install only some, give their names: `wacli` (WhatsApp), `tgcli` (Telegram), `sigcli` (Signal) and `messages` (the app). For example:
 
 ```sh
-sudo bash install.sh tgcli messages
+curl -fsSL https://ferdousbhai.com/messages/install.sh | sudo bash -s -- tgcli messages
 ```
 
 Then link each messenger once and keep it saving in the background. Shown for Telegram; the same lines with `wacli` or `sigcli`:
