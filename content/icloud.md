@@ -35,7 +35,7 @@ The script asks one question: whether to add [Recall](/recall), which lets these
 - iCloud Drive: [the `~/iCloud Drive` folder](#drive)
 - AirDrop: [Omdrop](https://github.com/brentkearney/omdrop-plugin), a separate project with its own install
 
-The mail and calendar apps show your Google accounts in the same window, and Cloudmail adds mail on your own domains. Messages, Passwords and Safari sync have no replacement here yet.
+The mail and calendar apps show your Google accounts in the same window, and Cloudmail adds mail on your own domains. [Messages](/messages) brings WhatsApp, Telegram and Signal into one window, though not iMessage. Passwords and Safari sync have no replacement here yet.
 
 ## Requirements
 

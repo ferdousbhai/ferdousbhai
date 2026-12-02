@@ -16,6 +16,7 @@ summary: Personal site of Ferdous. Software projects: {projects}.
 - [iCloud for Omarchy](https://ferdousbhai.com/icloud): Keep your iCloud when you move from a Mac to Omarchy: mail, calendar, contacts, reminders, notes, photos, Find My and iCloud Drive, on one sign in.
 - [Omacloud](https://omacloud.computer): Your files and settings on every Omarchy computer, end-to-end encrypted, in storage that you own.
 - [Cloudmail](https://ferdousbhai.com/cloudmail): Email for people and organizations on their own domains, plus Gmail, iCloud Mail and HEY.
+- [Messages](https://ferdousbhai.com/messages): WhatsApp, Telegram and Signal in one window, with every chat saved as a plain folder on your computer.
 
 ### Web apps
 
