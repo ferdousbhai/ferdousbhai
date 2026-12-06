@@ -45,6 +45,10 @@ cloudmail setup you@yourdomain.com
 
 Instead of `setup`, run `cloudmail connect '<invite link>'` to join someone's Cloudmail.
 
+## Without the command line {#deploy}
+
+[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/ferdousbhai/cloud-mail/tree/main/worker) copies Cloudmail into your GitHub and deploys it to your own Cloudflare account. Open the Worker's address, sign in to Cloudflare there, and it sets up your domain's mail and its web client at `mail.<your domain>`. The Worker is yours: nothing runs on this site, and the sign-in passes through here only on its way back to your Worker.
+
 ## From the terminal
 
 `cloudmail` (or `cmail`) does everything the app does and answers in JSON when its output is piped. `cloudmail agent-guide` explains all of it.

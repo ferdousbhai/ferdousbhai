@@ -66,6 +66,9 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
 - `public/_redirects` — each project's `/<slug>/install.sh` (the address earlier pages gave) to the install script attached to that project's latest release,
   `/icloud/install.sh`, which the build wrote until 2026-12, to `install-everything.sh` of iCloud for Omarchy's latest release,
   retired install paths to their replacement's script, and retired page paths to where their content moved
+- `public/cloudmail-oauth/index.html` and `public/cloudmail-oauth.js` — Cloudmail's Cloudflare OAuth redirect
+  page (its registered client's one redirect URL), which hands the code on to the person's own Worker and never to
+  this site's server. They are copies of cloud-mail's `site/`: change them there, then copy them here
 - `src/worker.js` — the only script, run for `/img/work/*.mp4` alone: static assets are served
   without byte ranges, and Safari plays video only from a server that answers a Range request
   with 206, so it slices the clip. Everything else is served by the assets directly.
