@@ -13,15 +13,13 @@
     },
     {
       "id": "cloudmail",
-      "need": "Email on your own domains, with Gmail, iCloud Mail and HEY alongside",
+      "need": "Email on your own domains, through Cloudflare",
       "name": "Cloudmail",
       "source": "https://github.com/ferdousbhai/cloud-mail",
       "cli": "cloudmail",
       "skill": "cloudmail",
       "install": "curl -fsSL https://ferdousbhai.com/cloudmail/install.sh | sudo bash",
-      "site": "/cloudmail",
-      "replaces": "Mail",
-      "icloud": "cloudmail account add icloud"
+      "site": "/cloudmail"
     },
     {
       "id": "cloud-calendar",

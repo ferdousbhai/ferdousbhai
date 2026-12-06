@@ -23,7 +23,7 @@ Run this way, the script asks nothing and leaves out [Recall](/recall), which le
 
 ## What replaces what {#mac}
 
-- Mail: [Cloudmail](/cloudmail)
+- Mail: iCloud Mail is becoming a command of these apps, in their next release. [Cloudmail](/cloudmail) is now only for mail on your own domains.
 - Calendar: [Cloud Calendar](/omarchy#cloud-calendar)
 - Contacts: [Contacts](#contacts)
 - Reminders: [Reminders](#reminders)
@@ -33,7 +33,7 @@ Run this way, the script asks nothing and leaves out [Recall](/recall), which le
 - iCloud Drive: [the `~/iCloud Drive` folder](#drive)
 - AirDrop: [Omdrop](https://github.com/brentkearney/omdrop-plugin), a separate project with its own install
 
-The mail and calendar apps show your Google accounts in the same window, and Cloudmail adds mail on your own domains. [Messages](/messages) brings WhatsApp, Telegram and Signal into one window, though not iMessage. Passwords and Safari sync have no replacement here yet.
+The calendar app shows your Google calendars in the same window. [Messages](/messages) brings WhatsApp, Telegram and Signal into one window, though not iMessage. Passwords and Safari sync have no replacement here yet.
 
 ## Requirements
 
@@ -98,7 +98,7 @@ The app shows your iCloud address book, and your Google contacts beside it if yo
 
 ## Mail and Calendar {#more}
 
-Mail and Calendar are separate apps, because mail and invitations also arrive at your other accounts: [Cloudmail](/cloudmail) and [Cloud Calendar](/omarchy#cloud-calendar). Both use the same iCloud sign in. Each also installs alone, from its entry there.
+Calendar is a separate app, [Cloud Calendar](/omarchy#cloud-calendar), on the same iCloud sign in; it also installs alone, from its entry there. iCloud Mail is becoming a command of these apps in their next release; [Cloudmail](/cloudmail), which showed it until its 0.10.1, is now only for mail on your own domains.
 
 ## Links
 

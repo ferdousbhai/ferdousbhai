@@ -1,11 +1,13 @@
 ---
 title: Cloudmail
-description: Email for people and organizations on their own domains, run from their own Cloudflare account, plus Gmail, iCloud Mail and HEY.
+description: Email for people and organizations on their own domains, run from their own Cloudflare account.
 ---
 
 # Cloudmail
 
-Cloudmail is email on your own domains, run from your own [Cloudflare](https://www.cloudflare.com) account. There is no mail server to maintain, and there is no one in between. Gmail, iCloud Mail and HEY are in the same app. The app also works with those accounts alone, without a domain or a Cloudflare account. Cloudmail is a native Omarchy app, with a CLI that any agent can use.
+Cloudmail is email on your own domains, run from your own [Cloudflare](https://www.cloudflare.com) account. There is no mail server to maintain, and there is no one in between.
+
+Cloudmail is only for mail on your own domains. For Gmail use Google's [`gws`](https://github.com/googleworkspace/cli), for HEY its own [`hey`](https://github.com/basecamp/hey-cli), and for iCloud Mail [iCloud for Omarchy](/icloud), which is getting it. Cloudmail is a native Omarchy app, with a CLI that any agent can use.
 
 ![Cloudmail in the Tokyo Night theme: the sidebar, an inbox of four conversations, and an open receipt](/img/cloudmail-inbox.webp)
 
@@ -16,8 +18,6 @@ The app follows your Omarchy theme. It is made for the keyboard: `j`/`k` move, `
 ![The Screener: two new senders, each with Yes and No](/img/cloudmail-screener.webp)
 
 A new sender's first email waits in the Screener. Yes lets their mail into your Inbox from then on. No keeps their mail out from then on. Cloudmail lets in the people you write to automatically. Spoofed mail cannot use an earlier Yes.
-
-Gmail and iCloud Mail get the same Screener. Cloudmail stores the decisions in the accounts themselves (Gmail filters, iCloud Mail rules), so a sender you refused also stays out of the Inbox on your phone. HEY keeps its own Screener.
 
 Addresses such as `support@` can skip the Screener. One Cloudmail serves several domains, and replies go out from the address the mail was sent to.
 
@@ -35,8 +35,6 @@ The install command adds the signed package repository and its key, then install
 
 {install:cloudmail}
 
-[One command](/icloud) installs Cloudmail together with the iCloud notes, photos, calendar, contacts and reminders apps. Use it if you come from a Mac.
-
 Then, for your own domain:
 
 ```sh
@@ -45,7 +43,7 @@ cloudmail setup you@yourdomain.com
 
 `setup` signs you in to Cloudflare, creates everything in your account and turns on sending and receiving. The API token stays on your computer and in your account. If the domain already receives mail elsewhere, `setup` asks before it moves that mail. `--forward-to` copies mail to your old inbox during the switch. An address that ends in `:direct` skips the Screener.
 
-Instead of `setup`, run `cloudmail connect '<invite link>'` to join someone's Cloudmail, or `cloudmail account add gmail|icloud|hey` for those accounts.
+Instead of `setup`, run `cloudmail connect '<invite link>'` to join someone's Cloudmail.
 
 ## From the terminal
 
@@ -60,7 +58,7 @@ cloudmail reply <thread-id> -m "Sounds good."
 ## Requirements
 
 - The app needs Omarchy or any Arch Linux desktop. The CLI runs anywhere Rust does.
-- Your own domains need DNS on Cloudflare, and Workers Paid to send to any address (receiving is free). You do not need these for Gmail, iCloud Mail or HEY alone, or when someone invited you.
+- Your own domains need DNS on Cloudflare, and Workers Paid to send to any address (receiving is free). You do not need these when someone invited you.
 
 ## Links
 
