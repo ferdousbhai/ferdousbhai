@@ -5,11 +5,11 @@ description: Cloudmail runs on your computer and in your own Cloudflare account.
 
 # Cloudmail privacy policy
 
-Cloudmail is software you run yourself: a command-line tool and desktop app on your computer, and a mail service deployed to your own Cloudflare account. Last updated 18 October 2026.
+Cloudmail is software you run yourself: a command-line tool and desktop app on your computer, and a mail service deployed to your own Cloudflare account. Last updated 6 December 2026.
 
 ## The short version
 
-Cloudmail's developer runs no servers that receive, store or process your email. Your mail, contacts and sign-in credentials stay on your computer and in the accounts you connect (Cloudflare, and optionally Google, iCloud or HEY). Nothing is sold, shared, or used for advertising or to train AI models.
+Cloudmail's developer runs no servers that receive, store or process your email. Your mail, contacts and sign-in credentials stay on your computer and in your own Cloudflare account. Nothing is sold, shared, or used for advertising or to train AI models.
 
 ## Your own mail service
 
@@ -19,23 +19,9 @@ Cloudmail's developer runs no servers that receive, store or process your email.
 
 If someone invites you to their Cloudmail, their Cloudflare account receives and stores your mail. You sign in with a token kept in your computer's keyring. The app and the API show each person only their own mail. But the person who invited you owns that Cloudflare account and can read what is stored there. When you leave, ask them to remove you and your mail.
 
-## Gmail, if you connect it {#google}
+## Gmail, iCloud Mail and HEY {#google}
 
-`cloudmail account add gmail` opens a Google sign-in in your browser, where you grant Cloudmail access to your Gmail. The sign-in token is stored on your computer, and Cloudmail connects to Google directly from there.
-
-Cloudmail uses this access only to do what you ask of it in the app or the command line: list, read and search your mail, show attachments, send and reply, archive, label and mark mail read or unread, and keep your Screener's decisions. It keeps those decisions as Gmail filters that it creates and marks with its own hidden labels. It never reads or changes your other filters or settings. Your Gmail data is never sent to the developer or any third party. It is stored only on your own computer, and in your own Cloudflare account only if you forward mail there yourself. It is not used for advertising or to train AI models. No person reads it.
-
-Cloudmail's use and transfer of information received from Google APIs to any other app will adhere to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
-
-To disconnect, run `cloudmail account remove gmail` and remove Cloudmail's access at [myaccount.google.com/permissions](https://myaccount.google.com/permissions).
-
-## iCloud Mail, if you connect it
-
-Cloudmail reaches iCloud Mail through the iCloud sign-in that icloud-session keeps on your computer. Cloudmail never sees your Apple password. As with Gmail, it uses that access only to do what you ask. It keeps your Screener's decisions as iCloud Mail rules that it creates, named "Cloudmail Screener". It does not change your other rules. iCloud data stays between your computer and Apple. To disconnect, run `cloudmail account remove icloud`.
-
-## HEY, if you connect it
-
-Cloudmail runs HEY's own command-line tool, which is signed in to your HEY account on your computer. Cloudmail uses that tool only to do what you ask. HEY data stays between your computer and HEY. To disconnect, run `cloudmail account remove hey`.
+Cloudmail before 0.10.0 could also show a Gmail, iCloud Mail or HEY account. Since 0.10.0 it does not: it asks for no access to them and holds no sign-in for them. If you connected Gmail to an earlier version, remove its access at [myaccount.google.com/permissions](https://myaccount.google.com/permissions).
 
 ## Contact
 

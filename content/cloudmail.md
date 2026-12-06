@@ -7,7 +7,7 @@ description: Email for people and organizations on their own domains, run from t
 
 Cloudmail is email on your own domains, run from your own [Cloudflare](https://www.cloudflare.com) account. There is no mail server to maintain, and there is no one in between.
 
-Cloudmail is only for mail on your own domains. For Gmail use Google's [`gws`](https://github.com/googleworkspace/cli), for HEY its own [`hey`](https://github.com/basecamp/hey-cli), and for iCloud Mail [iCloud for Omarchy](/icloud), which is getting it. Cloudmail is a native Omarchy app, with a CLI that any agent can use.
+Cloudmail is only for mail on your own domains. For Gmail use Google's own [`gwscli`](https://developers.google.com/workspace/guides/workspace-cli), for HEY its own [`hey`](https://github.com/basecamp/hey-cli), and for iCloud Mail the `icloud` command of [iCloud for Omarchy](/icloud#command). Cloudmail is a native Omarchy app, with a CLI that any agent can use.
 
 ![Cloudmail in the Tokyo Night theme: the sidebar, an inbox of four conversations, and an open receipt](/img/cloudmail-inbox.webp)
 

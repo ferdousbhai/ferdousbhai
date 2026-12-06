@@ -26,9 +26,8 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
 - `content/products.json` — the one catalog of the Omarchy products (id, what it's for, source,
   page, install command). A page line `{install:<id>}` becomes that product's install command and
   `{omarchy-apps}` the list on `/omarchy` (third-party entries are for agents only).
-  `replaces` names the Mac apps a product stands in for, and `icloud` the command that links the
-  iCloud sign in to it. iCloud for Omarchy's `install` is `/icloud/install.sh`, which is `install-everything.sh` of its
-  releases (every iCloud app, the other projects' too; that script, not this site, holds what it
+  `replaces` names the Mac apps a product stands in for. iCloud for Omarchy's `install` is `/icloud/install.sh`, which is `install-everything.sh` of its
+  releases (every iCloud app, and Recall when asked; that script, not this site, holds what it
   installs), and its `alone` is one app's own installer: a page line `{install:icloud icloud-notes}`
   becomes `/icloud-notes/install.sh`.
   Ghost's `packages/daemon/src/products.json` (shown by `ghost help products`) is a copy for agents: change this one, then copy

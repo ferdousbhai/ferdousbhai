@@ -8,15 +8,17 @@
 /icloud-photos/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-photos.sh 302
 /icloud-drive/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-drive.sh 302
 /icloud-reminders/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-reminders.sh 302
-/icloud-contacts/install.sh https://github.com/ferdousbhai/cloud-contacts/releases/latest/download/install.sh 302
 # The one installer for every iCloud app. This site's build wrote it until 2026-12; it is now
 # install-everything.sh in iCloud for Omarchy's releases. Its first address was /omarchy/install.sh.
 /icloud/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-everything.sh 302
 /omarchy/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-everything.sh 302
 /recall/install.sh https://github.com/ferdousbhai/recall-for-omarchy/releases/latest/download/install.sh 302
 /cloudmail/install.sh https://github.com/ferdousbhai/cloud-mail/releases/latest/download/install.sh 302
-/cloud-calendar/install.sh https://github.com/ferdousbhai/cloud-calendar/releases/latest/download/install.sh 302
-/cloud-contacts/install.sh https://github.com/ferdousbhai/cloud-contacts/releases/latest/download/install.sh 302
+# Cloud Calendar and Cloud Contacts were retired for the icloud command (2026-12-06), as the Contacts
+# app before them was.
+/cloud-calendar/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install.sh 302
+/cloud-contacts/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install.sh 302
+/icloud-contacts/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install.sh 302
 # Cloud Tasks was retired for iCloud Reminders (2026-11-14).
 /cloud-tasks/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-reminders.sh 302
 /messages/install.sh https://github.com/ferdousbhai/messages-for-omarchy/releases/latest/download/install.sh 302
