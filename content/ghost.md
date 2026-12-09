@@ -12,11 +12,13 @@ Ghost is for that part. It lives in the [Omarchy](https://omarchy.org) bar, one 
 ## Why not just Claude Code {#why}
 
 - You don't open a terminal or a project. Press a key in any window, type or dictate, and go back to what you were doing; the icon in the bar turns red when it has an answer.
-- It knows what came in. Ghost can watch your mail, WhatsApp, calendar and reminders, and tells you what arrived with your next message. Once a day it can look over your messages, mail, reminders and GitHub for what needs you.
+- Long work runs in the background. Anything over a minute goes to a worker, which can run Claude Code, Codex or Antigravity unattended, and the prompt is yours again. The bar shows how many workers are running.
+- It knows what came in. Ghost can watch your mail, WhatsApp, calendar and reminders, and tells you what arrived with your next message.
+- A daily review, if you turn it on. It goes through your messages, mail, reminders, calendar and GitHub for what waits on you, and fixes what it can before telling you: a failed CI run or a review comment becomes a fix on a new branch, tested and committed, never pushed.
 - It's one conversation that never resets. What it learns goes into Markdown notes in your Documents, so you can read and fix its memory.
 - Your data can stay on your computer. On a local model, your mail and chats never leave the machine. Or pick a cloud model with `ghost model cloud`; Ghost never picks one for you.
 - It connects your accounts for you. At the first chat it offers to connect what you use: iCloud, Google, HEY, WhatsApp, Telegram, Signal and GitHub. Passwords go into a terminal window it can't read.
-- It answers from your phone too, over your own Tailscale.
+- It answers from your phone too, through [summonghost.com](https://summonghost.com) over your own Tailscale.
 
 Before it sends anything to another person, spends money or deletes something for good, it says what it's about to do and waits for your yes.
 
