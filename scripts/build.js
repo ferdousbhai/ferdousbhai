@@ -26,12 +26,13 @@ const readContent = (file) => {
 };
 
 // content/products.json is the one catalog of the Omarchy products: what each is for and how to
-// install it (Ghost's ghost-products skill keeps a copy for agents; see AGENTS.md). On a page, a
-// line `{install:<id>}` becomes that product's install command, and `{omarchy-apps}` the whole
-// list (in the catalog's order; third-party ones are for agents only), in the html and the
-// markdown twin alike. `{install:<id> <package>}` is the product's `alone` command with `{package}`
-// in it replaced by that package: one iCloud app's own installer, or one Messages package (iCloud for
-// Omarchy's `install` is the one for every iCloud app, the other projects' too).
+// install it (Ghost's packages/daemon/src/products.json, shown by `ghost help products`, is a copy
+// for agents; see AGENTS.md). On a page, a line `{install:<id>}` becomes that product's install
+// command, and `{omarchy-apps}` the whole list (in the catalog's order; third-party ones are for
+// agents only), in the html and the markdown twin alike. `{install:<id> <package>}` is the
+// product's `alone` command with `{package}` in it replaced by that package: one iCloud app's own
+// installer, or one Messages package (iCloud for Omarchy's `install` is the one for every iCloud
+// app, the other projects' too).
 const products = JSON.parse(readFileSync(contentDir + "products.json", "utf8")).products;
 const installBlock = (id, packages) => {
   const entry = products.find((entry) => entry.id === id);
