@@ -24,9 +24,7 @@ Before it sends anything to another person, spends money or deletes something fo
 
 ## Install {#app}
 
-```sh
-omarchy pkg add ghost
-```
+{install:ghost}
 
 Then [turn it on for your login](https://github.com/ferdousbhai/ghost/blob/master/docs/getting-started.md).
 
