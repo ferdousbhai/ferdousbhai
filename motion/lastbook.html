@@ -1,0 +1,312 @@
+<!doctype html>
+<!-- lastbook: with no internet, "treat a burn" finds three manuals, each with
+     its page; the first opens at page 38 with the step marked; then the map
+     shows the nearest medical help, pharmacy and drinking water. -->
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Geist Mono"; src: url("../public/fonts/GeistMono-Variable.woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist"; src: url("../public/fonts/Geist-Variable.woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; background: #000; }
+.stage { position: absolute; inset: 0; background: radial-gradient(120% 100% at 15% 0%, #26221a 0%, #161618 48%, #0b0b0c 100%); font-family: "Geist Mono", monospace; color: #e6e6e9; }
+.window { position: absolute; left: 40px; top: 40px; width: 1200px; height: 720px; border-radius: 20px; background: #0e0e10; border: 1px solid #34343a; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+
+.header { position: absolute; left: 0; right: 0; top: 0; height: 64px; border-bottom: 1px solid #34343a; }
+.tools { position: absolute; left: 22px; top: 0; height: 64px; display: flex; align-items: center; gap: 22px; }
+.tools svg { width: 28px; height: 28px; }
+.htitle { position: absolute; left: 316px; right: 0; top: 0; height: 64px; }
+.htitle span { position: absolute; left: 0; right: 0; top: 16px; text-align: center; font-size: 26px; font-weight: 650; }
+
+.side { position: absolute; left: 0; top: 64px; bottom: 0; width: 316px; border-right: 1px solid #34343a; }
+.sel { position: absolute; left: 10px; width: 296px; height: 56px; border-radius: 6px; background: #39310e; }
+.item { position: absolute; left: 10px; width: 296px; height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 16px; font-size: 26px; white-space: nowrap; color: #e6e6e9; }
+.item svg { flex: none; width: 28px; height: 28px; }
+.foot { position: absolute; left: 26px; bottom: 26px; display: flex; align-items: center; gap: 14px; font-size: 25px; color: #d4d4d8; white-space: nowrap; }
+.foot .icon { position: relative; width: 30px; height: 30px; }
+.foot svg { position: absolute; inset: 0; width: 30px; height: 30px; }
+.foot .ring { position: absolute; left: -9px; top: -9px; width: 48px; height: 48px; border-radius: 50%; border: 3px solid #ffd60a; opacity: 0; }
+
+.main { position: absolute; left: 316px; top: 64px; right: 0; bottom: 0; overflow: hidden; }
+.layer { position: absolute; inset: 0; }
+.field { position: absolute; left: 36px; right: 36px; top: 28px; height: 78px; border-radius: 8px; background: #161618; border: 2px solid #3d3d43; display: flex; align-items: center; gap: 18px; padding: 0 22px; }
+.field svg { flex: none; width: 32px; height: 32px; }
+.query { font-size: 34px; white-space: pre; color: #f2f2f4; }
+.query i { font-style: normal; color: #6e6e74; font-size: 30px; }
+.caret { display: inline-block; width: 3px; height: 38px; margin-left: 2px; vertical-align: -7px; background: #f2f2f4; }
+.label { position: absolute; left: 38px; top: 128px; font-size: 24px; font-weight: 650; color: #bbbbbd; }
+.card { position: absolute; left: 36px; right: 36px; height: 124px; border-radius: 8px; border: 2px solid #2a2a2f; padding: 18px 22px; overflow: hidden; }
+.card .r1 { display: flex; align-items: baseline; gap: 20px; white-space: nowrap; }
+.card b { font-size: 29px; font-weight: 700; color: #ececef; }
+.card .meta { margin-left: auto; font-size: 24px; color: #9a9aa0; }
+.card em { font-style: normal; font-weight: 650; color: #ffd60a; background: rgba(255, 214, 10, 0.13); border-radius: 7px; padding: 1px 10px; margin-left: 4px; }
+.card .ex { margin-top: 14px; font-size: 25px; color: #bbbbbd; white-space: nowrap; }
+.card .ex strong { color: #ececef; font-weight: 700; }
+
+.paper { position: absolute; left: 36px; right: 36px; top: 226px; height: 520px; border-radius: 4px; background: #fff; color: #26262b; font-family: "Geist", sans-serif; padding: 26px 40px; box-shadow: 0 2px 14px rgba(0, 0, 0, 0.45); }
+.paper .run { display: flex; justify-content: space-between; font-size: 20px; color: #8a8a90; letter-spacing: 0.04em; }
+.paper h3 { margin: 22px 0 18px; font-size: 36px; font-weight: 750; letter-spacing: -0.01em; }
+.paper p { margin: 0 0 14px; font-size: 27px; line-height: 1.32; }
+.paper .hl { background-image: linear-gradient(rgba(255, 214, 10, 0.55), rgba(255, 214, 10, 0.55)); background-repeat: no-repeat; background-size: 0% 100%; border-radius: 3px; }
+.paper .ln { height: 14px; border-radius: 7px; background: #e2e2e5; margin: 20px 0 0; }
+
+.map { position: absolute; inset: 0; }
+.map svg.streets { position: absolute; inset: 0; }
+.pin { position: absolute; width: 0; height: 0; }
+.pin .ring { position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; border-radius: 50%; border: 3px solid #ffd60a; }
+.pin .dot { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: #ffd60a; border: 5px solid #0e0e10; box-shadow: 0 0 0 3px #ffd60a; }
+.mark { position: absolute; width: 0; height: 0; }
+.mark .ring { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; border-radius: 50%; border: 3px solid; }
+.mark .dot { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 27px; font-weight: 800; border: 3px solid #0e0e10; }
+.panel { position: absolute; right: 0; top: 0; bottom: 0; width: 430px; background: #121214; border-left: 1px solid #34343a; padding: 30px 28px; }
+.panel h4 { margin: 0 0 22px; font-size: 29px; font-weight: 700; }
+.help { display: flex; align-items: center; gap: 16px; height: 74px; border-top: 1px solid #26262b; white-space: nowrap; }
+.help .dot { flex: none; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; }
+.help span { font-size: 26px; }
+.help small { margin-left: auto; font-size: 25px; color: #ffd60a; font-weight: 600; }
+.danger { background: #e5534b; color: #fff; }
+.calm { background: #ffd60a; color: #0e0e10; }
+</style>
+<div class="stage" id="stage">
+  <div class="window">
+    <div class="header">
+      <div class="tools" id="tools">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffd60a" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="back"><path d="M15 5l-7 7 7 7"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#55555a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </div>
+      <div class="htitle"><span id="hSearch">Search</span><span id="hMap">Map</span></div>
+    </div>
+
+    <div class="side">
+      <div class="sel" id="sel"></div>
+      <div id="nav"></div>
+      <div class="foot" id="foot">
+        <div class="icon"><div class="ring" id="offRing"></div><svg viewBox="0 0 24 24" fill="none" stroke="#ffd60a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 18H17a4 4 0 0 0 1.3-7.8A6 6 0 0 0 8 7.6"/><path d="M5.2 9.6A4.3 4.3 0 0 0 7 18"/><path d="M3 3l18 18"/></svg></div>
+        Works offline
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="layer" id="search">
+        <div class="field" id="field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#9a9aa0" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+          <div class="query" id="query"></div>
+        </div>
+        <div class="label" id="label">Most relevant pages</div>
+        <div id="cards"></div>
+        <div class="paper" id="paper">
+          <div class="run"><span>CHAPTER 4 · BURNS</span><span>38</span></div>
+          <h3>Treating a burn</h3>
+          <p><span class="hl" id="hl">1. Cool the burn in running water for 20 minutes.</span></p>
+          <p>2. Take off rings or tight clothing near it.</p>
+          <p>3. Cover it loosely with a clean, dry cloth.</p>
+          <p>4. Get help for large or deep burns.</p>
+          <div class="ln" style="width:92%"></div>
+          <div class="ln" style="width:78%"></div>
+        </div>
+      </div>
+
+      <div class="layer map" id="map">
+        <svg class="streets" viewBox="0 0 884 656" width="884" height="656">
+          <rect width="884" height="656" fill="#111114"/>
+          <rect x="16" y="16" width="214" height="168" rx="10" fill="#14201a"/>
+          <g fill="#18181c">
+            <rect x="262" y="16" width="92" height="68" rx="4"/><rect x="386" y="16" width="98" height="68" rx="4"/><rect x="516" y="16" width="98" height="68" rx="4"/><rect x="646" y="16" width="98" height="68" rx="4"/><rect x="776" y="16" width="92" height="68" rx="4"/><rect x="262" y="116" width="92" height="68" rx="4"/><rect x="386" y="116" width="98" height="68" rx="4"/>
+            <rect x="516" y="116" width="98" height="68" rx="4"/><rect x="646" y="116" width="98" height="68" rx="4"/><rect x="776" y="116" width="92" height="68" rx="4"/><rect x="16" y="216" width="88" height="68" rx="4"/><rect x="136" y="216" width="94" height="68" rx="4"/><rect x="262" y="216" width="92" height="68" rx="4"/><rect x="386" y="216" width="98" height="68" rx="4"/>
+            <rect x="516" y="216" width="98" height="68" rx="4"/><rect x="646" y="216" width="98" height="68" rx="4"/><rect x="776" y="216" width="92" height="68" rx="4"/><rect x="16" y="316" width="88" height="68" rx="4"/><rect x="136" y="316" width="94" height="68" rx="4"/><rect x="262" y="316" width="92" height="68" rx="4"/><rect x="386" y="316" width="98" height="68" rx="4"/>
+            <rect x="516" y="316" width="98" height="68" rx="4"/><rect x="646" y="316" width="98" height="68" rx="4"/><rect x="776" y="316" width="92" height="68" rx="4"/>
+          </g>
+          <path d="M-20 520 C120 476 230 566 390 528 C540 492 650 452 904 484" stroke="#172230" stroke-width="56" fill="none"/>
+          <g stroke="#232328" stroke-width="9" fill="none" stroke-linecap="round">
+            <path d="M0 100 H884"/><path d="M0 300 H884"/><path d="M0 400 H884"/><path d="M0 620 H884"/>
+            <path d="M120 200 V400"/><path d="M370 0 V400"/><path d="M500 0 V400"/><path d="M630 0 V400"/><path d="M760 0 V400"/>
+            <path d="M120 600 V656"/><path d="M500 600 V656"/>
+          </g>
+          <g stroke="#38383f" stroke-width="16" fill="none" stroke-linecap="round">
+            <path d="M246 0 V656"/><path d="M0 200 H884"/>
+          </g>
+        </svg>
+        <div class="pin" id="pin"><div class="ring" id="pinRing"></div><div class="dot"></div></div>
+        <div id="marks"></div>
+        <div class="panel" id="panel">
+          <h4 id="helpHead">Nearest help</h4>
+          <div id="helps"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="lib.js"></script>
+<script>
+window.CYCLE = 13;
+window.POSTER = 7.4;
+
+const $ = (id) => document.getElementById(id);
+const YELLOW = [255, 214, 10], LIGHT = [230, 230, 233];
+const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",")})`;
+
+// The sidebar, as the app has it: one selection that moves between screens.
+const ICONS = {
+  Search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+  Guides: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/>',
+  Library: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/>',
+  Encyclopedias: '<path d="M3 5h6a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H21z"/>',
+  Videos: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+  Map: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  Saved: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="currentColor"/>',
+};
+const NAV = ["Search", "Guides", "Library", "Encyclopedias", "Videos", "Map", "Saved"];
+const navY = (i) => 20 + i * 58 + (i >= 6 ? 18 : 0);
+const nav = NAV.map((name, i) => {
+  const item = document.createElement("div");
+  item.className = "item";
+  item.style.top = `${navY(i)}px`;
+  item.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>${name}`;
+  $("nav").append(item);
+  return item;
+});
+
+// Three manuals answer, each with its page.
+const QUERY = "treat a burn";
+const RESULTS = [
+  ["Field First Aid Manual", "Relief Press", "38", "Cool the <strong>burn</strong> in running water for 20 minutes."],
+  ["Home Health Handbook", "Health Press", "112", "Cover a <strong>burn</strong> loosely with a clean, dry cloth."],
+  ["Camp Safety Guide", "Trail School", "9", "Never put ice, butter or oil on a <strong>burn</strong>."],
+];
+const CARD_Y = (i) => 170 + i * 138;
+const cards = RESULTS.map(([title, pub, page, ex], i) => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.style.top = `${CARD_Y(i)}px`;
+  card.innerHTML = `<div class="r1"><b>${title}</b><span class="meta">${pub} · <em>page ${page}</em></span></div><div class="ex">${ex}</div>`;
+  $("cards").append(card);
+  return card;
+});
+
+// The nearest help around the pin: drawn on the map and listed beside it.
+const PIN = [246, 300];
+const HELP = [
+  ["H", "Medical help", "600 m", "danger", [408, 62], 9.75],
+  ["+", "Pharmacy", "400 m", "danger", [60, 436], 10.1],
+  ["W", "Drinking water", "200 m", "calm", [370, 246], 10.45],
+];
+const marks = HELP.map(([letter, , , kind, [x, y]]) => {
+  const mark = document.createElement("div");
+  mark.className = "mark";
+  mark.style.left = `${x}px`;
+  mark.style.top = `${y}px`;
+  mark.innerHTML = `<div class="ring" style="border-color:${kind === "danger" ? "#e5534b" : "#ffd60a"}"></div><div class="dot ${kind}">${letter}</div>`;
+  $("marks").append(mark);
+  return mark;
+});
+const helps = HELP.map(([letter, name, far, kind]) => {
+  const row = document.createElement("div");
+  row.className = "help";
+  row.innerHTML = `<div class="dot ${kind}">${letter}</div><span>${name}</span><small>${far}</small>`;
+  $("helps").append(row);
+  return row;
+});
+
+// Entrances beside appear(): sidebar rows slide from the left, marks pop.
+const slide = (el, k) => {
+  el.style.opacity = k;
+  el.style.transform = `translateX(${(1 - k) * -10}px)`;
+  el.style.filter = k >= 1 ? "none" : `blur(${(1 - k) * 4}px)`;
+};
+const pop = (el, k) => {
+  el.style.opacity = k;
+  el.style.transform = `scale(${0.85 + 0.15 * k})`;
+  el.style.filter = k >= 1 ? "none" : `blur(${(1 - k) * 4}px)`;
+};
+// One ring that grows and fades from `start`, over `dur` seconds.
+const ring = (el, t, start, dur = 1.1, to = 2.2) => {
+  const p = clamp((t - start) / dur);
+  el.style.opacity = p > 0 && p < 1 ? 0.7 * (1 - p) : 0;
+  el.style.transform = `scale(${1 + (to - 1) * easeOut(p)})`;
+};
+
+const T_TYPE = 1.2, STEP = 0.07, T_RESULTS = 2.45;
+const T_FOCUS = 3.7, T_PRESS = 4.15, T_OPEN = 4.45, T_MARK = 5.75;
+const T_MAP = 8.1;
+
+window.render = (t) => {
+  cycleFade($("stage"), t, CYCLE);
+
+  // The frame loads in: header, the sidebar's screens, then the search field.
+  appear($("tools"), progress(t, 0.1, 0.6), -8);
+  nav.forEach((item, i) => slide(item, progress(t, 0.18 + i * 0.06, 0.6)));
+  appear($("foot"), progress(t, 0.6, 0.6));
+  appear($("field"), progress(t, 0.5, 0.6));
+
+  // The selection moves from Search to Map when the map opens.
+  const toMap = progress(t, T_MAP, 0.55, easeInOut);
+  pop($("sel"), progress(t, 0.2, 0.6));
+  $("sel").style.top = `${navY(0) + (navY(5) - navY(0)) * toMap}px`;
+  nav[0].querySelector("svg").style.color = mix(YELLOW, LIGHT, toMap);
+  nav[5].querySelector("svg").style.color = mix(LIGHT, YELLOW, toMap);
+  appear($("hSearch"), Math.min(progress(t, 0.15, 0.6), 1 - progress(t, T_MAP, 0.35)), -8);
+  appear($("hMap"), progress(t, T_MAP + 0.25, 0.5), -8);
+  $("back").style.stroke = t > T_OPEN ? "#bbbbbd" : "#55555a";
+
+  // "Works offline" answers twice: when the pages come back, and the map.
+  ring($("offRing"), t, t < 9 ? T_RESULTS + 0.1 : 9.4, 1.1, 1.7);
+
+  // The question is typed.
+  const text = typed(QUERY, t, T_TYPE, STEP);
+  const done = T_TYPE + QUERY.length * STEP;
+  const caret = t < done + 0.3 ? t > T_TYPE - 0.4 : Math.floor(t * 2) % 2 === 0;
+  const bar = caret && t < T_OPEN ? '<span class="caret"></span>' : "";
+  $("query").innerHTML = text ? text + bar : bar + "<i>What do you need?</i>";
+  $("field").style.borderColor = t > T_TYPE - 0.4 && t < T_OPEN ? "rgba(255, 214, 10, 0.7)" : "#3d3d43";
+
+  // The pages arrive; the first is chosen and opens.
+  const leave = 1 - progress(t, T_OPEN, 0.35);
+  appear($("label"), Math.min(progress(t, T_RESULTS - 0.1, 0.6), leave));
+  cards.forEach((card, i) => {
+    const arrive = progress(t, T_RESULTS + i * 0.15, 0.7);
+    if (i > 0) return appear(card, Math.min(arrive, leave));
+    appear(card, arrive);
+    // The chosen card becomes the reader's bar: its line fades, it moves up and shrinks.
+    const focus = progress(t, T_FOCUS, 0.35);
+    const press = progress(t, T_PRESS, 0.12) - progress(t, T_PRESS + 0.12, 0.25);
+    const fold = progress(t, T_OPEN + 0.1, 0.6, easeInOut);
+    card.style.top = `${CARD_Y(0) - 42 * fold}px`;
+    card.style.height = `${124 - 46 * fold}px`;
+    card.querySelector(".ex").style.opacity = 1 - progress(t, T_OPEN, 0.25);
+    card.style.borderColor = mix([42, 42, 47], [128, 109, 18], focus);
+    card.style.background = `rgba(255, 214, 10, ${0.1 * focus})`;
+    if (arrive >= 1) card.style.transform = `scale(${1 - 0.015 * press})`;
+  });
+
+  // The page rises in under the bar, and the step is marked.
+  appear($("paper"), progress(t, T_OPEN + 0.35, 0.8), 40);
+  $("hl").style.backgroundSize = `${progress(t, T_MARK, 0.8, easeInOut) * 100}% 100%`;
+  const badge = cards[0].querySelector("em");
+  const glow = Math.sin(Math.PI * clamp((t - T_MARK - 0.85) / 0.6));
+  badge.style.boxShadow = glow > 0 ? `0 0 0 ${3 * glow}px rgba(255, 214, 10, ${0.5 * glow})` : "none";
+
+  // The map: the search gives way, a pin drops, and help nearby appears.
+  const away = 1 - progress(t, T_MAP + 0.05, 0.4);
+  $("search").style.opacity = away;
+  $("search").style.filter = away >= 1 ? "none" : `blur(${(1 - away) * 4}px)`;
+  const mapIn = progress(t, T_MAP + 0.35, 0.7);
+  $("map").style.opacity = mapIn;
+  $("map").style.visibility = mapIn > 0 ? "visible" : "hidden";
+
+  const drop = progress(t, 9.1, 0.55);
+  $("pin").style.left = `${PIN[0]}px`;
+  $("pin").style.top = `${PIN[1] - (1 - drop) * 30}px`;
+  $("pin").style.opacity = drop;
+  const beat = (t - 9.5) / 1.4;
+  ring($("pinRing"), t, beat > 0 ? 9.5 + Math.floor(beat) * 1.4 : 99, 1.4, 2.4);
+
+  appear($("panel"), progress(t, 9.3, 0.6), 0);
+  appear($("helpHead"), progress(t, 9.4, 0.6));
+  HELP.forEach(([, , , , , at], i) => {
+    pop(marks[i].querySelector(".dot"), progress(t, at, 0.5));
+    ring(marks[i].querySelector(".ring"), t, at + 0.15, 1.1, 2.0);
+    appear(helps[i], progress(t, at + 0.05, 0.6));
+  });
+};
+render(window.POSTER);
+</script>
