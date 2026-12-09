@@ -12,7 +12,7 @@ summary: Personal site of Ferdous. Software projects: {projects}.
 ### Omarchy [All Omarchy apps](https://ferdousbhai.com/omarchy)
 
 - [Recall](https://ferdousbhai.com/recall): Search your files, photos, recordings and code by meaning, on your computer. Your agents can search it too.
-- [Ghost](https://ferdousbhai.com/ghost): Your own assistant on Omarchy, answered by a model on your machine or a cloud model you pick.
+- [Ghost](https://ferdousbhai.com/ghost): Like Claude Code, but for the rest of your computer: mail, chats, calendar and notes, one key away in the Omarchy bar.
 - [iCloud for Omarchy](https://ferdousbhai.com/icloud): Moving from a Mac? Keep your iCloud on Omarchy: mail, calendar, contacts, reminders, notes, photos, Find My and iCloud Drive, with one sign-in.
 - [Omacloud](https://omacloud.computer): Your files and settings on every Omarchy computer, end-to-end encrypted, in storage you own.
 - [Cloudmail](https://ferdousbhai.com/cloudmail): Email on your own domains, run from your own Cloudflare account.

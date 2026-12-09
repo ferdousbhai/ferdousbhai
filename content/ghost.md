@@ -1,21 +1,24 @@
 ---
 title: Ghost
-description: Your own assistant on Omarchy, answered by a model on your machine or a cloud model you pick.
+description: Like Claude Code, but for the rest of your computer: mail, chats, calendar and notes, one key away in the Omarchy bar. It can run on a local model.
 ---
 
 # Ghost
 
-Ghost is your own assistant on [Omarchy](https://omarchy.org), one per machine. Ask it from the prompt at the bottom of the screen, from the terminal or from your phone.
+Claude Code is built for code in a project folder. Most of what you need help with in a day isn't that: a reply to a WhatsApp, what's on tomorrow, a reminder, a note from months ago.
 
-Once you send a message, the prompt fades and the screen is yours again. The ghost icon in the bar is yellow while it works. It turns red when the ghost has an answer or a question, and a ring of light runs round the edges of the screen for a few seconds. Click the icon to read it.
+Ghost is for that part. It lives in the [Omarchy](https://omarchy.org) bar, one key away from any app, and works with your mail, chats, calendar, reminders, notes, photos and files. When there's code to write, it hands it to Claude Code, or whichever coding agent you use.
 
-Ghost works with your notes, mail, calendar, photos and files through the apps that already hold them. It runs commands, and hands coding work to the coding agent you already use. Its own notes are Markdown files in the Notes folder of your Documents, so you can read and edit them.
+## Why not just Claude Code {#why}
 
-It asks when a decision is yours. Before it sends anything to another person, spends money or deletes something for good, it says what it's about to do and waits for your yes.
+- You don't open a terminal or a project. Press a key in any window, type or dictate, and go back to what you were doing; the icon in the bar turns red when it has an answer.
+- It knows what came in. Ghost can watch your mail, WhatsApp, calendar and reminders, and tells you what arrived with your next message. Once a day it can look over your messages, mail, reminders and GitHub for what needs you.
+- It's one conversation that never resets. What it learns goes into Markdown notes in your Documents, so you can read and fix its memory.
+- Your data can stay on your computer. On a local model, your mail and chats never leave the machine. Or pick a cloud model with `ghost model cloud`; Ghost never picks one for you.
+- It connects your accounts for you. At the first chat it offers to connect what you use: iCloud, Google, HEY, WhatsApp, Telegram, Signal and GitHub. Passwords go into a terminal window it can't read.
+- It answers from your phone too, over your own Tailscale.
 
-It can also tell you what came in while you were away: mail, messages, calendar events and reminders. You pick the apps it watches. It keeps only the sender and the first line of each item, and tells you with your next message.
-
-Each turn is answered by a model: one Omarchy set up on your machine, or a cloud model you choose with `ghost model cloud`. Ghost never picks a cloud model for you. With a cloud model, every turn sends the conversation to that model's provider.
+Before it sends anything to another person, spends money or deletes something for good, it says what it's about to do and waits for your yes.
 
 ## Install {#app}
 
