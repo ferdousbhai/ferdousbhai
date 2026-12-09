@@ -94,14 +94,8 @@ const INLINE_LINK = new RegExp(LINK, "g");
 const IMAGE = new RegExp(String.raw`^!${LINK}$`);
 
 // The Contact lines carry a "Email: " / "GitHub: " prefix that reads well in
-// the markdown but says nothing the link does not; the page drops it. A blurb
-// may end in a parenthetical such as "(coming soon)"; the page shows that as a
-// tag beside the name instead of in the blurb.
-const parseLinks = (text) =>
-  [...text.matchAll(ENTRY)].map(([, label, url, blurb = ""]) => {
-    const [, text, tag] = blurb.match(/^(.*?)(?: \(([^()]+)\))?$/);
-    return { label, url, blurb: text, tag };
-  });
+// the markdown but says nothing the link does not; the page drops it.
+const parseLinks = (text) => [...text.matchAll(ENTRY)].map(([, label, url, blurb = ""]) => ({ label, url, blurb }));
 
 // Sections are positional, the first being the projects and the second the
 // contact, so their headings are free text; the projects' heading is the
@@ -175,13 +169,12 @@ const mediaHtml = (label) => {
   return `\n          <span class="work__media${hasClip ? " work__media--clip" : ""}">${clip}<img src="${base}.webp" alt="" ${size} loading="lazy"></span>`;
 };
 
-const projectHtml = ({ label, url, blurb, tag }) => {
+const projectHtml = ({ label, url, blurb }) => {
   const blurbHtml = blurb ? `\n            <span class="work__blurb">${escapeHtml(blurb)}</span>` : "";
-  const tagHtml = tag ? ` <span class="work__tag">${escapeHtml(tag)}</span>` : "";
   return `      <li>
         <a class="work__link" href="${escapeHtml(url)}">${mediaHtml(label)}
           <span class="work__text">
-            <span class="work__name">${escapeHtml(label)}</span>${tagHtml}${blurbHtml}
+            <span class="work__name">${escapeHtml(label)}</span>${blurbHtml}
           </span>
         </a>
       </li>`;
@@ -276,7 +269,7 @@ const minifyCss = (css) => css.replace(/\s*\/\*[\s\S]*?\*\//g, "").replace(/\n\s
 
 // Comments and indentation stay here; the page gets the rules alone.
 const stylesheet = minifyCss(`
-/* Geist for everything, Geist Mono for code and tags; both served from here
+/* Geist for everything, Geist Mono for code; both served from here
    (public/fonts, under the OFL), as the CSP takes fonts from this origin only. */
 @font-face {
   font-family: "Geist";
@@ -292,7 +285,7 @@ const stylesheet = minifyCss(`
 }
 /* Flat black, one raised surface for panels and code, one hairline. Two levels
    of text: --ink for names and prose, --dim for everything quieter. Gold is the
-   one accent: the sun, hovers, links and tags. Sizes come from Tailwind's type
+   one accent: the sun, hovers and links. Sizes come from Tailwind's type
    scale and spacing from 2, 4, 8, 12, 16, 24, 32, 40, 48, 64px. */
 :root {
   color-scheme: dark;
@@ -542,17 +535,6 @@ const galleryStylesheet = minifyCss(`
 .work__link:focus-visible .work__name { color: var(--accent); }
 .work__link:hover .work__name::after,
 .work__link:focus-visible .work__name::after { opacity: 1; transform: none; }
-.work__tag {
-  margin-left: 8px;
-  padding: 2px 8px;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  border-radius: 4px;
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  line-height: 1rem;
-  vertical-align: 2px;
-}
 .work__blurb {
   display: block;
   margin-top: 4px;

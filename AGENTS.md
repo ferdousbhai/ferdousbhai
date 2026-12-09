@@ -13,8 +13,7 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
 
 - `content/index.md` — canonical content and frontmatter. The build reads the `## ` sections in
   order (first is the project list, second is contact), and each entry must be a
-  `- [label](url): blurb` line; a blurb ending in a parenthetical such as `(coming soon)` renders
-  it as a tag beside the name. Entries in the project list sit under `### ` group headings,
+  `- [label](url): blurb` line. Entries in the project list sit under `### ` group headings,
   which become the labels on the page (a swipeable shelf per group on a phone, filter chips
   over one grid on a laptop); entries above any group heading are labelled with the section's
   own heading; a group heading may end in a link, shown beside its label (`### Omarchy [All Omarchy
