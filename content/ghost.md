@@ -1,6 +1,6 @@
 ---
 title: Ghost
-description: Like Claude Code, but for the rest of your computer: mail, chats, calendar and notes, one key away in the Omarchy bar. It can run on a local model.
+description: Your ghost in the shell over your own data: mail, chats, calendar, notes, photos etc. Local model if your hardware supports it, with your existing AI subscription also supported.
 ---
 
 # Ghost
@@ -16,7 +16,7 @@ Ghost is for that part. It lives in the [Omarchy](https://omarchy.org) bar, one 
 - It knows what came in. Ghost can watch your mail, WhatsApp, calendar and reminders, and tells you what arrived with your next message.
 - A daily review, if you turn it on. It goes through your messages, mail, reminders, calendar and GitHub for what waits on you, and fixes what it can before telling you: a failed CI run or a review comment becomes a fix on a new branch, tested and committed, never pushed.
 - It's one conversation that never resets. What it learns goes into Markdown notes in your Documents, so you can read and fix its memory.
-- Your data can stay on your computer. On a local model, your mail and chats never leave the machine. Or pick a cloud model with `ghost model cloud`; Ghost never picks one for you.
+- Your data can stay on your computer. On a local model, if your hardware can run one, your mail and chats never leave the machine. Otherwise use the AI subscription you already have: `ghost model login <provider>` signs you in. Ghost never picks a cloud model for you.
 - It connects your accounts for you. At the first chat it offers to connect what you use: iCloud, Google, HEY, WhatsApp, Telegram, Signal and GitHub. Passwords go into a terminal window it can't read.
 - It answers from your phone too, through [summonghost.com](https://summonghost.com) over your own Tailscale.
 
