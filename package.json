@@ -2,7 +2,7 @@
   "name": "ferdousbhai-com",
   "version": "1.0.0",
   "type": "module",
-  "packageManager": "pnpm@10.24.0",
+  "packageManager": "pnpm@12.28.0",
   "scripts": {
     "dev": "cf dev",
     "build": "node scripts/build.js",
@@ -10,8 +10,8 @@
     "deploy": "cf deploy"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "2.0.0-rc.6",
-    "cf": "1.0.0-rc.6",
+    "@cloudflare/vite-plugin": "2.0.1",
+    "cf": "1.0.0",
     "vite": "^8.4.2"
   }
 }

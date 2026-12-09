@@ -1,0 +1,12 @@
+allowBuilds:
+  workerd: true
+# pnpm holds back releases younger than a day; these are the ones the lockfile takes sooner.
+# Delete a line once its release is a day old.
+minimumReleaseAgeExclude:
+  - '@cloudflare/build-output-utils@1.0.0'
+  - '@cloudflare/config@1.0.0'
+  - '@cloudflare/runtime-types@1.0.1'
+  - '@cloudflare/vite-plugin@2.0.1'
+  - cf@1.0.0
+  - miniflare@5.20261207.1
+  - vite@8.4.2
