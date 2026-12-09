@@ -49,7 +49,8 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   on the homepage alone), and `_headers` (cache policy and discovery Link headers per page,
   cache policy for assets), and every page's Open Graph and Twitter tags. `pnpm cards` also
   draws each route's 1200×630 share card (title, description and the page's first screenshot)
-  with a headless Chromium into `public/img/og/`. The deploy has no browser, so the cards are
+  with a headless Chromium into `public/img/og/` (the `chromium` command, or the one `CHROMIUM` names, such as
+  `CHROMIUM=google-chrome-stable pnpm cards` on a machine without Chromium). The deploy has no browser, so the cards are
   tracked, and each name carries a hash of what the card shows: after a new page, title,
   description or first screenshot, the build fails until you run `pnpm cards` and commit
   `public/img/og/`.
