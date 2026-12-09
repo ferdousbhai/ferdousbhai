@@ -11,19 +11,19 @@ summary: Personal site of Ferdous. Software projects: {projects}.
 
 ### Omarchy [All Omarchy apps](https://ferdousbhai.com/omarchy)
 
-- [Recall](https://ferdousbhai.com/recall): Search your files, photos, recordings and code by meaning, on your computer. Agents search through a CLI and a bundled skill.
-- [Ghost](https://ferdousbhai.com/ghost): Your own assistant on Omarchy. A model on your machine answers, or a cloud model that you choose.
-- [iCloud for Omarchy](https://ferdousbhai.com/icloud): Keep your iCloud when you move from a Mac to Omarchy: mail, calendar, contacts, reminders, notes, photos, Find My and iCloud Drive, on one sign in.
-- [Omacloud](https://omacloud.computer): Your files and settings on every Omarchy computer, end-to-end encrypted, in storage that you own.
-- [Cloudmail](https://ferdousbhai.com/cloudmail): Email for people and organizations on their own domains, run from their own Cloudflare account.
-- [Messages](https://ferdousbhai.com/messages): WhatsApp, Telegram and Signal in one window, with every chat saved as a plain folder on your computer.
+- [Recall](https://ferdousbhai.com/recall): Search your files, photos, recordings and code by meaning, on your computer. Your agents can search it too.
+- [Ghost](https://ferdousbhai.com/ghost): Your own assistant on Omarchy, answered by a model on your machine or a cloud model you pick.
+- [iCloud for Omarchy](https://ferdousbhai.com/icloud): Moving from a Mac? Keep your iCloud on Omarchy: mail, calendar, contacts, reminders, notes, photos, Find My and iCloud Drive, with one sign-in.
+- [Omacloud](https://omacloud.computer): Your files and settings on every Omarchy computer, end-to-end encrypted, in storage you own.
+- [Cloudmail](https://ferdousbhai.com/cloudmail): Email on your own domains, run from your own Cloudflare account.
+- [Messages](https://ferdousbhai.com/messages): WhatsApp, Telegram and Signal in one window. Every chat is saved as a plain folder on your computer.
 
 ### Web apps
 
 - [CloudChef](https://cloudchef.build): A Cloudflare-native app builder.
-- [spicytrade](https://spicy.trade): An options-trading web app and MCP server, with tastytrade support.
-- [Learn Anything](https://learn.ferdousbhai.com): A tutor that asks questions until you can explain the topic back. Runs on your own Gemini key or Google AI credits.
-- [Purple](https://soundspurple.com): Make music with your AI agent in a Strudel live coding studio, connected through MCP.
+- [spicytrade](https://spicy.trade): An options-trading web app and MCP server for tastytrade.
+- [Learn Anything](https://learn.ferdousbhai.com): A tutor that keeps asking questions until you can explain the topic back. Bring your own Gemini key or Google AI credits.
+- [Purple](https://soundspurple.com): Make music with your AI agent in a Strudel live coding studio, over MCP.
 
 ### Chrome extensions
 

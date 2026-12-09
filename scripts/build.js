@@ -638,7 +638,7 @@ const shell = ({ pageTitle, description, path, stageHtml, jsonLd, card }) => `<!
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(pageTitle ? `${pageTitle} — ${meta.title}` : meta.title)}</title>
+<title>${escapeHtml(pageTitle ? `${pageTitle} · ${meta.title}` : meta.title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
 <meta name="theme-color" content="${BG}">
 <link rel="canonical" href="${SITE_URL}${path}">
