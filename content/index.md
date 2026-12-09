@@ -17,6 +17,7 @@ summary: Personal site of Ferdous. Software projects: {projects}.
 - [Omacloud](https://omacloud.computer): Your files and settings on every Omarchy computer, end-to-end encrypted, in storage you own.
 - [Cloudmail](https://ferdousbhai.com/cloudmail): Email on your own domains, run from your own Cloudflare account.
 - [Messages](https://ferdousbhai.com/messages): WhatsApp, Telegram and Signal in one window. Every chat is saved as a plain folder on your computer.
+- [Lastbook](https://ferdousbhai.com/lastbook): An offline survival library: manuals, videos, encyclopedias and a world map. Your agents can search it and cite the page.
 
 ### Web apps
 
