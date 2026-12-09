@@ -1,0 +1,359 @@
+<!doctype html>
+<!-- messages: chats from WhatsApp, Telegram and Signal land in one Inbox,
+     while two senders nobody knows go to the Screener instead; one of them
+     is let in and gets a reply, and the chat is now in the Inbox. -->
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Geist Mono"; src: url("../public/fonts/GeistMono-Variable.woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist"; src: url("../public/fonts/Geist-Variable.woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; background: #000; }
+.stage { position: absolute; inset: 0; background: radial-gradient(120% 100% at 25% 0%, #2a2820 0%, #18181a 55%, #111113 100%); font-family: "Geist Mono", monospace; color: #e6e4dc; }
+.window { position: absolute; left: 40px; top: 40px; width: 1200px; height: 720px; border-radius: 14px; background: #0e0e10; border: 2px solid #3a3830; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+.titlebar { position: absolute; left: 0; right: 0; top: 0; height: 50px; border-bottom: 1px solid #2a292e; }
+.titlebar .name { position: absolute; left: 0; right: 0; top: 0; height: 50px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; color: #dcdad2; }
+.wbtns { position: absolute; right: 0; top: 0; display: flex; }
+.wbtns i { width: 58px; height: 49px; border-left: 1px solid #2a292e; display: flex; align-items: center; justify-content: center; }
+.wbtns svg { width: 16px; height: 16px; }
+.body { position: absolute; left: 0; right: 0; top: 50px; bottom: 0; }
+svg.ic { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The sidebar: Screener, Unread, Inbox and the messengers. */
+.side { position: absolute; left: 0; top: 0; bottom: 0; width: 272px; border-right: 1px solid #232227; }
+.logo { position: absolute; left: 22px; top: 22px; display: flex; align-items: center; gap: 12px; font-size: 25px; font-weight: 700; color: #ecebe4; }
+.logo svg.ic { color: #fed50f; }
+.new { position: absolute; left: 14px; top: 74px; width: 244px; height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: #39310f; border: 2px solid #8a7a2a; font-size: 23px; font-weight: 700; color: #f3ead0; white-space: nowrap; }
+.new svg.ic { width: 24px; height: 24px; }
+.navsel { position: absolute; left: 10px; top: 0; width: 252px; height: 54px; background: #39320d; }
+.item { position: absolute; left: 10px; width: 252px; height: 54px; display: flex; align-items: center; gap: 14px; padding: 0 14px; font-size: 25px; color: #cfcdc6; white-space: nowrap; }
+.item svg.ic { color: #8f8e89; }
+.item .n { margin-left: auto; font-size: 22px; color: #a3a19b; }
+.item .badge { margin-left: auto; min-width: 36px; height: 34px; padding: 0 9px; background: #5a4f0c; color: #f6eebd; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.mlabel { position: absolute; left: 24px; top: 340px; font-size: 19px; color: #6b6a66; }
+.acct { position: absolute; left: 24px; bottom: 26px; display: flex; align-items: center; gap: 12px; font-size: 22px; color: #8a8985; }
+.acct svg.ic { color: #fed50f; width: 24px; height: 24px; }
+
+/* The chat list: one view for the Inbox, one for the Screener. */
+.list { position: absolute; left: 272px; top: 0; bottom: 0; width: 480px; border-right: 1px solid #232227; overflow: hidden; }
+.view { position: absolute; inset: 0; }
+.lhead { position: absolute; left: 22px; top: 20px; display: flex; align-items: center; gap: 12px; font-size: 27px; font-weight: 700; color: #ecebe4; }
+.lsub { position: absolute; left: 22px; top: 60px; font-size: 21px; color: #8a8985; white-space: nowrap; }
+.rows { position: absolute; left: 0; right: 0; top: 100px; }
+.row { position: absolute; left: 0; top: 0; width: 480px; height: 110px; border-bottom: 1px solid #1f1f23; background: #0e0e10; }
+.row.sel { background: #23200e; box-shadow: inset 5px 0 0 #fed50f; }
+.row .dot { position: absolute; left: 18px; top: 29px; width: 13px; height: 13px; border-radius: 50%; background: #fed50f; }
+.row .name { position: absolute; left: 44px; top: 16px; font-size: 27px; font-weight: 500; color: #d3d1ca; white-space: nowrap; }
+.row.unread .name { font-weight: 700; color: #f0eee6; }
+.row .time { position: absolute; right: 20px; top: 21px; font-size: 20px; color: #7d7c78; }
+.row .prev { position: absolute; left: 44px; top: 62px; width: 292px; font-size: 22px; color: #94928c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag { position: absolute; right: 20px; top: 62px; padding: 1px 9px; font-size: 19px; border: 2px solid; white-space: nowrap; }
+.tag.wa { color: #86c99a; border-color: rgba(134, 201, 154, 0.45); }
+.tag.tg { color: #74b8e6; border-color: rgba(116, 184, 230, 0.45); }
+.tag.sg { color: #97a8f4; border-color: rgba(151, 168, 244, 0.45); }
+/* A chat on its way to the Screener or the Inbox: a card above the rest. */
+.fly { position: absolute; left: 272px; top: 150px; z-index: 5; border: 2px solid rgba(254, 213, 15, 0.7); background: #1a1910; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); }
+
+/* The conversation. */
+.conv { position: absolute; left: 752px; right: 0; top: 0; bottom: 0; overflow: hidden; }
+.cempty { position: absolute; left: 0; right: 0; top: 270px; display: flex; flex-direction: column; align-items: center; gap: 14px; font-size: 22px; color: #55545a; }
+.cempty svg.ic { width: 46px; height: 46px; stroke-width: 1.6; }
+.chead { position: absolute; left: 0; right: 0; top: 0; height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 22px; border-bottom: 1px solid #2a292e; white-space: nowrap; }
+.chead b { font-size: 25px; font-weight: 700; color: #f0eee6; }
+.chead span { font-size: 20px; color: #7d7c78; }
+.banner { position: absolute; left: 0; right: 0; top: 64px; height: 158px; padding: 16px 22px; background: #201f0d; border-bottom: 1px solid #3a382a; }
+.banner .ask { font-size: 22px; line-height: 30px; color: #dedac8; white-space: nowrap; }
+.banner .btns { position: absolute; left: 22px; top: 92px; display: flex; gap: 12px; }
+.banner .b { height: 50px; padding: 0 16px; display: flex; align-items: center; font-size: 22px; font-weight: 700; border: 2px solid; white-space: nowrap; }
+.b.yes { background: #4e4103; border-color: #b3a24e; color: #f6eebd; }
+.b.no { background: #2c2a1b; border-color: #45432f; color: #cfcdc6; font-weight: 500; }
+.b.block { background: #3f281d; border-color: #8a4a40; color: #eccbc2; }
+.today { position: absolute; left: 0; right: 0; top: 412px; text-align: center; font-size: 19px; color: #6b6a66; }
+.bubble { position: absolute; padding: 12px 16px 10px; font-size: 23px; line-height: 31px; white-space: nowrap; }
+.bubble small { display: block; text-align: right; font-size: 16px; line-height: 20px; color: #6f6e6a; margin-top: 2px; }
+.bubble.in { left: 22px; top: 452px; background: #1d1c20; color: #d9d7d0; }
+.bubble.me { right: 22px; top: 488px; background: #332e10; color: #f3ead0; }
+.bubble.me small { color: #a39a6a; }
+.composer { position: absolute; left: 0; right: 0; bottom: 0; height: 88px; border-top: 1px solid #2a292e; }
+.composer svg.ic { position: absolute; left: 16px; top: 31px; color: #8f8e89; }
+.field { position: absolute; left: 54px; top: 17px; width: 282px; height: 54px; padding: 0 12px; background: #18181a; border: 1px solid #2a292e; display: flex; align-items: center; font-size: 22px; color: #f0eee6; white-space: pre; }
+.caret { display: inline-block; width: 3px; height: 28px; margin-left: 1px; background: #f0eee6; }
+.send { position: absolute; left: 348px; top: 17px; width: 80px; height: 54px; display: flex; align-items: center; justify-content: center; background: #38320d; border: 2px solid #b3a24e; font-size: 22px; font-weight: 700; color: #f3ead0; }
+
+/* The pointer and the ring it leaves on a click. */
+.pointer { position: absolute; left: 0; top: 0; width: 30px; height: 40px; z-index: 10; transform-origin: 3px 3px; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5)); }
+.ring { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #fed50f; z-index: 9; opacity: 0; }
+</style>
+<div class="stage" id="stage">
+  <div class="window">
+    <div class="titlebar">
+      <div class="name" id="title">Messages</div>
+      <div class="wbtns" id="wbtns">
+        <i><svg viewBox="0 0 16 16"><path d="M3 12h10" stroke="#a3a19b" stroke-width="2"/></svg></i>
+        <i><svg viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" fill="none" stroke="#a3a19b" stroke-width="2"/></svg></i>
+        <i><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="#a3a19b" stroke-width="2"/></svg></i>
+      </div>
+    </div>
+    <div class="body">
+      <div class="side">
+        <div class="logo" id="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>messages</div>
+        <div class="new" id="newmsg"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.9.5l-2.9.8.8-2.9a2 2 0 0 1 .5-.8z"/></svg>New message</div>
+        <div class="navsel" id="navsel"></div>
+        <div class="item" id="navS" style="top:150px"><svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>Screener<span class="badge" id="nS"></span></div>
+        <div class="item" id="navU" style="top:208px"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/></svg>Unread<span class="n" id="nU"></span></div>
+        <div class="item" id="navI" style="top:266px"><svg class="ic" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Inbox</div>
+        <div class="mlabel" id="mlabel">Messengers</div>
+        <div class="item" id="navW" style="top:370px"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>WhatsApp<span class="n" id="nW"></span></div>
+        <div class="item" id="navT" style="top:428px"><svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>Telegram<span class="n" id="nT"></span></div>
+        <div class="item" id="navG" style="top:486px"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Signal<span class="n" id="nG"></span></div>
+        <div class="acct" id="acct"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>Accounts</div>
+      </div>
+
+      <div class="list">
+        <div class="view" id="vInbox">
+          <div class="lhead" id="hInbox"><svg class="ic" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Inbox</div>
+          <div class="lsub" id="subInbox"></div>
+          <div class="rows" id="rowsInbox"></div>
+        </div>
+        <div class="view" id="vScreen">
+          <div class="lhead"><svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>Screener</div>
+          <div class="lsub" id="subScreen"></div>
+          <div class="rows" id="rowsScreen"></div>
+        </div>
+      </div>
+
+      <div class="conv">
+        <div class="cempty" id="cempty"><svg class="ic" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>No chat open</div>
+        <div class="chead" id="chead"><b>+1 555-0142</b><span>WhatsApp · Home</span></div>
+        <div class="banner" id="banner">
+          <div class="ask">+1 555-0142 isn't someone<br>you know. Let them in?</div>
+          <div class="btns"><span class="b yes" id="yes">Let in</span><span class="b no">Refuse</span><span class="b block">Block…</span></div>
+        </div>
+        <div class="today" id="today">Today</div>
+        <div class="bubble in" id="bIn">Hi! Is the bike<br>still for sale?<small>08:50</small></div>
+        <div class="bubble me" id="bMe">Yes! Come by Sunday<small>08:52</small></div>
+        <div class="composer" id="composer">
+          <svg class="ic" viewBox="0 0 24 24"><path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6A4 4 0 1 1 18 8.8l-8.6 8.6a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+          <div class="field" id="field"></div>
+          <div class="send" id="send">Send</div>
+        </div>
+      </div>
+    </div>
+    <div class="row fly" id="fly0"></div>
+    <div class="row fly" id="fly1"></div>
+    <div class="row fly" id="fly2"></div>
+  </div>
+  <div class="ring" id="ring"></div>
+  <svg class="pointer" id="pointer" viewBox="0 0 30 40"><path d="M3 3v29l7.5-7 5 11.2 5-2.2-5-11h10.3z" fill="#f4f2ea" stroke="#0e0e10" stroke-width="2.2" stroke-linejoin="round"/></svg>
+</div>
+<script src="lib.js"></script>
+<script>
+window.CYCLE = 13.5;
+window.POSTER = 7.0;
+
+const $ = (id) => document.getElementById(id);
+const SRC = { wa: "WhatsApp", tg: "Telegram", sg: "Signal" };
+const NUMBER = "+1 555-0142";
+const ROW_H = 110;
+
+// The clicks, in order: open the Screener, let the stranger in, send the
+// reply, back to the Inbox.
+const C_SCREEN = 5.65, C_LETIN = 7.1, C_SEND = 9.9, C_INBOX = 11.0;
+const REPLY = "Yes! Come by Sunday";
+const TYPE_AT = 8.15, TYPE_STEP = 0.07;
+const FLY = 0.7; // a card's trip to the sidebar
+
+// Chats people you know send land in the Inbox, newest on top.
+const INBOX = [
+  { name: "Book club", src: "wa", prev: "You: I'll bring snacks", time: "Mon", at: 0.75 },
+  { name: "Mina", src: "wa", prev: "Table's booked for 8", time: "08:41", at: 1.4, unread: true },
+  { name: "Climbing crew", src: "tg", prev: "Leo: Ten on Saturday?", time: "08:44", at: 3.1, unread: true },
+  { name: "Noor", src: "sg", prev: "Did the parcel come?", time: "08:47", at: 4.6, unread: true },
+  // Let in, then answered: a chat like any other, already in the Inbox when
+  // the Inbox is shown again.
+  { name: NUMBER, src: "wa", prev: "You: " + REPLY, time: "08:52", at: C_LETIN + 0.3, sel: true, instant: true },
+];
+// People nobody knows wait in the Screener: each comes in over the empty
+// conversation and flies past the Inbox to it. The stranger leaves it when
+// let in.
+const SCREEN = [
+  { name: "Lucky Prize Club", src: "tg", prev: "You won! Tap to claim", time: "08:42", show: 2.1, go: 2.5, unread: true },
+  { name: NUMBER, src: "wa", prev: "Hi! Is the bike still for sale?", time: "08:50", show: 3.7, go: 4.1, unread: true, sel: true, out: C_LETIN + 0.3 },
+];
+SCREEN.forEach((c) => (c.at = c.go + FLY));
+
+const rowHTML = (c) => `<i class="dot"></i><b class="name">${c.name}</b><span class="time">${c.time}</span>`
+  + `<span class="prev">${c.prev}</span><span class="tag ${c.src}">${SRC[c.src]}</span>`;
+const makeRow = (c, parent) => {
+  const row = document.createElement("div");
+  row.className = `row${c.unread ? " unread" : ""}${c.sel ? " sel" : ""}`;
+  row.innerHTML = rowHTML(c);
+  if (!c.unread) row.querySelector(".dot").remove();
+  parent.append(row);
+  return row;
+};
+const inboxRows = INBOX.map((c) => makeRow(c, $("rowsInbox")));
+const screenRows = SCREEN.map((c) => makeRow(c, $("rowsScreen")));
+
+// The flying cards: the two strangers on their way to the Screener, and the
+// one let in on its way from the Screener's list to the Inbox. Each goes
+// from a centre and scale to the middle of its nav item (window coordinates;
+// a card's own centre is 512, 205).
+const OVER_CONV = [972, 140, 0.85], FIRST_ROW = [512, 205, 1];
+const FLIGHTS = [
+  { el: $("fly0"), card: SCREEN[0], show: SCREEN[0].show, go: SCREEN[0].go, from: OVER_CONV, to: "navS" },
+  { el: $("fly1"), card: SCREEN[1], show: SCREEN[1].show, go: SCREEN[1].go, from: OVER_CONV, to: "navS" },
+  { el: $("fly2"), card: SCREEN[1], show: SCREEN[1].out, go: SCREEN[1].out, from: FIRST_ROW, to: "navI" },
+];
+FLIGHTS.forEach((f) => {
+  f.el.innerHTML = rowHTML(f.card);
+  f.el.classList.add("unread");
+  if (f.to === "navI") f.el.style.boxShadow = "inset 5px 0 0 #fed50f, 0 18px 40px rgba(0, 0, 0, 0.6)";
+  f.target = [136, parseFloat($(f.to).style.top) + 50 + 27, 0.2];
+});
+
+// A count's value at t, from the times it goes up and down.
+const tally = (t, ups, downs = []) => ups.filter((e) => t >= e).length - downs.filter((e) => t >= e).length;
+const bumpOf = (t, events) => Math.max(0, ...events.map((e) => (t >= e && t < e + 0.5 ? Math.sin(((t - e) / 0.5) * Math.PI) : 0)));
+const bump = (el, k) => {
+  el.style.transform = `scale(${1 + 0.3 * k})`;
+};
+const ring = (el, k) => {
+  el.style.boxShadow = k ? `inset 0 0 0 2px rgba(254, 213, 15, ${k})` : "none";
+};
+
+// Where a row sits: below every newer row that is listed.
+const layRows = (cards, rows, t, presence) => {
+  const present = cards.map((c, i) => presence(c, i));
+  cards.forEach((c, i) => {
+    const slot = cards.reduce((sum, d, j) => sum + (d.at > c.at ? present[j] : 0), 0);
+    const k = present[i];
+    rows[i].style.transform = `translateY(${slot * ROW_H - (1 - k) * 24}px)`;
+    rows[i].style.opacity = k;
+    rows[i].style.filter = k > 0 && k < 1 ? `blur(${(1 - k) * 4}px)` : "none";
+  });
+};
+
+window.render = (t) => {
+  cycleFade($("stage"), t, CYCLE);
+
+  // The frame loads: title, sidebar, list header, the conversation's empty state.
+  appear($("title"), progress(t, 0.15, 0.6));
+  appear($("wbtns"), progress(t, 0.15, 0.6));
+  appear($("logo"), progress(t, 0.22, 0.6));
+  appear($("newmsg"), progress(t, 0.3, 0.6));
+  ["navS", "navU", "navI", "mlabel", "navW", "navT", "navG"].forEach((id, i) => appear($(id), progress(t, 0.38 + i * 0.05, 0.6)));
+  appear($("acct"), progress(t, 0.75, 0.6));
+  appear($("hInbox"), progress(t, 0.45, 0.6));
+  appear($("subInbox"), progress(t, 0.52, 0.6));
+
+  // Which list is shown: the Inbox, then the Screener, then the Inbox again.
+  appear($("vInbox"), 1 - progress(t, C_SCREEN, 0.3) + progress(t, C_INBOX + 0.15, 0.5));
+  const screenView = Math.min(progress(t, C_SCREEN + 0.15, 0.5), 1 - progress(t, C_INBOX, 0.3));
+  appear($("vScreen"), screenView);
+  const toScreen = track([[C_SCREEN, 266], [C_SCREEN + 0.4, 150], [C_INBOX, 150], [C_INBOX + 0.4, 266]], t);
+  $("navsel").style.transform = `translateY(${toScreen}px)`;
+  $("navsel").style.opacity = progress(t, 0.45, 0.6);
+  const onScreen = toScreen < 208;
+  $("navS").querySelector(".ic").style.color = onScreen ? "#fed50f" : "#8f8e89";
+  $("navI").querySelector(".ic").style.color = onScreen ? "#8f8e89" : "#fed50f";
+  $("navS").style.color = onScreen ? "#f0eee6" : "#cfcdc6";
+  $("navI").style.color = onScreen ? "#cfcdc6" : "#f0eee6";
+
+  // The Inbox: each chat slides in on top.
+  layRows(INBOX, inboxRows, t, (c) => (c.instant ? (t >= c.at ? 1 : 0) : progress(t, c.at, 0.6)));
+  const arrived = INBOX.filter((c) => c.unread).map((c) => c.at + 0.3);
+  const unread = tally(t, arrived);
+  $("subInbox").textContent = unread ? `${unread} unread chat${unread > 1 ? "s" : ""}` : "Nothing unread";
+
+  // The Screener: who waits there, and the one let in leaving.
+// Both land there while the Inbox is shown; the stranger, newer, is on
+  // top until let in, and then the prize club moves up.
+  const [prize, stranger] = SCREEN;
+  screenRows[1].style.opacity = t >= stranger.at && t < stranger.out ? 1 : 0;
+  screenRows[0].style.opacity = t >= prize.at ? 1 : 0;
+  const up = progress(t, stranger.out + 0.1, 0.5, easeInOut);
+  screenRows[0].style.transform = `translateY(${(t >= stranger.at ? 1 - up : 0) * ROW_H}px)`;
+  const waiting = tally(t, SCREEN.map((c) => c.at), [SCREEN[1].out]);
+  $("subScreen").textContent = `${waiting} chat${waiting === 1 ? "" : "s"} waiting`;
+
+  // The flying cards.
+  FLIGHTS.forEach((f) => {
+    const shown = f.show === f.go ? (t >= f.show ? 1 : 0) : progress(t, f.show, 0.4);
+    const k = progress(t, f.go, FLY, easeInOut);
+    const [x, y, s] = f.from.map((v, i) => v + (f.target[i] - v) * k);
+    const lift = -50 * Math.sin(k * Math.PI);
+    f.el.style.transform = `translate(${x - 512 + (1 - shown) * 50}px, ${y - 205 + lift}px) scale(${s})`;
+    f.el.style.opacity = shown * (1 - clamp((k - 0.7) / 0.3));
+    f.el.style.filter = shown < 1 ? `blur(${(1 - shown) * 4}px)` : "none";
+    f.el.style.visibility = shown > 0 && k < 1 ? "visible" : "hidden";
+  });
+
+  // The counts: Unread and each messenger count only the Inbox; the
+  // Screener counts who waits.
+  const landS = SCREEN.map((c) => c.at);
+  const nS = waiting;
+  $("nS").textContent = nS;
+  $("nS").style.opacity = nS ? 1 : 0;
+  bump($("nS"), bumpOf(t, [...landS, SCREEN[1].out]));
+  ring($("navS"), bumpOf(t, landS));
+  $("nU").textContent = unread || "";
+  bump($("nU"), bumpOf(t, arrived));
+  const per = (src) => INBOX.filter((c) => c.unread && c.src === src).map((c) => c.at + 0.3);
+  [["nW", "wa"], ["nT", "tg"], ["nG", "sg"]].forEach(([id, src]) => {
+    const n = tally(t, per(src));
+    $(id).textContent = n || "";
+    bump($(id), bumpOf(t, per(src)));
+  });
+  ring($("navI"), bumpOf(t, [SCREEN[1].out + FLY]));
+
+  // The conversation: empty until the stranger's chat is opened.
+  appear($("cempty"), Math.min(progress(t, 0.85, 0.6), 1 - progress(t, C_SCREEN + 0.05, 0.3)));
+  appear($("chead"), progress(t, C_SCREEN + 0.3, 0.5));
+  const decided = progress(t, C_LETIN + 0.3, 0.45, easeInOut);
+  appear($("banner"), Math.min(progress(t, C_SCREEN + 0.4, 0.5), 1 - decided), 10);
+  $("banner").style.transform += ` translateY(${-decided * 12}px)`;
+  const pressed = t >= C_LETIN && t < C_LETIN + 0.35;
+  $("yes").style.background = pressed ? "#fed50f" : "#4e4103";
+  $("yes").style.color = pressed ? "#1a1600" : "#f6eebd";
+  $("yes").style.transform = `scale(${pressed && t < C_LETIN + 0.12 ? 0.94 : 1})`;
+
+  // The reply goes out and pushes the first message up.
+  const lift = -94 * progress(t, C_SEND + 0.05, 0.45, easeInOut);
+  const sent = progress(t, C_SEND + 0.25, 0.55);
+  appear($("today"), progress(t, C_SCREEN + 0.5, 0.5));
+  $("today").style.transform = `translateY(${lift + (1 - progress(t, C_SCREEN + 0.5, 0.5)) * 10}px)`;
+  appear($("bIn"), progress(t, C_SCREEN + 0.55, 0.5));
+  $("bIn").style.transform = `translateY(${lift + (1 - progress(t, C_SCREEN + 0.55, 0.5)) * 10}px)`;
+  appear($("bMe"), sent, 14);
+  appear($("composer"), progress(t, C_SCREEN + 0.6, 0.5));
+  const text = t < C_SEND + 0.05 ? typed(REPLY, t, TYPE_AT, TYPE_STEP) : "";
+  const typing = t >= TYPE_AT && t < TYPE_AT + REPLY.length * TYPE_STEP + 0.2;
+  const caretOn = t >= C_LETIN + 0.6 && t < C_INBOX && (typing || Math.floor(t * 2.4) % 2 === 0);
+  $("field").innerHTML = text + (caretOn ? '<span class="caret"></span>' : "");
+  const sendDown = t >= C_SEND && t < C_SEND + 0.3;
+  $("send").style.background = sendDown ? "#fed50f" : "#38320d";
+  $("send").style.color = sendDown ? "#1a1600" : "#f3ead0";
+  $("send").style.transform = `scale(${t >= C_SEND && t < C_SEND + 0.12 ? 0.94 : 1})`;
+
+  // The pointer, and a ring for each click.
+  const AT_SCREEN = [204, 266], AT_LETIN = [908, 289], AT_SEND = [1190, 720], AT_INBOX = [204, 384];
+  const [px, py] = track([
+    [C_SCREEN - 0.65, [760, 610]], [C_SCREEN - 0.1, AT_SCREEN], [C_LETIN - 0.65, AT_SCREEN], [C_LETIN - 0.1, AT_LETIN],
+    [C_LETIN + 0.6, AT_LETIN], [C_LETIN + 1.4, AT_SEND], [C_SEND + 0.5, AT_SEND], [C_INBOX - 0.1, AT_INBOX],
+  ], t);
+  const pk = Math.min(progress(t, C_SCREEN - 0.75, 0.35), 1 - progress(t, C_INBOX + 0.55, 0.4));
+  const clicks = [C_SCREEN, C_LETIN, C_SEND, C_INBOX];
+  const down = clicks.some((c) => t >= c && t < c + 0.12);
+  $("pointer").style.opacity = pk;
+  $("pointer").style.transform = `translate(${px - 3}px, ${py - 3}px) scale(${down ? 0.86 : 1})`;
+  const last = clicks.filter((c) => t >= c && t < c + 0.5).pop();
+  if (last !== undefined) {
+    const k = (t - last) / 0.5;
+    $("ring").style.opacity = 0.9 * (1 - k);
+    $("ring").style.transform = `translate(${px}px, ${py}px) scale(${0.4 + 1.1 * easeOut(k)})`;
+  } else {
+    $("ring").style.opacity = 0;
+  }
+};
+render(window.POSTER);
+</script>
