@@ -147,14 +147,20 @@ const imageSize = (src) => {
   if (bytes.toString("latin1", 12, 16) === "VP8 ") {
     return { width: bytes.readUInt16LE(26) & 0x3fff, height: bytes.readUInt16LE(28) & 0x3fff };
   }
+  if (bytes.toString("latin1", 12, 16) === "VP8X") {
+    return { width: bytes.readUIntLE(24, 3) + 1, height: bytes.readUIntLE(27, 3) + 1 };
+  }
   throw new Error(`${src} is not a PNG or a WebP`);
 };
 
+const localHref = (url) => (url.startsWith(`${SITE_URL}/`) ? url.slice(SITE_URL.length) : url);
+
 // A project's picture is found by its name: public/img/work/<slug>.webp, and
 // beside it <slug>.mp4 when the project has a clip (recorded from the scene
-// motion/<slug>.html). The clip loops silently; the picture is its poster, and
-// stands in for it for readers who ask for less motion.
-const mediaHtml = (label) => {
+// motion/<slug>.html). The first row renders a <video poster> directly so its
+// poster anchors LCP with zero bandwidth contention; below-the-fold cards use
+// a lazy <img> under a deferred <video> so offscreen posters never block load.
+const mediaHtml = (label, eager) => {
   const base = `/img/work/${slugOf(label)}`;
   const hasClip = existsSync(`${publicDir}${base.slice(1)}.mp4`);
   if (!existsSync(`${publicDir}${base.slice(1)}.webp`)) {
@@ -163,44 +169,36 @@ const mediaHtml = (label) => {
   }
   const { width, height } = imageSize(`${base}.webp`);
   const size = `width="${width}" height="${height}"`;
-  const clip = hasClip
-    ? `<video src="${base}.mp4" poster="${base}.webp" ${size} autoplay muted loop playsinline aria-hidden="true"></video>`
-    : "";
-  return `\n          <span class="work__media${hasClip ? " work__media--clip" : ""}">${clip}<img src="${base}.webp" alt="" ${size} loading="lazy"></span>`;
+  if (!hasClip) {
+    const imgAttrs = eager ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"';
+    return `<span class="work__media"><img src="${base}.webp" alt="" ${size} ${imgAttrs}></span>`;
+  }
+  if (eager) {
+    return `<span class="work__media"><video poster="${base}.webp" data-src="${base}.mp4" ${size} muted loop playsinline preload="none" aria-hidden="true"></video></span>`;
+  }
+  return `<span class="work__media work__media--lazy"><img src="${base}.webp" alt="" ${size} loading="lazy" decoding="async"><video data-src="${base}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></span>`;
 };
 
+let projectIndex = 0;
 const projectHtml = ({ label, url, blurb }) => {
-  const blurbHtml = blurb ? `\n            <span class="work__blurb">${escapeHtml(blurb)}</span>` : "";
-  return `      <li>
-        <a class="work__link" href="${escapeHtml(url)}">${mediaHtml(label)}
-          <span class="work__text">
-            <span class="work__name">${escapeHtml(label)}</span>${blurbHtml}
-          </span>
-        </a>
-      </li>`;
+  const eager = projectIndex++ < 3;
+  const blurbHtml = blurb ? `<span class="work__blurb">${escapeHtml(blurb)}</span>` : "";
+  return `<li><a class="work__link" href="${escapeHtml(localHref(url))}">${mediaHtml(label, eager)}<span class="work__text"><span class="work__name">${escapeHtml(label)}</span>${blurbHtml}</span></a></li>`;
 };
 
 // The headline, a row of chips that filter the gallery to one group, then each
 // group as its label and its entries; the label is the group's heading. The
 // chips are radio buttons, so the filtering needs no script.
 const chipHtml = (value, label, checked = false) =>
-  `        <label class="chip"><input type="radio" name="group" value="${value}"${checked ? " checked" : ""}><span>${escapeHtml(label)}</span></label>`;
-const projectGroupsHtml = `      <h1 class="headline">${escapeHtml(work.heading)}</h1>
-      <div class="chips" role="radiogroup" aria-label="Show">
-${[chipHtml("all", "All", true), ...work.groups.map(({ heading, slug }) => chipHtml(slug, heading))].join("\n")}
-      </div>
-      <div class="gallery">
-${work.groups
+  `<label class="chip"><input type="radio" name="group" value="${value}"${checked ? " checked" : ""}><span>${escapeHtml(label)}</span></label>`;
+const projectGroupsHtml = `<h1 class="headline">${escapeHtml(work.heading)}</h1>
+<div class="chips" role="radiogroup" aria-label="Show">${[chipHtml("all", "All", true), ...work.groups.map(({ heading, slug }) => chipHtml(slug, heading))].join("")}</div>
+<div class="gallery">${work.groups
   .map(
-    ({ heading, slug, more, links }) => `      <section class="group" data-group="${slug}">
-      <h2 class="group__label">${escapeHtml(heading)}</h2>${more ? `<a class="group__more" href="${escapeHtml(more.url)}">${escapeHtml(more.label)}&nbsp;→</a>` : ""}
-      <ul class="work">
-${links.map(projectHtml).join("\n")}
-      </ul>
-      </section>`,
+    ({ heading, slug, more, links }) =>
+      `<section class="group" data-group="${slug}"><h2 class="group__label">${escapeHtml(heading)}</h2>${more ? `<a class="group__more" href="${escapeHtml(localHref(more.url))}">${escapeHtml(more.label)}&nbsp;→</a>` : ""}<ul class="work">${links.map(projectHtml).join("")}</ul></section>`,
   )
-  .join("\n")}
-      </div>`;
+  .join("")}</div>`;
 // A checked chip hides every group but its own.
 const chipStylesheet = work.groups
   .map(({ slug }) => `.stage:has(.chip input[value="${slug}"]:checked) .group:not([data-group="${slug}"]) { display: none; }`)
@@ -208,7 +206,7 @@ const chipStylesheet = work.groups
 
 const contactLinksHtml = contact.links
   .map(({ url, label }) => `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`)
-  .join("\n      ");
+  .join("");
 
 const personJsonLd = JSON.stringify(
   {
@@ -232,6 +230,8 @@ const inlineHtml = (text) =>
 const renderMarkdown = (source) => {
   const lines = source.split("\n");
   const html = [];
+  let seenSection = false;
+  let seenHeroImage = false;
   for (let i = 0; i < lines.length; ) {
     const line = lines[i];
     if (line.startsWith("```")) {
@@ -241,6 +241,7 @@ const renderMarkdown = (source) => {
       html.push(`<pre><code>${escapeHtml(code.join("\n"))}</code></pre>`);
     } else if (/^#{1,6} /.test(line)) {
       const level = line.indexOf(" ");
+      if (level >= 2) seenSection = true;
       // A trailing `{#id}` gives the heading an anchor to link to.
       const [, text, id] = line.slice(level + 1).match(/^(.*?)(?:\s+\{#([a-z0-9-]+)\})?$/);
       html.push(`<h${level}${id ? ` id="${id}"` : ""}>${inlineHtml(text)}</h${level}>`);
@@ -248,12 +249,15 @@ const renderMarkdown = (source) => {
     } else if (line.startsWith("![")) {
       const [, alt, src] = line.match(IMAGE);
       const { width, height } = imageSize(src);
-      html.push(`<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}">`);
+      const hero = !seenSection && !seenHeroImage;
+      if (hero) seenHeroImage = true;
+      const loading = hero ? 'fetchpriority="high"' : 'loading="lazy"';
+      html.push(`<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" ${loading} decoding="async">`);
       i += 1;
     } else if (line.startsWith("- ")) {
       const items = [];
-      for (; i < lines.length && lines[i].startsWith("- "); i += 1) items.push(`  <li>${inlineHtml(lines[i].slice(2))}</li>`);
-      html.push(`<ul>\n${items.join("\n")}\n</ul>`);
+      for (; i < lines.length && lines[i].startsWith("- "); i += 1) items.push(`<li>${inlineHtml(lines[i].slice(2))}</li>`);
+      html.push(`<ul>${items.join("")}</ul>`);
     } else if (line.trim() === "") {
       i += 1;
     } else {
@@ -265,12 +269,19 @@ const renderMarkdown = (source) => {
   return html.join("\n");
 };
 
-const minifyCss = (css) => css.replace(/\s*\/\*[\s\S]*?\*\//g, "").replace(/\n\s*/g, "\n");
+const minifyCss = (css) =>
+  css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/"(?:\\.|[^"\\])*"|\s+/g, (match) => (match[0] === '"' ? match : " "))
+    .replace(/"(?:\\.|[^"\\])*"|\s*([{};,])\s*|:\s+/g, (match, punct) => (match[0] === '"' ? match : punct ?? ":"))
+    .replace(/;}/g, "}")
+    .trim();
 
 // Comments and indentation stay here; the page gets the rules alone.
 const stylesheet = minifyCss(`
-/* Geist for everything, Geist Mono for code; both served from here
-   (public/fonts, under the OFL), as the CSP takes fonts from this origin only. */
+/* Geist for everything, served from here (public/fonts, under the OFL), as the
+   CSP takes fonts from this origin only. Metric-adjusted fallback prevents
+   layout shifts while the web font downloads. */
 @font-face {
   font-family: "Geist";
   src: url("/fonts/Geist-Variable.woff2") format("woff2");
@@ -278,10 +289,12 @@ const stylesheet = minifyCss(`
   font-display: swap;
 }
 @font-face {
-  font-family: "Geist Mono";
-  src: url("/fonts/GeistMono-Variable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
+  font-family: "Geist Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 105.4%;
+  ascent-override: 95.35%;
+  descent-override: 27.99%;
+  line-gap-override: 0%;
 }
 /* Flat black, one raised surface for panels and code, one hairline. Two levels
    of text: --ink for names and prose, --dim for everything quieter. Gold is the
@@ -296,8 +309,7 @@ const stylesheet = minifyCss(`
   --dim: #9b9b9b;
   --accent: #f4c26b;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --sans: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 body {
@@ -315,7 +327,7 @@ body {
 }
 ::selection { background: var(--accent); color: var(--bg); }
 a { color: inherit; text-decoration: none; }
-:focus-visible, .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 h1, h2 { text-wrap: balance; }
 p { text-wrap: pretty; }
 
@@ -369,15 +381,47 @@ a.bar__name:hover { color: var(--accent); }
   row-gap: 16px;
   padding-block: 16px 48px;
 }
-.headline {
-  margin: 0 0 16px;
-  max-width: 680px;
-  font-size: 2.25rem;
-  line-height: 2.5rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+
+.foot {
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  color: var(--dim);
+}
+.foot a:hover { color: var(--accent); }
+
+/* Movement only for readers who have not asked for less of it. */
+@media (prefers-reduced-motion: no-preference) {
+  .foot a, .bar__name { transition: color 300ms var(--ease); }
+}
+@media (min-width: 40rem) {
+  body { padding: 16px; }
+  .frame { --gutter: 40px; }
 }
 
+/* On a phone, one contact per line: whole-line tap targets instead of a
+   ragged wrap. */
+@media (max-width: 40rem) {
+  .foot { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
+`);
+
+// Prose page styles and Geist Mono, inlined on subpages alone so the homepage
+// and share cards never carry unused rules or font declarations.
+const docStylesheet = minifyCss(`
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono Fallback";
+  src: local("Courier New"), local("Liberation Mono");
+  ascent-override: 100.5%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+}
+:root { --mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 /* A page: one column of prose in the same frame. */
 .doc { max-width: 40rem; padding-top: 16px; }
 .doc h1 {
@@ -436,31 +480,11 @@ a.bar__name:hover { color: var(--accent); }
   height: auto;
   margin: 8px 0 24px;
 }
-
-.foot {
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  color: var(--dim);
-}
-.foot a:hover { color: var(--accent); }
-
-/* Movement only for readers who have not asked for less of it. */
 @media (prefers-reduced-motion: no-preference) {
-  .work__link, .work__name, .work__name::after, .foot a, .group__more, .bar__name, .doc a, .chip span {
-    transition: color 300ms var(--ease), background-color 300ms var(--ease), opacity 300ms var(--ease), transform 300ms var(--ease), text-decoration-color 300ms var(--ease);
-  }
+  .doc a { transition: text-decoration-color 300ms var(--ease); }
 }
 @media (min-width: 40rem) {
-  body { padding: 16px; }
-  .frame { --gutter: 40px; }
-  .headline { font-size: 3rem; line-height: 1; }
   .doc h1 { font-size: 2.25rem; line-height: 2.5rem; }
-}
-
-/* On a phone, one contact per line: whole-line tap targets instead of a
-   ragged wrap. */
-@media (max-width: 40rem) {
-  .foot { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
 `);
 
@@ -468,6 +492,15 @@ a.bar__name:hover { color: var(--accent); }
 // share cards never show it, so its styles stay out of their bytes and out of
 // the cards' hashes.
 const galleryStylesheet = minifyCss(`
+.headline {
+  margin: 0 0 16px;
+  max-width: 680px;
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 .group__label {
   display: inline-block;
   margin: 0 0 12px;
@@ -511,7 +544,16 @@ const galleryStylesheet = minifyCss(`
   width: 100%;
   height: auto;
 }
-.work__media--clip img { display: none; }
+.work__media--lazy { position: relative; }
+.work__media--lazy video {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+.work__media--lazy video.is-ready { opacity: 1; }
 .work__text {
   display: block;
   padding: 0 12px;
@@ -530,7 +572,7 @@ const galleryStylesheet = minifyCss(`
   opacity: 0;
   transform: translateX(-4px);
 }
-.work__link:not([href^="https://ferdousbhai.com"]) .work__name::after { content: " ↗"; }
+.work__link:not([href^="/"]) .work__name::after { content: " ↗"; }
 .work__link:hover .work__name,
 .work__link:focus-visible .work__name { color: var(--accent); }
 .work__link:hover .work__name::after,
@@ -542,10 +584,18 @@ const galleryStylesheet = minifyCss(`
   text-wrap: pretty;
 }
 
-/* For readers who ask for less motion, the clip gives way to its still. */
+@media (prefers-reduced-motion: no-preference) {
+  .work__link, .work__name, .work__name::after, .group__more, .chip span {
+    transition: color 300ms var(--ease), background-color 300ms var(--ease), opacity 300ms var(--ease), transform 300ms var(--ease);
+  }
+  .work__media--lazy video { transition: opacity 200ms var(--ease); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .work__media--clip video { display: none; }
-  .work__media--clip img { display: block; }
+  .work__media--lazy video { display: none; }
+}
+
+@media (min-width: 40rem) {
+  .headline { font-size: 3rem; line-height: 1; }
 }
 
 /* On a phone or tablet each group is a shelf: its label over its cards in one
@@ -604,8 +654,13 @@ const galleryStylesheet = minifyCss(`
   .group__more { grid-column: 1 / -1; margin: 0; }
 ${chipStylesheet}
 }
-
 `);
+
+// Lazy-load and play homepage clips only while their card is visible, after
+// critical posters and fonts have finished loading. Respects reduced motion
+// and pauses when scrolled away, filtered out by a chip, or tab-hidden.
+const galleryScript = `(()=>{const m=matchMedia("(prefers-reduced-motion: reduce)"),vs=document.querySelectorAll("video[data-src]");if(!vs.length)return;const vis=new Set();let io;const play=v=>{if(m.matches||document.hidden)return;if(!v.src){v.addEventListener("playing",()=>v.classList.add("is-ready"),{once:true});v.src=v.dataset.src;}v.play().catch(()=>{});};const start=()=>{if(io||m.matches)return;io=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting){vis.add(v);play(v);}else{vis.delete(v);v.pause();}}},{threshold:0.5});for(const v of vs)io.observe(v);};document.addEventListener("visibilitychange",()=>{for(const v of vis)document.hidden?v.pause():play(v);});m.addEventListener("change",()=>{if(m.matches){for(const v of vis)v.pause();}else if(!io)start();else{for(const v of vis)play(v);}});if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});})();\n`;
+const galleryScriptFile = `gallery-${createHash("sha256").update(galleryScript).digest("hex").slice(0, 10)}.js`;
 
 // Every route has a file stem: "/" is index, "/<slug>" is <slug>. The stem names
 // the html and markdown files and so the markdown twin's path.
@@ -613,10 +668,16 @@ const stem = (path) => (path === "/" ? "index" : path.slice(1));
 const markdownPath = (path) => `/${stem(path)}.md`;
 
 // One shell for every page: the same head, frame, bar and footer, so a page
-// and the homepage differ only in what the stage holds. The name in the bar is
-// the homepage's h1; on a page it is a link home and the page's own title is the h1.
-// A page is told apart from the homepage by having a title of its own.
-const shell = ({ pageTitle, description, path, stageHtml, jsonLd, card }) => `<!doctype html>
+// and the homepage differ only in what the stage holds. On the homepage the
+// bar name is a span and the section heading is the h1; on a page the bar name
+// links home and the page's own title is the h1.
+const shell = ({ pageTitle, description, path, stageHtml, jsonLd, card }) => {
+  const needsMono = stageHtml.includes("<code>");
+  const monoPreload = needsMono
+    ? '\n<link rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>'
+    : "";
+  const pageScript = pageTitle ? "" : `\n<script src="/${galleryScriptFile}" defer></script>`;
+  return `<!doctype html>
 <html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
@@ -636,28 +697,22 @@ const shell = ({ pageTitle, description, path, stageHtml, jsonLd, card }) => `<!
 <meta property="og:image:alt" content="${escapeHtml(card.alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>${monoPreload}
 <link rel="alternate" type="text/markdown" href="${markdownPath(path)}">
-<style>${stylesheet}${pageTitle ? "" : galleryStylesheet}</style>${jsonLd ? `\n<script type="application/ld+json">\n${jsonLd}\n</script>` : ""}
+<style>${stylesheet}${pageTitle ? docStylesheet : galleryStylesheet}</style>${pageScript}${jsonLd ? `\n<script type="application/ld+json">${jsonLd}</script>` : ""}
 </head>
 <body>
-  <div class="frame">
-    <header class="bar">
-      ${pageTitle ? `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a>
-      <span class="bar__page">${escapeHtml(pageTitle)}</span>` : `<span class="bar__name">${escapeHtml(meta.title)}</span>`}
-    </header>
-
-    <main class="stage">
+<div class="frame">
+<header class="bar">${pageTitle ? `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><span class="bar__page">${escapeHtml(pageTitle)}</span>` : `<span class="bar__name">${escapeHtml(meta.title)}</span>`}</header>
+<main class="stage">
 ${stageHtml}
-    </main>
-
-    <footer class="foot">
-      ${contactLinksHtml}
-    </footer>
-  </div>
+</main>
+<footer class="foot">${contactLinksHtml}</footer>
+</div>
 </body>
 </html>
 `;
+};
 
 const routes = [
   {
@@ -671,7 +726,7 @@ const routes = [
     path,
     pageTitle: pageMeta.title,
     description: pageMeta.description,
-    stageHtml: `      <article class="doc">\n${renderMarkdown(pageMarkdown)}\n      </article>`,
+    stageHtml: `<article class="doc">\n${renderMarkdown(pageMarkdown)}\n</article>`,
     markdown: pageMarkdown,
   })),
 ];
@@ -784,6 +839,8 @@ if (process.argv.includes("--cards")) {
       timeout: 60_000,
     });
     if (status !== 0) throw new Error(`Chromium could not draw ${card.file}:\n${stderr}`);
+    const out = cardDir + card.file;
+    spawnSync("magick", [out, "-strip", "-dither", "None", "-colors", "256", `PNG8:${out}`], { stdio: "ignore" });
     console.log(`drew public/img/og/${card.file}`);
   }
 }
@@ -833,18 +890,41 @@ const generatedFiles = {
 
 ${routeHeaders}
 
+/*.md
+  Cache-Control: public, max-age=0, stale-while-revalidate=86400
+
+/llms.txt
+  Cache-Control: public, max-age=0, stale-while-revalidate=86400
+
+/llms-full.txt
+  Cache-Control: public, max-age=0, stale-while-revalidate=86400
+
+/robots.txt
+  Cache-Control: public, max-age=0, stale-while-revalidate=86400
+
+/sitemap.xml
+  Cache-Control: public, max-age=0, stale-while-revalidate=86400
+
 /favicon.svg
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
 /favicon.ico
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
 /fonts/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 
 /img/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/img/og/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/gallery-*.js
+  Cache-Control: public, max-age=31536000, immutable
 `,
+  [galleryScriptFile]: galleryScript,
   "robots.txt": `User-agent: *
 Allow: /
 
@@ -858,6 +938,10 @@ ${sitemapUrls}
   "llms-full.txt": routes.map((route) => route.markdown).join("\n---\n\n"),
   "llms.txt": llmsIndex,
 };
+
+for (const file of readdirSync(publicDir)) {
+  if (/^gallery-[0-9a-f]+\.js$/.test(file) && file !== galleryScriptFile) rmSync(publicDir + file);
+}
 
 for (const route of routes) {
   generatedFiles[`${stem(route.path)}.html`] = shell(route);

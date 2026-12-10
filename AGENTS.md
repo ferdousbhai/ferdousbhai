@@ -46,14 +46,16 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   sized at build time), inline code and links. Blocks are separated by blank lines. A heading
   ending in `{#id}` gets that id, for links to a section.
 - `scripts/build.js`: builds the generated public outputs (`public/*.html`, markdown twins,
-  `llms.txt` with the homepage markdown and page list, `llms-full.txt` with every page,
-  `robots.txt`, `sitemap.xml`, the inlined stylesheet plus homepage-only gallery styles, `_headers`
-  with cache policy and Link headers, and Open Graph/Twitter tags). `pnpm cards` also draws each
-  route's 1200×630 share card (title, description and the page's first screenshot) with a headless
-  Chromium into `public/img/og/` (`chromium`, or `CHROMIUM`, such as
-  `CHROMIUM=google-chrome-stable pnpm cards`). The deploy has no browser, so the cards are tracked,
-  and each name carries a hash of what the card shows: after a new page, title, description or first
-  screenshot, the build fails until you run `pnpm cards` and commit `public/img/og/`.
+  `public/gallery-<hash>.js` which lazy-loads and plays visible homepage clips, `llms.txt` with the
+  homepage markdown and page list, `llms-full.txt` with every page, `robots.txt`, `sitemap.xml`,
+  the inlined base stylesheet plus homepage-only gallery styles or subpage-only prose/mono styles,
+  `_headers` with cache policy and Link headers, and Open Graph/Twitter tags). `pnpm cards` also
+  draws each route's 1200×630 share card (title, description and the page's first screenshot) with
+  a headless Chromium into `public/img/og/` (`chromium`, or `CHROMIUM`, such as
+  `CHROMIUM=google-chrome-stable pnpm cards`), optimizing it with `magick` when available. The
+  deploy has no browser, so the cards are tracked, and each name carries a hash of what the card
+  shows: after a new page, title, description or first screenshot, the build fails until you run
+  `pnpm cards` and commit `public/img/og/`.
 - Tracked static assets: `public/favicon.svg`, `public/favicon.ico` (the same sun for Safari),
   `public/img/` (drawn share cards in `public/img/og/`, recorded project pictures and clips in
   `public/img/work/`), and `public/fonts/` (Geist and Geist Mono, OFL).
@@ -73,9 +75,9 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
 - `vite.config.ts`: build entry for `cf dev` and `cf deploy` (Cloudflare's Vite plugin); runs
   `scripts/build.js`, then copies `public/` whole into the Worker's assets.
 
-Generated and gitignored outputs are every `public/*.html` and `public/*.md`, `public/llms.txt`,
-`public/llms-full.txt`, `public/robots.txt`, `public/sitemap.xml`, and `public/_headers`. Do not
-edit them directly.
+Generated and gitignored outputs are every `public/*.html` and `public/*.md`, `public/gallery-*.js`,
+`public/llms.txt`, `public/llms-full.txt`, `public/robots.txt`, `public/sitemap.xml`, and
+`public/_headers`. Do not edit them directly.
 
 ## Commands
 

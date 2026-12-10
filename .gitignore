@@ -6,6 +6,7 @@ node_modules
 # Everything the build writes; content/ and scripts/ are the source.
 public/*.html
 public/*.md
+public/gallery-*.js
 public/llms.txt
 public/llms-full.txt
 public/robots.txt

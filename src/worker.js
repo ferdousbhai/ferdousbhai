@@ -5,27 +5,58 @@
 // other path is served by the assets alone and never reaches this script.
 export default {
   async fetch(request, env) {
+    const head = request.method === "HEAD";
+    if (request.method !== "GET" && !head) {
+      return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+    }
+
     // Read the file with GET even for HEAD: a HEAD response from the assets
     // carries no length to work the range out from.
     const response = await env.ASSETS.fetch(new Request(request.url, { headers: request.headers }));
-    if (response.status !== 200) return response;
+    if (response.status !== 200) {
+      if (!head) return response;
+      await response.body?.cancel();
+      return new Response(null, { status: response.status, headers: response.headers });
+    }
 
     const headers = new Headers(response.headers);
     headers.set("Accept-Ranges", "bytes");
     const [, first = "", last = ""] = request.headers.get("Range")?.match(/^bytes=(\d*)-(\d*)$/) ?? [];
-    const head = request.method === "HEAD";
-    if (first === "" && last === "") return new Response(head ? null : response.body, { status: 200, headers });
+    if (first === "" && last === "") {
+      if (head) await response.body?.cancel();
+      return new Response(head ? null : response.body, { status: 200, headers });
+    }
 
-    const body = await response.arrayBuffer();
-    const size = body.byteLength;
+    const rawLength = !headers.has("Content-Encoding") ? headers.get("Content-Length") : null;
+    const knownSize = rawLength && /^\d+$/.test(rawLength) ? Number(rawLength) : null;
+    const body = knownSize === null ? await response.arrayBuffer() : null;
+    const size = knownSize ?? body.byteLength;
+
     // "bytes=-N" is the last N bytes; "bytes=N-" runs to the end.
     const start = first === "" ? Math.max(0, size - Number(last)) : Number(first);
     const end = first === "" || last === "" ? size - 1 : Math.min(Number(last), size - 1);
     if (start > end) {
-      return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+      if (body === null) await response.body?.cancel();
+      return new Response(null, {
+        status: 416,
+        headers: { "Content-Range": `bytes */${size}`, "Accept-Ranges": "bytes" },
+      });
     }
+
     headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
     headers.set("Content-Length", String(end - start + 1));
-    return new Response(head ? null : body.slice(start, end + 1), { status: 206, headers });
+
+    if (head) {
+      if (body === null) await response.body?.cancel();
+      return new Response(null, { status: 206, headers });
+    }
+    // Stream full-clip range requests (e.g. Chromium's initial "bytes=0-")
+    // directly without buffering the whole file in Worker memory.
+    if (body === null && start === 0 && end === size - 1) {
+      return new Response(response.body, { status: 206, headers });
+    }
+
+    const bytes = body ?? (await response.arrayBuffer());
+    return new Response(new Uint8Array(bytes, start, end - start + 1), { status: 206, headers });
   },
 };
