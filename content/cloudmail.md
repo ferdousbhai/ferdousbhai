@@ -61,7 +61,7 @@ cloudmail reply <thread-id> -m "Sounds good."
 
 ## Requirements
 
-- The app needs Omarchy or any Arch Linux desktop. The CLI runs anywhere Rust does.
+- The app needs Omarchy or any Arch Linux desktop. The CLI runs on other Linux systems too, with a Secret Service keyring.
 - Your own domains need DNS on Cloudflare, plus Workers Paid to send to any address (receiving is free). If someone invited you, you need neither.
 
 ## Links

@@ -5,13 +5,13 @@ description: Keep your iCloud on Omarchy: Notes, Reminders, Photos and Find My a
 
 # iCloud for Omarchy
 
-When you move from a Mac to [Omarchy](https://omarchy.org), your iCloud comes with you. Notes, Reminders, Photos and Find My are native apps, and iCloud Drive is a folder in your home directory.
+When you move from a Mac to [Omarchy](https://omarchy.org), your iCloud comes with you. Mail, Calendar, Contacts, Notes, Reminders, Photos and Find My are native apps, and iCloud Drive is a folder in your home directory.
 
-One command, `icloud`, reaches all of it, plus Mail, Calendar and Contacts, for you and for your agents. Everything syncs straight with iCloud, so your iPhone and your old Mac stay in sync.
+One command, `icloud`, reaches all of it, for you and for your agents. Everything syncs straight with iCloud, so your iPhone and your old Mac stay in sync.
 
 ## Install
 
-One script installs every app, then opens Apple's sign-in page once. All the apps share that sign-in.
+One script installs every app. Then run `icloud auth sign-in` once to open Apple's sign-in page; all the apps share that sign-in.
 
 {install:icloud}
 
@@ -25,7 +25,7 @@ curl -fsSL https://ferdousbhai.com/icloud/install.sh | sudo bash -s -- recall
 
 ## What replaces what {#mac}
 
-- Mail, Calendar and Contacts: [the `icloud` command](#command), with no window of their own
+- Mail, Calendar and Contacts: native apps installed with the suite, and [the `icloud` command](#command)
 - Reminders: [Reminders](#reminders)
 - Notes: [Notes](#notes)
 - Photos: [Photos](#photos)
@@ -50,7 +50,7 @@ icloud auth password add
 
 ![iCloud Notes in the Tokyo Night theme: folders, a note list, and a note with a checklist](/img/icloud-notes.webp)
 
-Your notes are Markdown files in `~/Documents/icloud-notes`, in the same folders as in Apple Notes. They sync both ways, even with the app closed. If both sides change the same lines, you pick a version. The sync is a Rust port of Adam Coddington's [icloud-md](https://github.com/coddingtonbear/icloud-md).
+Your notes are Markdown files in `~/Documents/Notes`, in the same folders as in Apple Notes. They sync both ways, even with the app closed. If both sides change the same lines, you pick a version. The sync is a Rust port of Adam Coddington's [icloud-md](https://github.com/coddingtonbear/icloud-md).
 
 {install:icloud icloud-notes}
 
@@ -102,9 +102,9 @@ icloud reminders add "Renew passport" --due "tomorrow 9:00"
 icloud schema mail.send
 ```
 
-`icloud schema` describes every command for agents, and `icloud skill install` gives them the skill. Mail, Calendar and Contacts have no window: use them from the terminal or through an agent like [Ghost](/ghost).
+`icloud schema` describes every command for agents, and `icloud skill install` gives them the skill.
 
-Until December 2026 these three were separate apps: Cloudmail showed iCloud Mail, and Cloud Calendar and Cloud Contacts did the calendar and the address book. [Cloudmail](/cloudmail) is now only for mail on your own domains, and the other two are retired.
+[Cloudmail](/cloudmail) is only for mail on your own domains; Cloud Calendar and Cloud Contacts are retired, replaced by the iCloud apps here.
 
 The old commands (`icloud-notes`, `icloud-session` etc) are now `icloud notes`, `icloud auth` and so on. [The full list](https://github.com/ferdousbhai/icloud-for-omarchy/blob/main/docs/CLI.md) maps every old name to its new one.
 

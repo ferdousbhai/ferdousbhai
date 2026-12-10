@@ -5,7 +5,7 @@ description: Cloudmail runs on your computer and in your own Cloudflare account.
 
 # Cloudmail privacy policy
 
-Cloudmail is software you run yourself: a command-line tool and desktop app on your computer, and a mail service deployed to your own Cloudflare account. Last updated 6 December 2026.
+Cloudmail is software you run yourself: a command-line tool and desktop app on your computer, and a mail service deployed to your own Cloudflare account. Last updated 10 December 2026.
 
 ## The short version
 
@@ -13,7 +13,7 @@ Cloudmail's developer runs no servers that receive, store or process your email.
 
 ## Your own mail service
 
-`cloudmail setup` deploys a Worker, a D1 database and an R2 bucket to your Cloudflare account. That account receives and stores mail to your domains. Mail you send goes out through Cloudflare Email Service from that account. Cloudflare processes this data under your agreement with it. Cloudmail keeps the API token that lets the app reach your Worker in a file on your computer and as a secret in your Worker.
+`cloudmail setup` deploys a Worker, a D1 database and an R2 bucket to your Cloudflare account. That account receives and stores mail to your domains. Mail you send goes out through Cloudflare Email Service from that account. Cloudflare processes this data under your agreement with it. Cloudmail keeps the API token that lets the app reach your Worker in your computer's keyring and as a secret in your Worker.
 
 ## Someone else's Cloudmail {#shared}
 

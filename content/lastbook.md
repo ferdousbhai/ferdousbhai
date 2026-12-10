@@ -13,7 +13,7 @@ After setup it needs no internet. The AI agents on your computer can search it a
 
 {install:lastbook}
 
-For Omarchy on x86_64 and aarch64 (Apple silicon through Asahi). It adds Lastbook's signed package repository, installs Lastbook and offers Recall for search by meaning; without Recall, search matches words. `omarchy update` keeps it current.
+For Omarchy on x86_64 and aarch64 (Apple silicon through Asahi). It adds Lastbook's signed package repository and installs Lastbook; `omarchy update` keeps it current. Install [Recall](/recall) separately for search by meaning; without it, search matches words.
 
 Open Lastbook from the application menu. The first run downloads the library you pick (Small, Medium or All) and makes the map.
 

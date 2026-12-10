@@ -42,7 +42,7 @@ recall skill install
 - Native Rust CLI and coordinator, with a QML panel. No Python or GTK at runtime.
 - OCR uses Omarchy's Tesseract, English by default. Add language packs through Omarchy; `recall ocr` lists them.
 - Audio results are matching intervals, not word-level transcripts.
-- Indexing runs on the GPU through Vulkan, with the CPU as fallback. On Apple silicon it uses Asahi's Honeykrisp driver, which the installer adds. Short queries run on the CPU to skip GPU startup.
+- Runs on the GPU through Vulkan, with the CPU as fallback. On Apple silicon it uses Asahi's Honeykrisp driver, which the installer adds.
 
 ## Open source
 
