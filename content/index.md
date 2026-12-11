@@ -23,7 +23,6 @@ summary: Personal site of Ferdous. Software projects: {projects}.
 
 - [CloudChef](https://cloudchef.build): A Cloudflare-native app builder.
 - [spicytrade](https://spicy.trade): An options-trading web app and MCP server for tastytrade.
-- [Learn Anything](https://learn.ferdousbhai.com): A tutor that keeps asking questions until you can explain the topic back. Bring your own Gemini key or Google AI credits.
 - [Purple](https://soundspurple.com): Make music with your AI agent in a Strudel live coding studio, over MCP.
 
 ### Chrome extensions
