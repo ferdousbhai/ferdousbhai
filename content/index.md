@@ -1,7 +1,7 @@
 ---
 title: Ferdous Bhai's kitchen
 name: Ferdous Bhai
-description: Ferdous Bhai makes Omarchy software, web apps, Chrome extensions and agent tools.
+description: Ferdous Bhai makes Omarchy software, web apps and Chrome extensions.
 summary: Personal site of Ferdous. Software projects: {projects}.
 ---
 
@@ -27,10 +27,6 @@ summary: Personal site of Ferdous. Software projects: {projects}.
 ### Chrome extensions
 
 - [Slop Detector](https://chromewebstore.google.com/detail/slop-detector/ifigliidkcoojgohcbmmaonifoppnmoh): Detects AI-style writing.
-
-### Agent tools
-
-- [keep-going](https://github.com/ferdousbhai/keep-going): Hooks and plugins that keep AI agents working until the job is done.
 
 ## Contact
 

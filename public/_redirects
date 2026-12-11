@@ -26,6 +26,7 @@
 # READMEs that carry it.
 /wacli/install.sh https://github.com/ferdousbhai/messages-for-omarchy/releases/latest/download/install.sh 302
 /omacloud/install.sh https://github.com/ferdousbhai/omacloud/releases/latest/download/install.sh 302
+# keep-going was retired on 2026-12-11; its final release address stays working.
 /keep-going/install.sh https://github.com/ferdousbhai/keep-going/releases/latest/download/install.sh 302
 /lastbook/install.sh https://github.com/ferdousbhai/lastbook-for-omarchy/releases/latest/download/install.sh 302
 /ghost/install.sh https://github.com/ferdousbhai/ghost/releases/latest/download/install.sh 302

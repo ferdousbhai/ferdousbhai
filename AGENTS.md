@@ -36,7 +36,7 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   `ghost help products`) is a copy for agents: change this one, then copy it there. Its `host`
   entry is Ghost itself, which that guide's table skips.
 - `motion/<slug>.html`: a project's clip as a 1280×800 scene whose `render(t)` sets everything from
-  the time alone (helpers in `motion/lib.js`, model in `motion/keep-going.html`). The recorded clips
+  the time alone (helpers in `motion/lib.js`, model in `motion/cloudchef.html`). The recorded clips
   and posters in `public/img/work/` are tracked; this repo has no recorder, so record a changed
   scene outside it (step `render(t)` at 30 fps, encode with ffmpeg). Scenes hold invented sample
   content only: never a real person, address, file, message or location.
