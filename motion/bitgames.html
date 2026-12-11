@@ -1,0 +1,514 @@
+<!doctype html>
+<!-- bitgames: an iPad shelf of 20 ad-free kids' games; a tap opens Balloon Pop,
+     four balloons burst into confetti, and a single tap on Home returns to the shelf. -->
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Geist"; src: url("../public/fonts/Geist-Variable.woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; background: #000; }
+.stage { position: absolute; inset: 0; background: #0d1118; font-family: "Geist", sans-serif; color: #1f2d3d; }
+
+/* Landscape iPad frame */
+.ipad {
+  position: absolute; left: 36px; top: 36px; width: 1208px; height: 728px;
+  border-radius: 36px; background: #171c24; border: 2px solid #2b3240;
+  padding: 20px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+}
+.camera {
+  position: absolute; left: 7px; top: 358px; width: 8px; height: 8px;
+  border-radius: 50%; background: #2d3748; box-shadow: inset 0 0 2px #000;
+}
+.screen {
+  position: relative; width: 100%; height: 100%; border-radius: 20px; overflow: hidden;
+  background: linear-gradient(180deg, #e4f1ff 0%, #f5f9fe 220px, #f5f9fe 100%);
+}
+
+/* Top header bar inside BitGames */
+.top {
+  position: absolute; left: 0; right: 0; top: 0; height: 96px;
+  background: rgba(228, 241, 255, 0.94); border-bottom: 1px solid rgba(31, 45, 61, 0.08);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 28px;
+}
+.brand { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: #1f2d3d; }
+.brand svg { width: 42px; height: 42px; border-radius: 10px; box-shadow: 0 3px 8px rgba(31, 45, 61, 0.12); }
+
+.tabs { display: flex; align-items: center; gap: 12px; }
+.tab {
+  width: 72px; height: 54px; border-radius: 999px; background: #ffffff;
+  border: 3px solid #ffffff; box-shadow: 0 4px 0 #cedceb, 0 6px 14px rgba(31, 45, 61, 0.08);
+  display: grid; place-items: center;
+}
+.tab.active {
+  background: #ff4757; box-shadow: 0 4px 0 #c92a3b, 0 8px 18px rgba(255, 71, 87, 0.32);
+  transform: scale(1.06);
+}
+.tab svg { width: 28px; height: 28px; }
+
+.pill {
+  height: 40px; padding: 0 16px; border-radius: 999px; background: #ffffff;
+  border: 1.5px solid #d5e2f0; display: flex; align-items: center; gap: 8px;
+  font-size: 18px; font-weight: 700; color: #475b72;
+}
+.pill i { width: 9px; height: 9px; border-radius: 50%; background: #2ec4b6; }
+
+/* 3x2 game shelf */
+.shelf {
+  position: absolute; left: 28px; right: 28px; top: 118px; bottom: 26px;
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 20px;
+}
+.card {
+  display: flex; flex-direction: column; border-radius: 24px; overflow: hidden;
+  background: #ffffff; border: 3px solid var(--bd);
+  box-shadow: 0 6px 0 var(--sh), 0 10px 22px rgba(31, 45, 61, 0.1);
+  transform-origin: center center;
+}
+.art { position: relative; flex: 1; overflow: hidden; border-radius: 19px 19px 12px 12px; }
+.art svg { display: block; width: 100%; height: 100%; }
+.bar {
+  height: 58px; padding: 0 16px; background: #ffffff;
+  display: flex; align-items: center; gap: 12px;
+}
+.badge {
+  width: 36px; height: 36px; border-radius: 11px; flex: none;
+  display: grid; place-items: center; background: var(--bg);
+}
+.badge svg { width: 22px; height: 22px; }
+.title { font-size: 21px; font-weight: 800; letter-spacing: -0.015em; color: #1f2d3d; white-space: nowrap; }
+
+/* Full-screen Balloon Pop game layer */
+.game {
+  position: absolute; inset: 0; border-radius: 20px; overflow: hidden;
+  background: linear-gradient(180deg, #5ec4ff 0%, #a9e4ff 62%, #7dd857 62%, #58be34 100%);
+  transform-origin: 18% 36%;
+}
+.game svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.balloon { position: absolute; width: 120px; height: 168px; margin-left: -60px; margin-top: -84px; }
+.balloon svg { width: 100%; height: 100%; overflow: visible; }
+.burst { position: absolute; width: 0; height: 0; pointer-events: none; }
+.burst .ring {
+  position: absolute; left: -56px; top: -56px; width: 112px; height: 112px;
+  border-radius: 50%; border: 6px solid #fff;
+}
+.burst .dot { position: absolute; border-radius: 50%; }
+
+/* Top-right single-tap Home button from /play/ */
+.homebtn {
+  position: absolute; right: 24px; top: 22px; width: 68px; height: 68px;
+  border-radius: 50%; background: rgba(255, 255, 255, 0.96);
+  border: 3px solid #ffffff; box-shadow: 0 5px 0 rgba(31, 45, 61, 0.16), 0 10px 22px rgba(31, 45, 61, 0.18);
+  display: grid; place-items: center;
+}
+.homebtn svg { width: 34px; height: 34px; }
+
+/* Score pill in Balloon Pop */
+.scorepill {
+  position: absolute; left: 26px; top: 26px; height: 54px; padding: 0 22px;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 0 rgba(31, 45, 61, 0.12);
+  display: flex; align-items: center; gap: 10px;
+  font-size: 26px; font-weight: 800; color: #1f2d3d; font-variant-numeric: tabular-nums;
+}
+.scorepill svg { width: 28px; height: 28px; }
+
+/* iPad touch tap ring */
+.tap { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 50; }
+.tap .outer {
+  position: absolute; left: -34px; top: -34px; width: 68px; height: 68px;
+  border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 4px 16px rgba(31, 45, 61, 0.22);
+}
+.tap .inner {
+  position: absolute; left: -14px; top: -14px; width: 28px; height: 28px;
+  border-radius: 50%; background: rgba(255, 255, 255, 0.92);
+}
+</style>
+
+<div class="stage" id="stage">
+  <div class="ipad">
+    <div class="camera"></div>
+    <div class="screen" id="screen">
+      <div class="top" id="top">
+        <div class="brand">
+          <svg viewBox="0 0 512 512">
+            <rect width="512" height="512" rx="116" fill="#f4efe4"/>
+            <circle cx="256" cy="256" r="186" fill="#214c48"/>
+            <circle cx="256" cy="256" r="138" fill="#f2b84b"/>
+            <path d="M256 142l28 74 78 6-60 49 19 77-65-43-65 43 19-77-60-49 78-6z" fill="#fffaf1"/>
+          </svg>
+          BitGames
+        </div>
+        <div class="tabs" id="tabs">
+          <div class="tab active"><svg viewBox="0 0 24 24" fill="#ffe066"><path d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/></svg></div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="#2ec4b6"><circle cx="7.5" cy="8.5" r="2.3"/><circle cx="12" cy="6.2" r="2.3"/><circle cx="16.5" cy="8.5" r="2.3"/><path d="M12 11c-3.4 0-5.8 2.4-5.8 5.2 0 1.8 1.5 3 3.4 3 1.1 0 1.7-.4 2.4-.4s1.3.4 2.4.4c1.9 0 3.4-1.2 3.4-3 0-2.8-2.4-5.2-5.8-5.2z"/></svg></div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="#8338ec"><path d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 2.3-3.5 1.8 1.8 0 0 1 1.7-2.5H19a2 2 0 0 0 2-2A9 9 0 0 0 12 3z"/><circle cx="8" cy="10.5" r="1.4" fill="#fff"/><circle cx="11.5" cy="7.5" r="1.4" fill="#fff"/><circle cx="15.5" cy="9.5" r="1.4" fill="#fff"/></svg></div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="#3a86ff"><path d="M5 11l1.8-4.2A2 2 0 0 1 8.6 5.5h6.8a2 2 0 0 1 1.8 1.3L19 11h1a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1h-1.2a2.5 2.5 0 0 1-4.8 0H9a2.5 2.5 0 0 1-4.8 0H3a1 1 0 0 1-1-1v-4a2 2 0 0 1 2-2h1z"/><rect x="7" y="7.5" width="10" height="3.2" rx="1.2" fill="#e6f2ff"/><circle cx="7.5" cy="17.5" r="1.6" fill="#1f2d3d"/><circle cx="16.5" cy="17.5" r="1.6" fill="#1f2d3d"/></svg></div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="#2b9348" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5h6a3 3 0 0 1 3 3V19a2.5 2.5 0 0 0-2.5-2.5H3z" fill="#d8f3dc"/><path d="M21 5.5h-6a3 3 0 0 0-3 3V19a2.5 2.5 0 0 1 2.5-2.5H21z" fill="#b7e4c7"/></svg></div>
+        </div>
+        <div class="pill"><i></i>20 games · ad-free</div>
+      </div>
+
+      <div class="shelf" id="shelf"></div>
+
+      <div class="game" id="game">
+        <svg class="scene" viewBox="0 0 1168 688" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#53bcff"/>
+              <stop offset="100%" stop-color="#b9ebff"/>
+            </linearGradient>
+          </defs>
+          <rect width="1168" height="470" fill="url(#sky)"/>
+          <g id="sun" transform="translate(204 146)">
+            <g id="sunRays" stroke="#ffe169" stroke-width="8" stroke-linecap="round">
+              <line x1="0" y1="-68" x2="0" y2="-52"/><line x1="0" y1="52" x2="0" y2="68"/>
+              <line x1="-68" y1="0" x2="-52" y2="0"/><line x1="52" y1="0" x2="68" y2="0"/>
+              <line x1="-48" y1="-48" x2="-37" y2="-37"/><line x1="37" y1="37" x2="48" y2="48"/>
+              <line x1="48" y1="-48" x2="37" y2="-37"/><line x1="-37" y1="37" x2="-48" y2="48"/>
+            </g>
+            <circle r="44" fill="#ffd94a"/>
+            <circle cx="-13" cy="-6" r="4.5" fill="#4a3800"/>
+            <circle cx="13" cy="-6" r="4.5" fill="#4a3800"/>
+            <path d="M-14 10 Q0 23 14 10" fill="none" stroke="#4a3800" stroke-width="4.5" stroke-linecap="round"/>
+          </g>
+          <g id="cloud1" fill="#ffffff" opacity="0.92">
+            <ellipse cx="420" cy="116" rx="64" ry="26"/><circle cx="388" cy="102" r="28"/><circle cx="436" cy="96" r="34"/>
+          </g>
+          <g id="cloud2" fill="#ffffff" opacity="0.88">
+            <ellipse cx="890" cy="148" rx="74" ry="28"/><circle cx="854" cy="134" r="30"/><circle cx="910" cy="128" r="36"/>
+          </g>
+          <!-- Rolling green hills -->
+          <path d="M0 476 Q280 390 580 462 T1168 448 L1168 688 L0 688 Z" fill="#89e05f"/>
+          <path d="M0 546 Q350 480 710 538 T1168 518 L1168 688 L0 688 Z" fill="#63c93e"/>
+          <!-- Little red cottage & trees -->
+          <g transform="translate(884 446)">
+            <rect x="0" y="24" width="54" height="42" rx="4" fill="#fffaf0"/>
+            <path d="M-8 26 L27 -4 L62 26 Z" fill="#ff595e"/>
+            <rect x="20" y="42" width="14" height="24" rx="3" fill="#ffca3a"/>
+          </g>
+          <g transform="translate(212 468)">
+            <rect x="14" y="34" width="10" height="24" rx="3" fill="#8d5a34"/>
+            <circle cx="19" cy="22" r="22" fill="#3da34d"/>
+          </g>
+          <g transform="translate(972 454)">
+            <rect x="14" y="34" width="10" height="26" rx="3" fill="#8d5a34"/>
+            <circle cx="19" cy="22" r="24" fill="#3da34d"/>
+          </g>
+        </svg>
+
+        <div id="balloons"></div>
+        <div id="bursts"></div>
+
+        <div class="scorepill" id="scorepill">
+          <svg viewBox="0 0 28 28"><path d="M14 2.5l3.4 7 7.7 1.1-5.6 5.4 1.3 7.6L14 20l-6.8 3.6 1.3-7.6-5.6-5.4 7.7-1.1z" fill="#ffca3a" stroke="#e09f00" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span id="score">0</span>
+        </div>
+
+        <div class="homebtn" id="homebtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1f2d3d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 11.5L12 4.5l8 7"/><path d="M6.5 9.5V19a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V9.5"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="tap" id="tap">
+        <div class="outer" id="tapOuter"></div>
+        <div class="inner" id="tapInner"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="lib.js"></script>
+<script>
+window.CYCLE = 13;
+window.POSTER = 2.15;
+
+const $ = (id) => document.getElementById(id);
+
+const CARDS = [
+  {
+    title: "Balloon Pop",
+    bd: "#ffd8e6", sh: "#dfbdd0", bg: "#ffe8f0",
+    icon: '<ellipse cx="12" cy="10" rx="6" ry="7.5" fill="#ff5c8a"/><path d="M12 17.5 C12 20 10 21 12 22.5" stroke="#ff5c8a" stroke-width="1.8" fill="none"/>',
+    art: `<svg viewBox="0 0 360 202">
+      <rect width="360" height="202" fill="#77d0ff"/>
+      <circle cx="48" cy="42" r="20" fill="#ffe169"/>
+      <ellipse cx="145" cy="48" rx="34" ry="13" fill="#fff" opacity=".9"/>
+      <ellipse cx="290" cy="40" rx="28" ry="11" fill="#fff" opacity=".88"/>
+      <path d="M0 148 Q110 118 220 144 T360 136 L360 202 L0 202 Z" fill="#72d655"/>
+      <g><ellipse cx="102" cy="88" rx="24" ry="29" fill="#ff5c8a"/><ellipse cx="94" cy="78" rx="6" ry="10" fill="#fff" opacity=".35"/><path d="M102 118 Q98 136 105 152" stroke="#666" stroke-width="2" fill="none"/><circle cx="95" cy="86" r="2.8" fill="#2d1920"/><circle cx="109" cy="86" r="2.8" fill="#2d1920"/><path d="M97 95 Q102 101 107 95" stroke="#2d1920" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+      <g><ellipse cx="186" cy="68" rx="26" ry="31" fill="#ffca3a"/><ellipse cx="177" cy="57" rx="7" ry="11" fill="#fff" opacity=".4"/><path d="M186 100 Q191 120 184 140" stroke="#666" stroke-width="2" fill="none"/><circle cx="178" cy="66" r="2.8" fill="#3a2a00"/><circle cx="194" cy="66" r="2.8" fill="#3a2a00"/><path d="M180 76 Q186 82 192 76" stroke="#3a2a00" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+      <g><ellipse cx="268" cy="94" rx="23" ry="28" fill="#8b5cf6"/><ellipse cx="260" cy="84" rx="6" ry="10" fill="#fff" opacity=".35"/><path d="M268 122 Q263 140 270 156" stroke="#666" stroke-width="2" fill="none"/><circle cx="261" cy="92" r="2.7" fill="#fff"/><circle cx="275" cy="92" r="2.7" fill="#fff"/><path d="M263 101 Q268 106 273 101" stroke="#fff" stroke-width="2.3" fill="none" stroke-linecap="round"/></g>
+    </svg>`,
+  },
+  {
+    title: "Bumper Ducks",
+    bd: "#ffefb8", sh: "#ded2a5", bg: "#fff5d6",
+    icon: '<circle cx="13" cy="9" r="4.5" fill="#ffca3a"/><path d="M5 14a7 5 0 0 0 14 0c0-2-2-3-5-3H9c-2 0-4 1-4 3z" fill="#ffca3a"/><path d="M17.5 9l3 .8-3 1.2z" fill="#ff7a00"/>',
+    art: `<svg viewBox="0 0 360 202">
+      <rect width="360" height="202" fill="#46d6ff"/>
+      <path d="M0 0 Q180 34 360 0 L360 26 Q180 54 0 26 Z" fill="#86e35c"/>
+      <circle cx="92" cy="70" r="14" fill="#fff" opacity=".45"/><circle cx="286" cy="82" r="18" fill="#fff" opacity=".4"/><circle cx="222" cy="158" r="12" fill="#fff" opacity=".45"/>
+      <g transform="translate(128 112)">
+        <ellipse rx="46" ry="26" fill="#ff595e"/><ellipse rx="24" ry="13" fill="#46d6ff"/>
+        <ellipse cy="-12" rx="24" ry="19" fill="#ffd93d"/><circle cx="6" cy="-30" r="16" fill="#ffd93d"/>
+        <path d="M20 -31 L34 -27 L20 -22 Z" fill="#ff8800"/><circle cx="11" cy="-33" r="3" fill="#1f2d3d"/>
+      </g>
+      <g transform="translate(248 92)">
+        <ellipse rx="36" ry="20" fill="#8b5cf6"/><ellipse rx="19" ry="10" fill="#46d6ff"/>
+        <ellipse cy="-9" rx="19" ry="15" fill="#ff8fab"/><circle cx="-4" cy="-24" r="13" fill="#ff8fab"/>
+        <path d="M-16 -24 L-27 -21 L-16 -17 Z" fill="#ff8800"/><circle cx="-9" cy="-26" r="2.5" fill="#1f2d3d"/>
+      </g>
+    </svg>`,
+  },
+  {
+    title: "Splat Tanks",
+    bd: "#c9d9eb", sh: "#b2c2d4", bg: "#e4eef8",
+    icon: '<rect x="4" y="12" width="16" height="6" rx="3" fill="#3d6590"/><rect x="8" y="8" width="8" height="5" rx="2" fill="#5aa9e6"/><rect x="15" y="9" width="6" height="2.4" rx="1.2" fill="#ff595e"/>',
+    art: `<svg viewBox="0 0 360 202">
+      <rect width="360" height="202" fill="#355c85"/>
+      <circle cx="84" cy="144" r="34" fill="#ff5c8a" opacity=".9"/><circle cx="118" cy="128" r="14" fill="#ff5c8a"/>
+      <circle cx="268" cy="70" r="30" fill="#ffca3a" opacity=".92"/><circle cx="298" cy="96" r="12" fill="#ffca3a"/>
+      <circle cx="186" cy="56" r="22" fill="#2ec4b6" opacity=".88"/>
+      <g transform="translate(132 108)">
+        <rect x="-42" y="14" width="84" height="26" rx="13" fill="#1f2d3d"/>
+        <rect x="-34" y="-8" width="68" height="28" rx="10" fill="#58b4ff"/>
+        <rect x="-18" y="-26" width="36" height="22" rx="8" fill="#88ccff"/>
+        <rect x="14" y="-20" width="34" height="10" rx="5" fill="#ffca3a"/>
+      </g>
+    </svg>`,
+  },
+  {
+    title: "Talking Pals",
+    bd: "#f9d6c5", sh: "#d9b9aa", bg: "#fdece4",
+    icon: '<circle cx="12" cy="13" r="7" fill="#f08a5d"/><path d="M6 9L7.5 4l4 3M18 9L16.5 4l-4 3" fill="#f08a5d"/><circle cx="9.5" cy="12.5" r="1.2" fill="#2b1e16"/><circle cx="14.5" cy="12.5" r="1.2" fill="#2b1e16"/>',
+    art: `<svg viewBox="0 0 360 202">
+      <rect width="360" height="202" fill="#f49d73"/>
+      <rect x="0" y="146" width="360" height="56" fill="#e58458"/>
+      <g transform="translate(180 112)">
+        <path d="M-54 -28 L-44 -72 L-14 -44 Z" fill="#ffad5a"/><path d="M54 -28 L44 -72 L14 -44 Z" fill="#ffad5a"/>
+        <path d="M-44 -34 L-38 -58 L-20 -42 Z" fill="#ffd2c2"/><path d="M44 -34 L38 -58 L20 -42 Z" fill="#ffd2c2"/>
+        <ellipse rx="62" ry="52" fill="#ffb86c"/>
+        <circle cx="-22" cy="-6" r="8" fill="#231f20"/><circle cx="-19" cy="-9" r="3" fill="#fff"/>
+        <circle cx="22" cy="-6" r="8" fill="#231f20"/><circle cx="25" cy="-9" r="3" fill="#fff"/>
+        <polygon points="-7,8 7,8 0,16" fill="#ff6b81"/>
+        <path d="M-14 20 Q0 30 14 20" stroke="#231f20" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>`,
+  },
+  {
+    title: "Rocket Garage",
+    bd: "#f6cbcd", sh: "#d9b1b4", bg: "#fde8e9",
+    icon: '<path d="M12 3c3.5 2.5 5 6.5 5 11H7c0-4.5 1.5-8.5 5-11z" fill="#ff5a5f"/><circle cx="12" cy="10" r="2.2" fill="#dff6ff"/><path d="M9 14l-3 4h3M15 14l3 4h-3" fill="#ffca3a"/>',
+    art: `<svg viewBox="0 0 360 202">
+      <rect width="360" height="202" fill="#23294d"/>
+      <circle cx="58" cy="44" r="3" fill="#ffe169"/><circle cx="114" cy="28" r="2.5" fill="#fff"/><circle cx="298" cy="48" r="3.5" fill="#ffe169"/><circle cx="318" cy="118" r="2.5" fill="#fff"/><circle cx="72" cy="146" r="2.5" fill="#fff"/>
+      <circle cx="292" cy="64" r="24" fill="#ffe899"/><circle cx="302" cy="58" r="20" fill="#23294d"/>
+      <g transform="translate(176 106) rotate(-18)">
+        <path d="M-16 42 L0 74 L16 42 Z" fill="#ffca3a"/>
+        <path d="M-30 22 L-48 44 L-24 44 Z" fill="#ff5a5f"/><path d="M30 22 L48 44 L24 44 Z" fill="#ff5a5f"/>
+        <path d="M0 -56 C26 -30 30 10 26 42 L-26 42 C-30 10 -26 -30 0 -56 Z" fill="#fffaf2"/>
+        <path d="M0 -56 C14 -42 20 -24 22 -14 L-22 -14 C-20 -24 -14 -42 0 -56 Z" fill="#ff5a5f"/>
+        <circle cx="0" cy="8" r="14" fill="#5ec4ff" stroke="#3a4470" stroke-width="4"/>
+      </g>
+    </svg>`,
+  },
+  {
+    title: "Dragon Glide",
+    bd: "#c5ebd6", sh: "#aed4bf", bg: "#e4f8ec",
+    icon: '<path d="M4 15c2-6 7-10 13-9l3 3-3 2c-1 4-5 7-10 7z" fill="#3fbf7f"/><circle cx="15" cy="9" r="1.4" fill="#fff"/>',
+    art: `<svg viewBox="0 0 360 202">
+      <rect width="360" height="202" fill="#70d1ff"/>
+      <path d="M40 202 A140 140 0 0 1 320 202" fill="none" stroke="#ff595e" stroke-width="14"/>
+      <path d="M54 202 A126 126 0 0 1 306 202" fill="none" stroke="#ffca3a" stroke-width="14"/>
+      <path d="M68 202 A112 112 0 0 1 292 202" fill="none" stroke="#3fbf7f" stroke-width="14"/>
+      <ellipse cx="80" cy="166" rx="44" ry="18" fill="#fff"/><ellipse cx="290" cy="172" rx="48" ry="18" fill="#fff"/>
+      <g transform="translate(184 104)">
+        <path d="M-32 8 C-56 12 -64 26 -50 28 C-38 29 -28 18 -20 14 Z" fill="#32a86c"/>
+        <path d="M-12 -14 C-52 -52 -66 -6 -16 6 Z" fill="#ffd166"/>
+        <ellipse rx="36" ry="25" fill="#3fbf7f"/>
+        <ellipse cx="4" cy="8" rx="22" ry="12" fill="#8ef0b5"/>
+        <circle cx="30" cy="-16" r="22" fill="#4ad68f"/>
+        <path d="M22 -36 L18 -49 L30 -38 Z" fill="#ffd166"/>
+        <circle cx="38" cy="-20" r="4" fill="#1f2d3d"/><circle cx="39" cy="-21" r="1.4" fill="#fff"/>
+        <path d="M36 -6 Q44 -2 50 -8" stroke="#1f2d3d" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>`,
+  },
+];
+
+const cards = CARDS.map((c) => {
+  const el = document.createElement("div");
+  el.className = "card";
+  el.style.setProperty("--bd", c.bd);
+  el.style.setProperty("--sh", c.sh);
+  el.style.setProperty("--bg", c.bg);
+  el.innerHTML = `<div class="art">${c.art}</div><div class="bar"><span class="badge"><svg viewBox="0 0 24 24">${c.icon}</svg></span><span class="title">${c.title}</span></div>`;
+  $("shelf").append(el);
+  return el;
+});
+
+// Seven floating smiling balloons inside Balloon Pop; four get popped during the clip.
+const BALLOONS = [
+  { x: 310, y: 310, color: "#ff5c8a", hi: "#ff9bb8", popAt: 4.55, drift: -24, phase: 0.2 },
+  { x: 560, y: 244, color: "#ffca3a", hi: "#ffe68f", popAt: 5.65, drift: -28, phase: 1.4 },
+  { x: 790, y: 318, color: "#8b5cf6", hi: "#bda0ff", popAt: 6.75, drift: -22, phase: 2.3 },
+  { x: 440, y: 400, color: "#2ec4b6", hi: "#79e6dc", popAt: 7.85, drift: -26, phase: 0.9 },
+  { x: 184, y: 416, color: "#ff8c42", hi: "#ffbc8c", popAt: 99, drift: -18, phase: 1.8 },
+  { x: 966, y: 274, color: "#3a86ff", hi: "#87b5ff", popAt: 99, drift: -20, phase: 2.9 },
+  { x: 676, y: 422, color: "#ff6b6b", hi: "#ffa8a8", popAt: 99, drift: -16, phase: 0.5 },
+];
+
+const balloonEls = BALLOONS.map((b) => {
+  const el = document.createElement("div");
+  el.className = "balloon";
+  el.innerHTML = `<svg viewBox="0 0 120 168">
+    <path d="M60 112 Q52 138 64 164" stroke="rgba(31,45,61,0.35)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <polygon points="52,110 68,110 60,120" fill="${b.color}"/>
+    <ellipse cx="60" cy="58" rx="46" ry="54" fill="${b.color}"/>
+    <ellipse cx="43" cy="40" rx="11" ry="20" transform="rotate(-18 43 40)" fill="${b.hi}" opacity="0.65"/>
+    <circle cx="47" cy="56" r="5" fill="#1f2d3d"/><circle cx="73" cy="56" r="5" fill="#1f2d3d"/>
+    <circle cx="49" cy="54" r="1.8" fill="#fff"/><circle cx="75" cy="54" r="1.8" fill="#fff"/>
+    <path d="M49 71 Q60 82 71 71" stroke="#1f2d3d" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </svg>`;
+  $("balloons").append(el);
+  return el;
+});
+
+const CONFETTI_COLORS = ["#ff5c8a", "#ffca3a", "#2ec4b6", "#8b5cf6", "#3a86ff", "#ffffff"];
+const burstEls = BALLOONS.slice(0, 4).map((b) => {
+  const el = document.createElement("div");
+  el.className = "burst";
+  const dots = Array.from({ length: 10 }, (_, j) => {
+    const c = CONFETTI_COLORS[j % CONFETTI_COLORS.length];
+    const sz = j % 2 === 0 ? 18 : 13;
+    return `<div class="dot" style="width:${sz}px;height:${sz}px;margin-left:${-sz / 2}px;margin-top:${-sz / 2}px;background:${c}"></div>`;
+  }).join("");
+  el.innerHTML = `<div class="ring" style="border-color:${b.color}"></div>${dots}`;
+  $("bursts").append(el);
+  return el;
+});
+
+// Balloon screen coordinates at time t (deterministic bob + float).
+const balloonPos = (b, t) => {
+  const dt = Math.max(0, t - 3.6);
+  const bx = b.x + Math.sin(dt * 1.9 + b.phase) * 14;
+  const by = b.y + dt * b.drift + Math.cos(dt * 1.5 + b.phase) * 8;
+  return [bx, by];
+};
+
+// Tap events inside the iPad screen [time, x, y].
+const TAPS = [
+  [2.75, 206, 250],
+  [4.55, ...balloonPos(BALLOONS[0], 4.55)],
+  [5.65, ...balloonPos(BALLOONS[1], 5.65)],
+  [6.75, ...balloonPos(BALLOONS[2], 6.75)],
+  [7.85, ...balloonPos(BALLOONS[3], 7.85)],
+  [9.20, 1106, 56],
+];
+
+window.render = (t) => {
+  cycleFade($("stage"), t, CYCLE, 0.5);
+
+  // Shelf arrival
+  appear($("top"), progress(t, 0.12, 0.55), -8);
+  cards.forEach((card, i) => {
+    const k = progress(t, 0.28 + i * 0.08, 0.6);
+    appear(card, k, 18);
+    if (i === 0 && k >= 1) {
+      const press = progress(t, 2.72, 0.1) - progress(t, 2.86, 0.16);
+      card.style.transform = `translateY(${press * 5}px) scale(${1 - press * 0.045})`;
+    }
+  });
+
+  // Launch Balloon Pop (3.15s) and return to shelf (9.55s)
+  const open = progress(t, 3.15, 0.65, easeOut);
+  const close = progress(t, 9.55, 0.55, easeInOut);
+  const gameVis = open * (1 - close);
+  $("game").style.opacity = gameVis;
+  $("game").style.transform = `scale(${0.28 + 0.72 * open - 0.14 * close})`;
+  $("game").style.visibility = gameVis > 0.001 ? "visible" : "hidden";
+
+  // Subtle sky & sun motion inside Balloon Pop
+  $("sunRays").setAttribute("transform", `rotate(${t * 14})`);
+  $("cloud1").setAttribute("transform", `translate(${(t - 3.5) * 14} 0)`);
+  $("cloud2").setAttribute("transform", `translate(${-(t - 3.5) * 11} 0)`);
+
+  // Balloons drift and pop into confetti rings
+  let popped = 0;
+  BALLOONS.forEach((b, i) => {
+    const el = balloonEls[i];
+    const [bx, by] = balloonPos(b, t);
+    const enter = progress(t, 3.35 + i * 0.06, 0.55);
+    if (t >= b.popAt) {
+      popped += 1;
+      el.style.opacity = 0;
+    } else {
+      el.style.opacity = enter;
+      el.style.left = `${bx}px`;
+      el.style.top = `${by}px`;
+      const tilt = Math.sin(t * 2.1 + b.phase) * 4;
+      el.style.transform = `scale(${0.8 + 0.2 * enter}) rotate(${tilt}deg)`;
+    }
+  });
+  $("score").textContent = String(popped);
+  const scoreBump = TAPS.slice(1, 5).reduce((m, [at]) => {
+    const p = progress(t, at, 0.12) - progress(t, at + 0.12, 0.25);
+    return Math.max(m, p);
+  }, 0);
+  $("scorepill").style.transform = `scale(${1 + scoreBump * 0.14})`;
+
+  // Confetti bursts for popped balloons
+  burstEls.forEach((el, i) => {
+    const b = BALLOONS[i];
+    const p = clamp((t - b.popAt) / 0.72);
+    if (p <= 0 || p >= 1) {
+      el.style.opacity = 0;
+      return;
+    }
+    const [bx, by] = balloonPos(b, b.popAt);
+    el.style.left = `${bx}px`;
+    el.style.top = `${by - 12}px`;
+    el.style.opacity = 1;
+    const ep = easeOut(p);
+    const ring = el.querySelector(".ring");
+    ring.style.transform = `scale(${0.45 + ep * 1.45})`;
+    ring.style.opacity = 1 - p;
+    const dots = el.querySelectorAll(".dot");
+    dots.forEach((dot, j) => {
+      const ang = (j / dots.length) * Math.PI * 2 + i * 0.4;
+      const dist = (38 + (j % 3) * 28) * ep;
+      const dx = Math.cos(ang) * dist;
+      const dy = Math.sin(ang) * dist + p * p * 36;
+      dot.style.transform = `translate(${dx}px, ${dy}px) scale(${1 - p * 0.65})`;
+      dot.style.opacity = 1 - p;
+    });
+  });
+
+  // Home button press at 9.20s
+  const homePress = progress(t, 9.16, 0.1) - progress(t, 9.28, 0.18);
+  $("homebtn").style.transform = `scale(${1 - homePress * 0.12})`;
+
+  // Render active iPad touch ripple
+  let activeTap = null;
+  for (const [at, x, y] of TAPS) {
+    const dt = t - at;
+    if (dt >= -0.06 && dt <= 0.44) activeTap = { dt, x, y };
+  }
+  if (activeTap) {
+    const p = clamp((activeTap.dt + 0.06) / 0.5);
+    $("tap").style.opacity = 1;
+    $("tap").style.left = `${activeTap.x}px`;
+    $("tap").style.top = `${activeTap.y}px`;
+    $("tapOuter").style.transform = `scale(${0.55 + easeOut(p) * 0.95})`;
+    $("tapOuter").style.opacity = 1 - p;
+    $("tapInner").style.transform = `scale(${1 - p * 0.6})`;
+    $("tapInner").style.opacity = Math.max(0, 1 - p * 1.5);
+  } else {
+    $("tap").style.opacity = 0;
+  }
+};
+render(window.POSTER);
+</script>

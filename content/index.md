@@ -23,6 +23,7 @@ summary: Personal site of Ferdous. Software projects: {projects}.
 
 - [CloudChef](https://cloudchef.build): A Cloudflare-native app builder.
 - [spicytrade](https://spicy.trade): An options-trading web app and MCP server for tastytrade.
+- [BitGames](https://bitgames.store): 20 free, ad-free browser games for kids on iPad.
 
 ### Chrome extensions
 
