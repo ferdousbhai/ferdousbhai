@@ -25,7 +25,7 @@ See [getting started](https://github.com/ferdousbhai/ghost/blob/master/docs/gett
 ## How it works
 
 - Runs on a local model (data stays on your machine) or your installed CLIs (`agy`, Claude Code, Codex), failing over automatically when one hits its limit.
-- One continuous conversation across the bar, terminal (`ghost`) and phone ([summonghost.com](https://summonghost.com) over Tailscale); unrelated questions run side by side.
+- One continuous conversation across the bar, terminal (`ghost`) and phone ([summonghost.com](https://summonghost.com) over Tailscale); questions get routed to appropriate threads by a local decision model.
 - Memory is plain Markdown in `~/Documents/Notes` and `~/Documents/Reminders` (syncs with [iCloud for Omarchy](/icloud)).
 - Asks before sending to anyone, spending money or deleting for good.
 
