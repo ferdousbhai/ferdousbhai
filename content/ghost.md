@@ -24,6 +24,7 @@ See [getting started](https://github.com/ferdousbhai/ghost/blob/master/docs/gett
 
 ## How it works
 
+- A "For you" feed in the bar filters through all your messages, emails, todos etc, surfacing what needs attention with 1-click actions and undo.
 - Runs on a local model (data stays on your machine) or your installed CLIs (`agy`, Claude Code, Codex), failing over automatically when one hits its limit.
 - One continuous conversation across the bar, terminal (`ghost`) and phone ([summonghost.com](https://summonghost.com) over Tailscale); questions get routed to appropriate threads by a local decision model.
 - Memory is plain Markdown in `~/Documents/Notes` and `~/Documents/Reminders` (syncs with [iCloud for Omarchy](/icloud)).
