@@ -7,7 +7,7 @@ description: Search your files, photos, recordings and code by meaning, locally 
 
 Search local documents, screenshots, photos, audio, video and code by meaning or exact text. Runs EmbeddingGemma 2 on your machine; nothing leaves it.
 
-![Recall panel showing PDF, video and code matches with shortcuts along the bottom](/img/recall-panel.webp)
+![Recall: searching local PDFs, video intervals and Rust code by meaning inside the Omarchy panel](/img/work/recall.mp4)
 
 ## Install
 

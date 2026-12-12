@@ -32,7 +32,7 @@
       "alone": "curl -fsSL https://ferdousbhai.com/{package}/install.sh | sudo bash",
       "site": "/icloud",
       "replaces": "Mail, Calendar, Contacts, Notes, Reminders, Photos, Find My and iCloud Drive",
-      "note": "for [one app alone](https://ferdousbhai.com/icloud#notes), replace `icloud` in the URL with `icloud-notes`, `icloud-photos`, `icloud-findmy`, `icloud-reminders` or `icloud-drive`"
+      "note": "for [one app alone](https://ferdousbhai.com/icloud#notes), replace `icloud` in the URL with `icloud-notes`, `icloud-photos`, `icloud-findmy`, `icloud-reminders`, `icloud-drive`, `icloud-mail`, `icloud-calendar` or `icloud-contacts`"
     },
     {
       "id": "omacloud",

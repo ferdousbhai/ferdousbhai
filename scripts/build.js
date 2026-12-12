@@ -169,19 +169,16 @@ const mediaHtml = (label, eager) => {
   }
   const { width, height } = imageSize(`${base}.webp`);
   const size = `width="${width}" height="${height}"`;
+  const imgAttrs = eager ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"';
   if (!hasClip) {
-    const imgAttrs = eager ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"';
     return `<span class="work__media"><img src="${base}.webp" alt="" ${size} ${imgAttrs}></span>`;
   }
-  if (eager) {
-    return `<span class="work__media"><video poster="${base}.webp" data-src="${base}.mp4" ${size} muted loop playsinline preload="none" aria-hidden="true"></video></span>`;
-  }
-  return `<span class="work__media work__media--lazy"><img src="${base}.webp" alt="" ${size} loading="lazy" decoding="async"><video data-src="${base}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></span>`;
+  return `<span class="work__media work__media--lazy"><img src="${base}.webp" alt="" ${size} ${imgAttrs}><video data-src="${base}.mp4" ${size} muted loop playsinline preload="none" aria-hidden="true"></video></span>`;
 };
 
 let projectIndex = 0;
 const projectHtml = ({ label, url, blurb }) => {
-  const eager = projectIndex++ < 3;
+  const eager = projectIndex++ < 6;
   const blurbHtml = blurb ? `<span class="work__blurb">${escapeHtml(blurb)}</span>` : "";
   return `<li><a class="work__link" href="${escapeHtml(localHref(url))}">${mediaHtml(label, eager)}<span class="work__text"><span class="work__name">${escapeHtml(label)}</span>${blurbHtml}</span></a></li>`;
 };
@@ -406,10 +403,8 @@ a.bar__name:hover { color: var(--accent); }
   .frame { --gutter: 40px; }
 }
 
-/* On a phone, one contact per line: whole-line tap targets instead of a
-   ragged wrap. */
 @media (max-width: 40rem) {
-  .foot { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .foot { padding-block: 16px 24px; gap: 8px 16px; }
 }
 `);
 
@@ -606,72 +601,112 @@ const galleryStylesheet = minifyCss(`
   .work__media--lazy video { display: none; }
 }
 
+.chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(-1 * var(--gutter)) 2px;
+  padding-inline: var(--gutter);
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip input, .group__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.chip span {
+  display: block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip input:checked + span { background: var(--ink); color: var(--bg); }
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.group, .work { display: contents; }
+.group__more { grid-column: 1 / -1; margin: 2px 0 0; font-size: 0.8125rem; }
+${chipStylesheet}
+
+/* Compact, Instagram-like high-density tiles on a phone: flush edge-to-edge
+   media, tight 2-column grid, 2-line clamped blurbs so 6+ projects sit above
+   the fold. */
+@media (width < 40rem) {
+  body { padding: 0; }
+  .frame { --gutter: 8px; }
+  .bar { padding-block: 12px 6px; }
+  .stage { row-gap: 8px; padding-block: 4px 24px; }
+  .headline { margin: 0; font-size: 1.375rem; line-height: 1.75rem; }
+  .work__link {
+    padding: 0;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .work__media {
+    margin-bottom: 0;
+    border-radius: 0;
+  }
+  .work__text { padding: 7px 9px 9px; }
+  .work__name {
+    display: block;
+    font-size: 0.875rem;
+    line-height: 1.15rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .work__name::after { content: none; }
+  .work__blurb {
+    margin-top: 2px;
+    font-size: 0.75rem;
+    line-height: 1.05rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}
+
+/* Tablet and laptop: roomy 3-column grid with inset cards and full blurbs. */
 @media (min-width: 40rem) {
   .headline { font-size: 3rem; line-height: 1; }
-}
-
-/* On a phone or tablet each group is a shelf: its label over its cards in one
-   row that runs to the frame's edges and swipes sideways, the next card
-   showing at the edge to say there is more. */
-@media (width < 56rem) {
-  .chips { display: none; }
-  .group + .group { margin-top: 40px; }
-  .work {
-    margin-inline: calc(-1 * var(--gutter));
-    padding-inline: var(--gutter);
-    display: flex;
-    gap: 12px;
-    scroll-padding-inline: var(--gutter);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-  .work > li { flex: none; width: min(85%, 26rem); scroll-snap-align: start; }
-}
-
-/* On a laptop the shelves fold into one grid, three to a row, under a row of
-   chips that narrow it to one group. The chips stand in for the labels, which
-   stay for screen readers as the page's outline. */
-@media (width >= 56rem) {
   .chips {
-    display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 16px;
-  }
-  .chip input, .group__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    margin: 0 0 16px;
+    padding-inline: 0;
   }
   .chip span {
-    display: block;
     padding: 8px 16px;
     border-radius: 8px;
-    background: var(--surface);
-    font-weight: 600;
-    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1.5rem;
   }
-  .chip input:checked + span { background: var(--ink); color: var(--bg); }
   .gallery {
-    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px 16px;
   }
-  .group, .work { display: contents; }
-  .group__more { grid-column: 1 / -1; margin: 0; }
-${chipStylesheet}
+  .group__more { margin: 0; font-size: 0.875rem; }
 }
 `);
 
 // Lazy-load and play homepage clips only while their card is visible, after
 // critical posters and fonts have finished loading. Respects reduced motion
 // and pauses when scrolled away, filtered out by a chip, or tab-hidden.
-const galleryScript = `(()=>{const m=matchMedia("(prefers-reduced-motion: reduce)"),vs=document.querySelectorAll("video[data-src]");if(!vs.length)return;const vis=new Set();let io;const play=v=>{if(m.matches||document.hidden)return;if(!v.src){v.addEventListener("playing",()=>v.classList.add("is-ready"),{once:true});v.src=v.dataset.src;}v.play().catch(()=>{});};const start=()=>{if(io||m.matches)return;io=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting){vis.add(v);play(v);}else{vis.delete(v);v.pause();}}},{threshold:0.5});for(const v of vs)io.observe(v);};document.addEventListener("visibilitychange",()=>{for(const v of vis)document.hidden?v.pause():play(v);});m.addEventListener("change",()=>{if(m.matches){for(const v of vis)v.pause();}else if(!io)start();else{for(const v of vis)play(v);}});if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});})();\n`;
+const galleryScript = `(()=>{const m=matchMedia("(prefers-reduced-motion: reduce)"),vs=document.querySelectorAll("video[data-src]");if(!vs.length)return;const vis=new Set();let io;const play=v=>{if(m.matches||document.hidden)return;if(!v.src){const show=()=>{if(v.currentTime>=0.45){v.classList.add("is-ready");v.removeEventListener("timeupdate",show);}};v.addEventListener("timeupdate",show);v.src=v.dataset.src;}v.play().catch(()=>{});};const start=()=>{if(io||m.matches)return;io=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting){vis.add(v);play(v);}else{vis.delete(v);v.pause();}}},{threshold:0.5});for(const v of vs)io.observe(v);};document.addEventListener("visibilitychange",()=>{for(const v of vis)document.hidden?v.pause():play(v);});m.addEventListener("change",()=>{if(m.matches){for(const v of vis)v.pause();}else if(!io)start();else{for(const v of vis)play(v);}});if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});})();\n`;
 const galleryScriptFile = `gallery-${createHash("sha256").update(galleryScript).digest("hex").slice(0, 10)}.js`;
 
 // Every route has a file stem: "/" is index, "/<slug>" is <slug>. The stem names

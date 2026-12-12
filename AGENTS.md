@@ -15,7 +15,7 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   order (first is the project list, second is contact); each project entry must be a
   `- [label](url): blurb` line (contact entries may carry a `Label: ` prefix and omit the blurb).
   Entries in the project list sit under `### ` group headings, which become the labels on the page
-  (a swipeable shelf per group on a phone, filter chips over one grid on a laptop); entries above
+  (filter chips over a dense 2-column grid on a phone and a 3-column grid on a laptop); entries above
   any group heading are labelled with the section's own heading; a group heading may end in a link,
   shown beside its label (`### Omarchy [All Omarchy apps](https://ferdousbhai.com/omarchy)`); the
   section's heading is the homepage's headline. `{projects}` in any frontmatter value is replaced

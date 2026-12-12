@@ -7,7 +7,7 @@ description: Email on your own domains, run from your own Cloudflare account.
 
 Email on your own domains, run from your own [Cloudflare](https://www.cloudflare.com) account. Native Omarchy app, web client, CLI and remote MCP server for agents; one install handles multiple domains.
 
-![Cloudmail in the Tokyo Night theme: sidebar, inbox, and an open receipt](/img/cloudmail-inbox.webp)
+![Cloudmail: screening new senders across your own domains on Cloudflare, blocking forged DMARC mail](/img/work/cloudmail.mp4)
 
 ## Install
 
