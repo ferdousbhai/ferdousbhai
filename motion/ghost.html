@@ -1,8 +1,10 @@
 <!doctype html>
-<!-- ghost: the owner asks from the prompt at the bottom of the screen; the
-     prompt fades and the screen is theirs while the ghost works, its icon
-     breathing yellow; a ring of light round the screen's edges and a red
-     icon say the answer is ready; a click on the icon shows it. -->
+<!-- ghost: the bar icon glows red when curated For you items wait; hovering
+     opens the decision-filtered For you card (with Handled by Ghost + Undo);
+     1-click archives an email, asking Ghost on a WhatsApp thread summons the
+     two-row ghost-bar, the icon breathes yellow while the owner keeps working,
+     then the completion edge glow sweeps round and the answer lands with
+     clickable Source cards. -->
 <meta charset="utf-8">
 <style>
 @font-face { font-family: "Geist Mono"; src: url("../public/fonts/GeistMono-Variable.woff2"); font-weight: 100 900; }
@@ -11,42 +13,85 @@
 html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; background: #000; }
 .stage { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 0%, #1d2030 0%, #12131b 70%); font-family: "Geist", sans-serif; color: #c0caf5; }
 
-/* The desktop's own bar, along the top. */
-.top { position: absolute; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center; padding: 0 26px; gap: 14px; font-family: "Geist Mono", monospace; font-size: 22px; color: #a9b1d6; }
+/* The Omarchy desktop bar along the top. */
+.top { position: absolute; left: 0; right: 0; top: 0; height: 54px; display: flex; align-items: center; padding: 0 26px; gap: 14px; font-family: "Geist Mono", monospace; font-size: 21px; color: #a9b1d6; z-index: 6; }
 .top .spaces { display: flex; gap: 10px; }
 .top .spaces i { width: 10px; height: 10px; border-radius: 50%; background: #414868; }
 .top .spaces i.on { background: #7aa2f7; }
 .top .right { margin-left: auto; display: flex; align-items: center; gap: 22px; }
 .top .dot { width: 18px; height: 18px; border-radius: 5px; border: 2px solid #565f89; }
+.ghost-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px; }
 .ghost { width: 30px; height: 30px; display: block; }
 
-/* What the owner is working on meanwhile: an editor, its lines only shapes. */
-.work { position: absolute; left: 150px; top: 96px; width: 980px; height: 470px; border-radius: 16px; background: #1a1b26; border: 1px solid #2f3549; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); overflow: hidden; }
-.work .bar { height: 44px; border-bottom: 1px solid #2a2e42; display: flex; align-items: center; padding: 0 20px; gap: 10px; font-family: "Geist Mono", monospace; font-size: 20px; color: #565f89; }
-.work .lines { position: absolute; left: 34px; top: 78px; right: 34px; }
-.work .line { height: 14px; border-radius: 7px; background: #2a2e42; margin-bottom: 22px; }
-.work .caret { position: absolute; width: 3px; height: 26px; background: #7aa2f7; }
+/* What the owner is working on meanwhile: a clean editor window. */
+.work { position: absolute; left: 66px; top: 82px; width: 730px; height: 430px; border-radius: 16px; background: #1a1b26; border: 1px solid #2f3549; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); overflow: hidden; }
+.work .bar { height: 44px; border-bottom: 1px solid #2a2e42; display: flex; align-items: center; padding: 0 20px; gap: 10px; font-family: "Geist Mono", monospace; font-size: 19px; color: #565f89; }
+.work .lines { position: absolute; left: 32px; top: 76px; right: 32px; }
+.work .line { height: 13px; border-radius: 7px; background: #2a2e42; margin-bottom: 22px; }
+.work .caret { position: absolute; width: 3px; height: 24px; background: #7aa2f7; }
 
-/* Ghost's bar: what it said, and the prompt under it. */
-.panel { position: absolute; left: 200px; width: 880px; bottom: 150px; padding: 22px 26px; border-radius: 14px; background: rgba(22, 22, 30, 0.96); border: 1px solid #2f3549; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
-.panel .asked { font-family: "Geist Mono", monospace; font-size: 20px; color: #737aa2; margin-bottom: 14px; }
-.panel .said { font-size: 27px; line-height: 1.42; color: #c0caf5; }
-.panel .said b { color: #e0e4f7; font-weight: 650; }
-.panel .said ul { margin: 12px 0 0; padding: 0; list-style: none; }
-.panel .said li { padding-left: 30px; position: relative; margin-top: 8px; }
-.panel .said li::before { content: ""; position: absolute; left: 8px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: #e0af68; }
-.prompt { position: absolute; left: 200px; width: 880px; bottom: 76px; height: 62px; border-radius: 12px; border: 1px solid #e0af68; background: rgba(22, 22, 30, 0.96); display: flex; align-items: center; padding: 0 24px; font-family: "Geist Mono", monospace; font-size: 26px; color: #e0e4f7; white-space: pre; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); }
-.prompt .ph { color: #565f89; }
-.caret { display: inline-block; width: 3px; height: 30px; margin-left: 2px; vertical-align: -6px; background: #e0af68; }
+/* Native Omarchy For you hover card (Card.qml compact mode). */
+.fy-card { position: absolute; right: 26px; top: 62px; width: 496px; border-radius: 16px; background: rgba(22, 23, 33, 0.97); border: 1px solid #323750; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.58); padding: 18px 20px 16px; z-index: 8; }
+.fy-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.fy-title { font-size: 20px; font-weight: 650; color: #e0e4f7; letter-spacing: -0.01em; }
+.fy-refresh { font-size: 16px; color: #737aa2; font-family: "Geist Mono", monospace; }
+.fy-rows { display: flex; flex-direction: column; }
+.fy-row-wrap { overflow: hidden; }
+.fy-row { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 11px 10px; border-radius: 10px; border-top: 1px solid rgba(192, 202, 245, 0.08); }
+.fy-row.first { border-top: none; }
+.fy-row.hov { background: rgba(192, 202, 245, 0.09); }
+.fy-info { min-width: 0; flex: 1; padding-right: 10px; }
+.fy-rtitle { font-size: 19px; font-weight: 500; color: #dfe4f8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fy-rmeta { font-size: 15px; color: #7b82a8; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fy-tiles { display: flex; gap: 6px; flex: none; opacity: 0; }
+.fy-tile { width: 34px; height: 34px; border-radius: 8px; background: rgba(192, 202, 245, 0.13); display: flex; align-items: center; justify-content: center; color: #c0caf5; }
+.fy-tile.lit { background: rgba(122, 162, 247, 0.28); color: #eef2ff; }
+.fy-tile svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* The ring of light: its colours turn, a frame keeps only the screen's
-   edges, and the outer sweep lights it from the bottom centre both ways. */
-.sweep { position: absolute; inset: 0; pointer-events: none; }
+/* Right-click context pill ("Ask Ghost") shown briefly when right-clicking a For you row. */
+.ask-pill { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); padding: 5px 12px; border-radius: 8px; background: rgba(122, 162, 247, 0.22); border: 1px solid rgba(122, 162, 247, 0.65); font-family: "Geist Mono", monospace; font-size: 15px; font-weight: 600; color: #dbe6ff; opacity: 0; pointer-events: none; }
+
+/* Collapsible Handled by Ghost Undo drawer. */
+.fy-handled { margin-top: 8px; border-top: 1px solid rgba(192, 202, 245, 0.1); padding-top: 8px; }
+.fy-hhead { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-radius: 8px; font-size: 17px; color: #8c93ba; }
+.fy-hhead.hov { background: rgba(192, 202, 245, 0.08); color: #c0caf5; }
+.fy-hlist { overflow: hidden; }
+.fy-hrow { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; gap: 10px; }
+.fy-htitle { font-size: 17px; color: #c9d1ef; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fy-hmeta { font-size: 14px; color: #737aa2; font-family: "Geist Mono", monospace; margin-top: 2px; }
+.fy-hact { font-size: 15px; font-family: "Geist Mono", monospace; color: #8c93ba; display: flex; gap: 10px; flex: none; }
+.fy-hact b { color: #c0caf5; font-weight: 650; }
+
+/* Ghost's bottom-of-screen bar (two-row composer + answer panel + clickable Source cards). */
+.panel { position: absolute; left: 150px; width: 980px; bottom: 162px; padding: 20px 26px 18px; border-radius: 22px; background: rgba(22, 22, 30, 0.96); border: 1px solid rgba(65, 72, 104, 0.65); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52); z-index: 7; }
+.panel .asked { font-family: "Geist Mono", monospace; font-size: 18px; color: #737aa2; margin-bottom: 10px; }
+.panel .said { font-size: 24px; line-height: 1.4; color: #d6dcf5; }
+.panel .said b { color: #eef2ff; font-weight: 650; }
+.panel .status { font-family: "Geist Mono", monospace; font-size: 18px; color: #8c93ba; margin-top: 6px; }
+.sources { display: flex; gap: 10px; margin-top: 14px; }
+.src { flex: 1; min-width: 0; padding: 9px 13px; border-radius: 12px; background: rgba(192, 202, 245, 0.05); border: 1px solid rgba(65, 72, 104, 0.55); }
+.src.hov { background: rgba(122, 162, 247, 0.14); border-color: rgba(122, 162, 247, 0.65); }
+.src-top { display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 650; color: #e0e4f7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.src-app { font-family: "Geist Mono", monospace; font-size: 13px; font-weight: 600; color: #7aa2f7; }
+.src-sub { font-size: 14px; color: #7b82a8; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.composer { position: absolute; left: 150px; width: 980px; bottom: 52px; border-radius: 22px; border: 1px solid rgba(122, 162, 247, 0.68); background: rgba(22, 22, 30, 0.96); padding: 14px 24px 11px; box-shadow: 0 0 0 1px rgba(122, 162, 247, 0.14), 0 0 28px rgba(122, 162, 247, 0.24), 0 18px 46px rgba(0, 0, 0, 0.5); z-index: 7; }
+.comp-in { display: flex; align-items: center; gap: 12px; height: 36px; font-family: "Geist Mono", monospace; font-size: 23px; color: #e0e4f7; white-space: pre; }
+.comp-ghost { width: 24px; height: 24px; flex: none; }
+.comp-in .ph { color: #565f89; }
+.comp-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-family: "Geist Mono", monospace; font-size: 15px; color: #6d7499; }
+.comp-right { display: flex; align-items: center; gap: 12px; }
+.caret { display: inline-block; width: 3px; height: 26px; margin-left: 2px; vertical-align: -5px; background: #7aa2f7; }
+
+/* The ring of light (Glow.qml): sweeps from bottom centre around the screen edges. */
+.sweep { position: absolute; inset: 0; pointer-events: none; z-index: 9; }
 .ring { position: absolute; inset: 0; filter: blur(6px);
   mask-image: linear-gradient(to right, #000, transparent 54px, transparent calc(100% - 54px), #000), linear-gradient(to bottom, #000, transparent 54px, transparent calc(100% - 54px), #000);
   mask-composite: add; }
 
-.pointer { position: absolute; width: 26px; height: 26px; }
+/* Pointer and click ripple. */
+.pointer { position: absolute; left: 0; top: 0; width: 28px; height: 28px; z-index: 12; transform-origin: 4px 2px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)); }
+.ripple { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid #7aa2f7; z-index: 11; opacity: 0; pointer-events: none; }
 </style>
 <div class="stage" id="stage">
   <div class="work" id="work">
@@ -54,32 +99,125 @@ html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; backgrou
     <div class="lines" id="lines"></div>
     <div class="caret" id="workcaret"></div>
   </div>
+
   <div class="top" id="top">
     <div class="spaces"><i class="on"></i><i></i><i></i></div>
     <div class="right">
       <span class="dot"></span><span class="dot"></span>
-      <svg class="ghost" id="ghost" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/><path d="M9 10h.01" id="eye1"/><path d="M15 10h.01" id="eye2"/></svg>
-      <span>Fri 14:02</span>
+      <div class="ghost-btn" id="ghostBtn">
+        <svg class="ghost" id="ghost" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/><path d="M9 10h.01" id="eye1"/><path d="M15 10h.01" id="eye2"/></svg>
+      </div>
+      <span>Fri 08:42</span>
     </div>
   </div>
-  <div class="panel" id="panel">
-    <div class="asked">When does the ferry leave tomorrow?</div>
-    <div class="said">The ferry leaves at <b>09:10</b> from the north pier.<ul><li>The crossing takes 40 minutes.</li><li>Your ticket is in Notes, under Travel.</li></ul></div>
+
+  <div class="fy-card" id="fyCard">
+    <div class="fy-head">
+      <div class="fy-title" id="fyTitle">3 items for you</div>
+      <div class="fy-refresh">Refresh</div>
+    </div>
+    <div class="fy-rows">
+      <div class="fy-row-wrap" id="row1Wrap">
+        <div class="fy-row first" id="row1">
+          <div class="fy-info">
+            <div class="fy-rtitle">North Pier booking #NP-418</div>
+            <div class="fy-rmeta">Mail · North Pier Ferries · 2m</div>
+          </div>
+          <div class="fy-tiles" id="tiles1">
+            <div class="fy-tile"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></div>
+            <div class="fy-tile" id="arch1"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 13h4"/></svg></div>
+          </div>
+        </div>
+      </div>
+      <div class="fy-row-wrap">
+        <div class="fy-row" id="row2">
+          <div class="fy-info">
+            <div class="fy-rtitle">Still on for the 9:10 ferry?</div>
+            <div class="fy-rmeta">WhatsApp · Maya Lin · 2 msgs</div>
+          </div>
+          <div class="ask-pill" id="askPill">Ask Ghost</div>
+        </div>
+      </div>
+      <div class="fy-row-wrap">
+        <div class="fy-row" id="row3">
+          <div class="fy-info">
+            <div class="fy-rtitle">Renew island ferry pass</div>
+            <div class="fy-rmeta">Reminders · Travel · today</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fy-handled">
+      <div class="fy-hhead" id="hHead">
+        <span id="hCount">4 handled by Ghost</span>
+        <span id="hArrow">▾</span>
+      </div>
+      <div class="fy-hlist" id="hList">
+        <div class="fy-hrow">
+          <div class="fy-info">
+            <div class="fy-htitle">Spring 40% off flash sale</div>
+            <div class="fy-hmeta">Archive · Mail · 98%</div>
+          </div>
+          <div class="fy-hact"><span>Undo</span></div>
+        </div>
+        <div class="fy-hrow">
+          <div class="fy-info">
+            <div class="fy-htitle">Weekly cloud digest</div>
+            <div class="fy-hmeta">Would archive · Mail · 94%</div>
+          </div>
+          <div class="fy-hact"><b>Apply</b><span>Keep</span></div>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="prompt" id="prompt"></div>
+
+  <div class="panel" id="panel">
+    <div class="asked" id="pAsked">Reply to Maya about the 9:10 ferry</div>
+    <div class="status" id="pStatus">Reading WhatsApp, Mail, and Notes…</div>
+    <div class="said" id="pSaid">Drafted a WhatsApp reply to <b>Maya Lin</b>: "Still on for <b>09:10</b> from North Pier; booking #NP-418 is confirmed, boarding at 08:55."</div>
+    <div class="sources" id="pSources">
+      <div class="src" id="src1">
+        <div class="src-top"><span class="src-app">wacli</span>Maya Lin</div>
+        <div class="src-sub">Still on for the 9:10 ferry?</div>
+      </div>
+      <div class="src" id="src2">
+        <div class="src-top"><span class="src-app">cloudmail</span>North Pier Ferries</div>
+        <div class="src-sub">Booking #NP-418 confirmed</div>
+      </div>
+      <div class="src" id="src3">
+        <div class="src-top"><span class="src-app">files</span>Travel/Ferry.md</div>
+        <div class="src-sub">North Pier · 40 min crossing</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="composer" id="composer">
+    <div class="comp-in">
+      <svg class="comp-ghost" id="compGhost" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/><path d="M9 10h.01"/><path d="M15 10h.01"/></svg>
+      <span id="compText"></span>
+    </div>
+    <div class="comp-meta">
+      <span id="compModel">local · Qwen → agy (50%)</span>
+      <span class="comp-right">
+        <span id="compHint">Shift+Enter aside</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+      </span>
+    </div>
+  </div>
+
   <div class="sweep" id="sweep"><div class="ring" id="ring"></div></div>
+  <div class="ripple" id="ripple"></div>
   <svg class="pointer" id="pointer" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9.5 19z" fill="#e0e4f7" stroke="#12131b" stroke-width="1.5" stroke-linejoin="round"/></svg>
 </div>
 <script src="lib.js"></script>
 <script>
-window.CYCLE = 13;
-window.POSTER = 8.9;
+window.CYCLE = 18.0;
+window.POSTER = 5.25;
 
-const ASK = "When does the ferry leave tomorrow?";
+const ASK = "Reply to Maya about the 9:10 ferry";
 const $ = (id) => document.getElementById(id);
 
-// The editor's lines, each a share of the width; the last grows while the owner works on.
-const WIDTHS = [0.62, 0.84, 0.47, 0.76, 0.58, 0.3];
+const WIDTHS = [0.64, 0.82, 0.49, 0.75, 0.56, 0.32];
 const lines = WIDTHS.map(() => {
   const line = document.createElement("div");
   line.className = "line";
@@ -87,67 +225,163 @@ const lines = WIDTHS.map(() => {
   return line;
 });
 
-// Beats: type (1.0), send (2.7), the prompt fades and the ghost works
-// (2.8 to 6.0), ready (6.0): the ring and the red icon; the pointer goes to
-// the icon (7.2) and clicks (8.1); the answer is on screen (8.2 onward).
-const TYPE = 1.0, STEP = 0.04, SEND = TYPE + ASK.length * STEP + 0.3;
-const READY = 6.0, MOVE = 7.2, CLICK = 8.1, SHOW = 8.2;
-const YELLOW = "#e0af68", RED = "#f7768e", REST = "#a9b1d6";
+const YELLOW = "#e0af68", RED = "#f7768e", REST = "#a9b1d6", ACCENT = "#7aa2f7";
+
+// Timeline (seconds):
+// 0.0–0.6  Desktop settles, Ghost icon in bar glows red (3 For you items waiting).
+// 0.8–1.7  Pointer glides to Ghost icon -> For you hover popover drops open.
+// 2.2–4.2  Pointer expands "4 handled by Ghost" (decision-model log + Undo/Apply).
+// 4.4–6.2  Pointer hovers row 1 (revealing Snooze + Archive), clicks Archive -> row collapses (2 items, 5 handled).
+// 6.6–8.1  Pointer moves to WhatsApp row ("Maya Lin") -> Ask Ghost pill -> popover closes, ghost-bar rises.
+// 8.3–10.0 Prompt fills & sends; icon breathes yellow while owner keeps typing in notes.md.
+// 12.0     Completion edge glow sweeps round; answer + clickable Source cards resolve.
+// 13.8–15.4 Pointer hovers first Source card ("wacli · Maya Lin").
+// 17.4–18.0 Seamless cycleFade out.
+const HOVER_ICON = 1.6;
+const CLICK_HANDLED = 2.9;
+const HOVER_ROW1 = 4.6;
+const CLICK_ARCH = 5.6;
+const HOVER_ROW2 = 7.0;
+const CLICK_ASK = 7.8;
+const BAR_IN = 8.1;
+const TYPE_AT = 8.4;
+const SEND = 9.9;
+const READY = 12.1;
+const HOVER_SRC = 14.3;
 
 window.render = (t) => {
   cycleFade($("stage"), t, CYCLE);
-  appear($("top"), progress(t, 0.1, 0.5), 0);
-  appear($("work"), progress(t, 0.2, 0.6));
+  appear($("top"), progress(t, 0.08, 0.45), 0);
+  appear($("work"), progress(t, 0.15, 0.55));
 
-  // The owner's own work goes on while the ghost works: a line is written.
-  const writing = clamp((t - (SEND + 0.6)) / (READY - SEND - 0.9));
+  // Owner writes in notes.md while Ghost works in the background.
+  const writing = clamp((t - (SEND + 0.2)) / (READY - SEND - 0.3));
   lines.forEach((line, i) => {
-    const grown = i === WIDTHS.length - 1 ? 0.04 + (WIDTHS[i] + 0.3) * writing : WIDTHS[i];
+    const grown = i === WIDTHS.length - 1 ? 0.05 + (WIDTHS[i] + 0.34) * writing : WIDTHS[i];
     line.style.width = `${grown * 100}%`;
   });
   const last = lines[lines.length - 1];
-  const atWork = t > SEND + 0.5 && t < CLICK;
-  $("workcaret").style.left = `${34 + last.offsetWidth + 6}px`;
-  $("workcaret").style.top = `${78 + (WIDTHS.length - 1) * 36 - 6}px`;
+  const atWork = t >= SEND + 0.1 && t < READY + 0.2;
+  $("workcaret").style.left = `${32 + last.offsetWidth + 6}px`;
+  $("workcaret").style.top = `${76 + (WIDTHS.length - 1) * 35 - 5}px`;
   $("workcaret").style.opacity = atWork && (t < READY || Math.floor(t * 2.4) % 2 === 0) ? 1 : 0;
 
-  // The prompt: typed into, sent, and gone while the ghost works; back with the answer.
-  const typing = t >= TYPE && t < SEND;
-  const caret = typing || Math.floor(t * 2.4) % 2 === 0;
-  const draft = t < SEND ? typed(ASK, t, TYPE, STEP) : "";
-  $("prompt").innerHTML = draft ? draft + (caret ? '<span class="caret"></span>' : "") : '<span class="ph">Ask your ghost</span>';
-  const here = clamp(Math.min(progress(t, 0.5, 0.5), 1 - progress(t, SEND + 0.1, 0.35)) + progress(t, SHOW, 0.35));
-  $("prompt").style.opacity = here;
-  $("prompt").style.transform = `translateY(${(1 - here) * 8}px)`;
-  appear($("panel"), progress(t, SHOW, 0.4), 14);
+  // For you hover card visibility (opens on icon hover, closes when Ask Ghost is clicked).
+  const fyIn = progress(t, HOVER_ICON + 0.05, 0.38);
+  const fyOut = progress(t, CLICK_ASK + 0.05, 0.3);
+  const fyVis = clamp(fyIn * (1 - fyOut));
+  $("fyCard").style.opacity = fyVis;
+  $("fyCard").style.transform = `translateY(${(1 - fyIn) * -10 + fyOut * -8}px)`;
+  $("fyCard").style.filter = fyVis > 0.98 ? "none" : `blur(${(1 - fyVis) * 3}px)`;
 
-  // The icon: at rest, breathing yellow while the ghost works, red when it has answered, at rest once looked at.
-  const working = t >= SEND + 0.2 && t < READY;
-  const waiting = t >= READY && t < SHOW;
-  const breath = 0.675 + 0.325 * Math.cos((t - SEND - 0.2) * Math.PI / 0.9);
-  const colour = working ? YELLOW : waiting ? RED : REST;
-  $("ghost").style.stroke = colour;
-  $("ghost").style.fill = waiting ? RED : "none";
+  // Handled by Ghost drawer expansion (opens at CLICK_HANDLED, collapses after archive beat).
+  const hOpen = progress(t, CLICK_HANDLED + 0.05, 0.35) * (1 - progress(t, CLICK_ARCH + 0.65, 0.3));
+  $("hList").style.maxHeight = `${Math.round(hOpen * 126)}px`;
+  $("hList").style.opacity = hOpen;
+  $("hArrow").textContent = hOpen > 0.5 ? "▴" : "▾";
+  $("hHead").className = "fy-hhead" + (t >= CLICK_HANDLED - 0.35 && t < CLICK_HANDLED + 0.35 ? " hov" : "");
+
+  // Row 1 hover + 1-click Archive collapse.
+  const archDone = progress(t, CLICK_ARCH + 0.06, 0.42);
+  const row1Hov = t >= HOVER_ROW1 && t < CLICK_ARCH + 0.12;
+  $("row1").className = "fy-row first" + (row1Hov ? " hov" : "");
+  $("tiles1").style.opacity = row1Hov ? progress(t, HOVER_ROW1, 0.18) : 0;
+  $("arch1").className = "fy-tile" + (t >= CLICK_ARCH - 0.28 && t < CLICK_ARCH + 0.12 ? " lit" : "");
+  $("row1Wrap").style.maxHeight = `${Math.round((1 - archDone) * 76)}px`;
+  $("row1Wrap").style.opacity = 1 - archDone;
+
+  const archived = t >= CLICK_ARCH + 0.18;
+  $("fyTitle").textContent = archived ? "2 items for you" : "3 items for you";
+  $("hCount").textContent = archived ? "5 handled by Ghost" : "4 handled by Ghost";
+
+  // Row 2 hover + "Ask Ghost" cue.
+  const row2Hov = t >= HOVER_ROW2 && t < CLICK_ASK + 0.18;
+  $("row2").className = "fy-row" + (archived ? " first" : "") + (row2Hov ? " hov" : "");
+  $("askPill").style.opacity = row2Hov ? progress(t, HOVER_ROW2 + 0.15, 0.2) : 0;
+
+  // Two-row ghost-bar composer & answer panel.
+  const barIn = progress(t, BAR_IN, 0.4);
+  $("composer").style.opacity = barIn;
+  $("composer").style.transform = `translateY(${(1 - barIn) * 14}px)`;
+
+  const working = t >= SEND && t < READY;
+  const done = t >= READY;
+  const draft = t < SEND ? typed(ASK, t, TYPE_AT, 0.036) : "";
+  const showCaret = (t >= TYPE_AT && t < SEND) || (t >= READY + 0.4 && Math.floor(t * 2.4) % 2 === 0);
+  $("compText").innerHTML = draft
+    ? draft + (showCaret ? '<span class="caret"></span>' : "")
+    : '<span class="ph">' + (working ? "Queue follow-up or Shift+Enter aside" : "Ask your ghost") + "</span>";
+
+  const breath = 0.45 + 0.55 * Math.cos((t - SEND) * Math.PI / 0.85);
+  $("compGhost").style.stroke = working ? YELLOW : ACCENT;
+  $("compGhost").style.opacity = working ? breath : 1;
+  $("compHint").textContent = working ? "Ctrl+C stop · Shift+Enter aside" : "↑ earlier · Shift+Enter aside";
+
+  // Answer panel: opens on SEND with live status, then transitions to answer + Sources at READY.
+  const panelIn = progress(t, SEND + 0.05, 0.35);
+  $("panel").style.opacity = panelIn;
+  $("panel").style.transform = `translateY(${(1 - panelIn) * 14}px)`;
+  const ansIn = progress(t, READY + 0.05, 0.42);
+  $("pStatus").style.display = ansIn < 0.15 ? "block" : "none";
+  $("pStatus").style.opacity = 1 - progress(t, READY - 0.05, 0.15);
+  $("pSaid").style.display = ansIn >= 0.05 ? "block" : "none";
+  $("pSaid").style.opacity = ansIn;
+  $("pSources").style.display = ansIn >= 0.05 ? "flex" : "none";
+  $("pSources").style.opacity = progress(t, READY + 0.22, 0.4);
+  $("pSources").style.transform = `translateY(${(1 - progress(t, READY + 0.22, 0.4)) * 8}px)`;
+  $("src1").className = "src" + (t >= HOVER_SRC && t < 17.0 ? " hov" : "");
+
+  // Top bar Ghost icon state: red while For you waits, breathing yellow while working, red flash then rest.
+  const waitingRed = t < BAR_IN || (t >= READY && t < READY + 1.1);
+  const iconColour = working ? YELLOW : waitingRed ? RED : REST;
+  $("ghost").style.stroke = iconColour;
+  $("ghost").style.fill = waitingRed ? RED : "none";
   $("ghost").style.opacity = working ? breath : 1;
-  $("ghost").style.filter = waiting ? "drop-shadow(0 0 8px rgba(247,118,142,0.7))" : "none";
-  for (const eye of [$("eye1"), $("eye2")]) eye.style.stroke = waiting ? "#12131b" : colour;
+  $("ghost").style.filter = waitingRed ? "drop-shadow(0 0 8px rgba(247,118,142,0.72))" : "none";
+  for (const eye of [$("eye1"), $("eye2")]) eye.style.stroke = waitingRed ? "#12131b" : iconColour;
+  $("ghostBtn").style.background = (t >= HOVER_ICON - 0.1 && t < CLICK_ASK) ? "rgba(192,202,245,0.08)" : "transparent";
 
-  // The ring: lit from the bottom centre, its fronts run round to meet at the top; it flows, then fades.
-  const strength = track([[READY, 0], [READY + 0.4, 0.9], [READY + 3.0, 0.9], [READY + 4.4, 0]], t);
-  const half = progress(t, READY, 0.95, (x) => 1 - (1 - x) * (1 - x)) * 190;
+  // Edge completion glow (Glow.qml): sweeps from bottom centre round the screen edges at READY.
+  const strength = track([[READY, 0], [READY + 0.35, 0.92], [READY + 2.4, 0.92], [READY + 3.6, 0]], t);
+  const half = progress(t, READY, 0.9, (x) => 1 - (1 - x) * (1 - x)) * 190;
   $("sweep").style.opacity = strength;
-  // Once the fronts have met the ring is whole.
   $("sweep").style.maskImage = half >= 186 ? "none" : `conic-gradient(from ${180 - half}deg at 50% 50%, transparent 0deg, #000 12deg, #000 ${Math.max(12, 2 * half - 12)}deg, transparent ${Math.max(13, 2 * half)}deg)`;
   $("ring").style.background = `conic-gradient(from ${t * 60}deg, #e0af68, #f7768e, #bb8cc2, #7aa2f7, #e0af68, #f7768e, #bb8cc2, #7aa2f7, #e0af68)`;
 
-  // The pointer goes up to the icon and clicks it.
-  const icon = $("ghost").getBoundingClientRect();
-  const at = track([[MOVE, [760, 610]], [CLICK - 0.1, [icon.left + 12, icon.top + 16]]], t);
-  const press = 1 - 0.18 * (progress(t, CLICK - 0.05, 0.08) - progress(t, CLICK + 0.05, 0.12));
-  $("pointer").style.left = `${at[0]}px`;
-  $("pointer").style.top = `${at[1]}px`;
-  $("pointer").style.transform = `scale(${press})`;
-  $("pointer").style.opacity = Math.min(progress(t, MOVE - 0.2, 0.3), 1 - progress(t, SHOW + 0.7, 0.4));
+  // Pointer path across icon -> Handled drawer -> Archive tile -> WhatsApp Ask -> Source card.
+  const pts = [
+    [0.7, [760, 420]],
+    [HOVER_ICON, [1100, 28]],
+    [2.1, [1100, 28]],
+    [CLICK_HANDLED - 0.1, [960, 358]],
+    [4.1, [960, 358]],
+    [HOVER_ROW1, [1060, 152]],
+    [CLICK_ARCH - 0.08, [1206, 152]],
+    [6.3, [1206, 152]],
+    [HOVER_ROW2, [1020, 152]],
+    [CLICK_ASK, [1020, 152]],
+    [8.9, [880, 460]],
+    [13.4, [880, 460]],
+    [HOVER_SRC, [328, 588]],
+    [16.8, [328, 588]]
+  ];
+  const at = track(pts, t);
+  const clickAt = (ct) => progress(t, ct - 0.05, 0.08) - progress(t, ct + 0.05, 0.12);
+  const press = 1 - 0.18 * (clickAt(CLICK_HANDLED) + clickAt(CLICK_ARCH) + clickAt(CLICK_ASK));
+  $("pointer").style.transform = `translate(${at[0]}px, ${at[1]}px) scale(${press})`;
+  const ptrVis = Math.min(progress(t, 0.7, 0.3), 1 - progress(t, 8.2, 0.35)) + Math.min(progress(t, 13.4, 0.35), 1 - progress(t, 16.9, 0.35));
+  $("pointer").style.opacity = clamp(ptrVis);
+
+  // Subtle click ring on the three click moments.
+  let rip = 0, rx = at[0], ry = at[1];
+  for (const [ct, cx, cy] of [[CLICK_HANDLED, 960, 358], [CLICK_ARCH, 1206, 152], [CLICK_ASK, 1020, 152]]) {
+    if (t >= ct && t < ct + 0.45) {
+      rip = (t - ct) / 0.45;
+      rx = cx; ry = cy;
+    }
+  }
+  $("ripple").style.opacity = rip > 0 ? (1 - rip) * 0.75 : 0;
+  $("ripple").style.transform = `translate(${rx}px, ${ry}px) scale(${0.35 + rip * 1.15})`;
 };
 render(window.POSTER);
 </script>
