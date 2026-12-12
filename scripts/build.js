@@ -719,6 +719,7 @@ const markdownPath = (path) => `/${stem(path)}.md`;
 // bar name is a span and the section heading is the h1; on a page the bar name
 // links home and the page's own title is the h1.
 const shell = ({ pageTitle, description, path, stageHtml, jsonLd, card }) => {
+  const title = pageTitle ?? meta.title;
   const needsMono = stageHtml.includes("<code>");
   const monoPreload = needsMono
     ? '\n<link rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>'
@@ -735,14 +736,19 @@ const shell = ({ pageTitle, description, path, stageHtml, jsonLd, card }) => {
 <link rel="canonical" href="${SITE_URL}${path}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${escapeHtml(meta.title)}">
-<meta property="og:title" content="${escapeHtml(pageTitle ?? meta.title)}">
+<meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:url" content="${SITE_URL}${path}">
 <meta property="og:image" content="${SITE_URL}${card.src}">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="${CARD.width}">
 <meta property="og:image:height" content="${CARD.height}">
 <meta property="og:image:alt" content="${escapeHtml(card.alt)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(title)}">
+<meta name="twitter:description" content="${escapeHtml(description)}">
+<meta name="twitter:image" content="${SITE_URL}${card.src}">
+<meta name="twitter:image:alt" content="${escapeHtml(card.alt)}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>${monoPreload}
 <link rel="alternate" type="text/markdown" href="${markdownPath(path)}">
@@ -843,7 +849,7 @@ for (const route of routes) {
   const src = rawSrc?.endsWith(".mp4") ? rawSrc.replace(/\.mp4$/, ".webp") : rawSrc;
   route.image = src && { src, alt };
   const html = cardHtml(route);
-  const hash = createHash("sha256").update(html);
+  const hash = createHash("sha256").update(html).update("png24");
   if (src) hash.update(readFileSync(publicDir + src.slice(1)));
   const file = `${stem(route.path)}-${hash.digest("hex").slice(0, 10)}.png`;
   route.card = {
@@ -888,7 +894,7 @@ if (process.argv.includes("--cards")) {
     });
     if (status !== 0) throw new Error(`Chromium could not draw ${card.file}:\n${stderr}`);
     const out = cardDir + card.file;
-    spawnSync("magick", [out, "-strip", "-dither", "None", "-colors", "256", `PNG8:${out}`], { stdio: "ignore" });
+    spawnSync("magick", [out, "-strip", "-define", "png:compression-level=9", `PNG24:${out}`], { stdio: "ignore" });
     console.log(`drew public/img/og/${card.file}`);
   }
 }
