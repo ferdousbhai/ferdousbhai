@@ -1,28 +1,28 @@
 ---
 title: Cloudmail privacy policy
-description: Cloudmail runs on your computer and in your own Cloudflare account. Its developer never receives your mail, contacts or sign-in credentials.
+description: Cloudmail runs on your computer and in your own Cloudflare account. Its developer never receives your mail or sign-in credentials.
 ---
 
 # Cloudmail privacy policy
 
-Cloudmail is software you run yourself: a command-line tool and desktop app on your computer, and a mail service deployed to your own Cloudflare account. Last updated 10 December 2026.
+Cloudmail is self-hosted software: a desktop app and CLI on your computer, plus a mail service and optional web client in your own Cloudflare account. Last updated 12 December 2026.
 
-## The short version
-
-Cloudmail's developer runs no servers that receive, store or process your email. Your mail, contacts and sign-in credentials stay on your computer and in your own Cloudflare account. Nothing is sold, shared, or used for advertising or to train AI models.
+Cloudmail's developer runs no servers that receive, store, or process your mail. Your mail and sign-in credentials stay on your computer and in your own Cloudflare account. Nothing is sold, shared, or used for advertising or to train AI models.
 
 ## Your own mail service
 
-`cloudmail setup` deploys a Worker, a D1 database and an R2 bucket to your Cloudflare account. That account receives and stores mail to your domains. Mail you send goes out through Cloudflare Email Service from that account. Cloudflare processes this data under your agreement with it. Cloudmail keeps the API token that lets the app reach your Worker in your computer's keyring and as a secret in your Worker.
+Setup deploys a Worker, a D1 database, an R2 bucket, and a Durable Object to your Cloudflare account. That account receives, stores, and sends your mail under your agreement with Cloudflare. Your API token stays in your computer's keyring, and your Worker stores the matching secret or token hash.
+
+If you deploy from a browser, Cloudflare's one-time setup sign-in redirects through a static page at `ferdousbhai.com/cloudmail-oauth` with the authorization code in the URL fragment (never sent to this site's server) and forwards it to your Worker, which exchanges it with its own PKCE verifier and revokes the token immediately after setup.
 
 ## Someone else's Cloudmail {#shared}
 
-If someone invites you to their Cloudmail, their Cloudflare account receives and stores your mail. You sign in with a token kept in your computer's keyring. The app and the API show each person only their own mail. But the person who invited you owns that Cloudflare account and can read what is stored there. When you leave, ask them to remove you and your mail.
+If someone invites you to their Cloudmail, their Cloudflare account receives and stores your mail. Your token stays in your computer's keyring. Cloudmail isolates each user's mail, but the Cloudflare account owner can read everything stored in their account. When you leave, ask them to remove you and purge your mail.
 
 ## Gmail, iCloud Mail and HEY {#google}
 
-Cloudmail before 0.10.0 could also show a Gmail, iCloud Mail or HEY account. Since 0.10.0 it does not: it asks for no access to them and holds no sign-in for them. If you connected Gmail to an earlier version, remove its access at [myaccount.google.com/permissions](https://myaccount.google.com/permissions).
+Cloudmail before 0.10.0 could connect to Gmail, iCloud Mail, or HEY. Since 0.10.0 it does not access mail from any of them; optional Google sign-in for the web client uses the admin's own Google OAuth client and only verifies an email address (`openid email`) to sign you in. If you connected Gmail to an earlier version, revoke its access at [myaccount.google.com/permissions](https://myaccount.google.com/permissions).
 
 ## Contact
 
-Send questions about this policy to [ferdousbd@gmail.com](mailto:ferdousbd@gmail.com), or open an issue at [github.com/ferdousbhai/cloud-mail](https://github.com/ferdousbhai/cloud-mail/issues).
+Questions about this policy: [ferdousbd@gmail.com](mailto:ferdousbd@gmail.com), or open an issue at [github.com/ferdousbhai/cloud-mail](https://github.com/ferdousbhai/cloud-mail/issues).

@@ -42,8 +42,8 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   content only: never a real person, address, file, message or location.
 - `content/<slug>.md`: any other file is a page served at `/<slug>` (and `/<slug>.md`), with
   `title` and `description` frontmatter and a body in plain markdown: headings, paragraphs,
-  bullet lists, fenced code, images on their own line (PNG or WebP under `public/img/`,
-  sized at build time), inline code and links. Blocks are separated by blank lines. A heading
+  bullet lists, fenced code, images or `.mp4` clips on their own line (PNG, WebP, or `.mp4` with a
+  sibling `.webp` poster under `public/img/`, sized at build time), inline code and links. Blocks are separated by blank lines. A heading
   ending in `{#id}` gets that id, for links to a section.
 - `scripts/build.js`: builds the generated public outputs (`public/*.html`, markdown twins,
   `public/gallery-<hash>.js` which lazy-loads and plays visible homepage clips, `llms.txt` with the

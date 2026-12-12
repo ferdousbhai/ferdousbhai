@@ -5,53 +5,45 @@ description: Email on your own domains, run from your own Cloudflare account.
 
 # Cloudmail
 
-Cloudmail is email on your own domains, run from your own [Cloudflare](https://www.cloudflare.com) account. No mail server to maintain, and nobody in between.
+Email on your own domains, run from your own [Cloudflare](https://www.cloudflare.com) account. Native Omarchy app, web client, CLI and remote MCP server for agents; one install handles multiple domains.
 
-It's only for your own domains. For Gmail use Google's own [`gwscli`](https://developers.google.com/workspace/guides/workspace-cli), for HEY its own [`hey`](https://github.com/basecamp/hey-cli), and for iCloud Mail the `icloud` command of [iCloud for Omarchy](/icloud#command). Cloudmail is a native Omarchy app, with a CLI any agent can use.
-
-![Cloudmail in the Tokyo Night theme: the sidebar, an inbox of four conversations, and an open receipt](/img/cloudmail-inbox.webp)
-
-The app follows your Omarchy theme and is built for the keyboard: `j`/`k` move, `e` archives, `r` replies, `c` composes, `/` searches. Remote images and tracking pixels stay blocked until you press `L`.
-
-## The Screener {#screener}
-
-![The Screener: two new senders, each with Yes and No](/img/cloudmail-screener.webp)
-
-A new sender's first email waits in the Screener. Yes lets their mail into your Inbox from then on; No keeps it out. People you write to are let in automatically, and spoofed mail can't ride on an earlier Yes.
-
-Addresses like `support@` can skip the Screener. One Cloudmail handles several domains, and replies go out from whichever address the mail was sent to.
-
-## Share it {#share}
-
-A partner or colleague can have mail for their domains on your Cloudmail. They don't need a Cloudflare account, and they only see their own mail. Invite them from the People window or with:
-
-```sh
-cloudmail user invite sam --mailbox sam@theirdomain.com
-```
+![Cloudmail in the Tokyo Night theme: sidebar, inbox, and an open receipt](/img/cloudmail-inbox.webp)
 
 ## Install
 
 {install:cloudmail}
 
-It adds the signed package repository and its key, then installs Cloudmail. After that, `omarchy update` keeps it current.
-
-Then, for your own domain:
+Installs Cloudmail and the agent skill (`omarchy update` keeps it current) and starts `cloudmail init`. Or set up a domain directly:
 
 ```sh
 cloudmail setup you@yourdomain.com
 ```
 
-`setup` signs you in to Cloudflare, creates everything in your account and turns on sending and receiving. The API token stays on your computer and in your account. If the domain already gets mail somewhere else, `setup` asks before moving it, and `--forward-to` copies mail to your old inbox during the switch. Addresses ending in `:direct` skip the Screener.
-
-To join someone else's Cloudmail instead, run `cloudmail connect '<invite link>'`.
+`setup` signs in to Cloudflare, deploys your Worker, turns on sending and receiving, and asks before replacing existing MX records (`--forward-to` mirrors mail to your old inbox during migration).
 
 ## Without the command line {#deploy}
 
-[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/ferdousbhai/cloud-mail/tree/main/worker) copies Cloudmail into your GitHub and deploys it to your own Cloudflare account. Open the Worker's address and sign in to Cloudflare there; it sets up your domain's mail and a web client at `mail.<your domain>`. The Worker is yours. Nothing runs on this site, and the sign-in only passes through here on its way back to your Worker.
+[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/ferdousbhai/cloud-mail/tree/main/worker) forks and deploys the Worker to your Cloudflare account, then opens setup for your domain and a web client at `mail.<your domain>` ([guide](https://github.com/ferdousbhai/cloud-mail/blob/main/docs/deploy.md)).
 
-## From the terminal
+## The Screener {#screener}
 
-`cloudmail` (or `cmail`) does everything the app does, and answers in JSON when piped. `cloudmail agent-guide` explains all of it.
+![The Screener: two new senders, each with Yes and No](/img/cloudmail-screener.webp)
+
+People you email are auto-approved, `:direct` addresses like `support@` skip the Screener, and spoofed mail can't reuse an earlier Yes.
+
+## Share it {#share}
+
+Invite others without giving them a Cloudflare account. Everyone sees only their own mail, and you can share mailboxes like `support@`:
+
+```sh
+cloudmail user invite sam --mailbox sam@theirdomain.com
+```
+
+They join with `cloudmail connect '<invite link>'`.
+
+## From the terminal and MCP
+
+`cloudmail` (or `cmail`) emits JSON when piped; `cloudmail agent-guide` covers the rest.
 
 ```sh
 cloudmail screener
@@ -59,14 +51,16 @@ cloudmail inbox --unread
 cloudmail reply <thread-id> -m "Sounds good."
 ```
 
+With the web client enabled, `https://mail.<your domain>/mcp` also works as a remote MCP server for claude.ai and other agents.
+
 ## Requirements
 
-- The app needs Omarchy or any Arch Linux desktop. The CLI runs on other Linux systems too, with a Secret Service keyring.
-- Your own domains need DNS on Cloudflare, plus Workers Paid to send to any address (receiving is free). If someone invited you, you need neither.
+- Desktop app: Omarchy or Arch Linux (`x86_64`, `aarch64`). CLI: Linux with a Secret Service keyring. Web client: any browser.
+- Own domains need a Cloudflare account (CLI setup can move DNS onto Cloudflare; free to receive, Workers Paid to send). Invited users need no Cloudflare account.
 
 ## Links
 
 - [Source and issues](https://github.com/ferdousbhai/cloud-mail)
 - [Releases](https://github.com/ferdousbhai/cloud-mail/releases)
 - [Privacy policy](https://ferdousbhai.com/cloudmail-privacy)
-- [The install script](https://github.com/ferdousbhai/cloud-mail/releases/latest/download/install.sh), to read before you run it
+- [Install script](https://github.com/ferdousbhai/cloud-mail/releases/latest/download/install.sh)

@@ -248,11 +248,19 @@ const renderMarkdown = (source) => {
       i += 1;
     } else if (line.startsWith("![")) {
       const [, alt, src] = line.match(IMAGE);
-      const { width, height } = imageSize(src);
       const hero = !seenSection && !seenHeroImage;
       if (hero) seenHeroImage = true;
-      const loading = hero ? 'fetchpriority="high"' : 'loading="lazy"';
-      html.push(`<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" ${loading} decoding="async">`);
+      if (src.endsWith(".mp4")) {
+        const poster = src.replace(/\.mp4$/, ".webp");
+        const { width, height } = imageSize(poster);
+        html.push(
+          `<video src="${escapeHtml(src)}" poster="${escapeHtml(poster)}" width="${width}" height="${height}" autoplay muted loop playsinline preload="metadata" aria-label="${escapeHtml(alt)}"></video>`,
+        );
+      } else {
+        const { width, height } = imageSize(src);
+        const loading = hero ? 'fetchpriority="high"' : 'loading="lazy"';
+        html.push(`<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" ${loading} decoding="async">`);
+      }
       i += 1;
     } else if (line.startsWith("- ")) {
       const items = [];
@@ -458,7 +466,7 @@ const docStylesheet = minifyCss(`
   font-family: var(--mono);
   font-size: 0.875em;
 }
-.doc pre, .doc img {
+.doc pre, .doc img, .doc video {
   border: 1px solid var(--line);
   border-radius: 12px;
 }
@@ -474,11 +482,15 @@ const docStylesheet = minifyCss(`
   line-height: 1.25rem;
 }
 .doc pre code { padding: 0; background: none; font-size: inherit; }
-.doc img {
+.doc img, .doc video {
   display: block;
   max-width: 100%;
   height: auto;
   margin: 8px 0 24px;
+}
+.doc video {
+  width: 100%;
+  background: var(--surface);
 }
 @media (prefers-reduced-motion: no-preference) {
   .doc a { transition: text-decoration-color 300ms var(--ease); }
@@ -792,7 +804,8 @@ const cardHtml = ({ path, pageTitle, description, image }) => `<!doctype html>
 `;
 
 for (const route of routes) {
-  const [, alt, src] = route.markdown.match(new RegExp(IMAGE.source, "m")) ?? [];
+  const [, alt, rawSrc] = route.markdown.match(new RegExp(IMAGE.source, "m")) ?? [];
+  const src = rawSrc?.endsWith(".mp4") ? rawSrc.replace(/\.mp4$/, ".webp") : rawSrc;
   route.image = src && { src, alt };
   const html = cardHtml(route);
   const hash = createHash("sha256").update(html);

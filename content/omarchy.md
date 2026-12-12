@@ -5,8 +5,6 @@ description: Every Omarchy app I make, each with its install command: Ghost, iCl
 
 # Omarchy apps
 
-Each app installs with one command. It adds the app's own signed package repository, so `omarchy update` keeps it current with the rest of your system. Ghost comes from Omarchy's own repository.
-
-Coming from a Mac? [iCloud for Omarchy](/icloud) installs every iCloud app with one command and one sign-in.
+Install any app below; `omarchy update` keeps them current.
 
 {omarchy-apps}

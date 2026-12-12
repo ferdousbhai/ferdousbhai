@@ -1,49 +1,38 @@
 ---
 title: Recall
-description: Search your files by meaning, on your computer. A native Omarchy app with a CLI and a skill, so your agents can search too.
+description: Search your files, photos, recordings and code by meaning, locally on Omarchy. Panel, JSON CLI and agent skill.
 ---
 
 # Recall
 
-Find files by what's in them: a scene in a photo, a passage in a document, a moment in a recording, or code by what it does.
+Search local documents, screenshots, photos, audio, video and code by meaning or exact text. Runs EmbeddingGemma 2 on your machine; nothing leaves it.
 
-The search panel, the CLI and the agent skill share one local engine (EmbeddingGemma 2). Your files, their OCR text and the index stay on your computer. Recall only indexes the folders you pick: Documents and Pictures to start.
+![Recall panel showing PDF, video and code matches with shortcuts along the bottom](/img/recall-panel.webp)
 
 ## Install
 
 {install:recall}
 
-For Omarchy on x86_64 and aarch64. Run it from a terminal on your desktop: it adds Recall's signed package repository, installs Recall, and sets up the desktop integration and the agent skill. `omarchy update` keeps it current.
+Omarchy or Arch Linux (`x86_64`, `aarch64`); downloads the model (~865 MB) once and updates via `omarchy update`.
 
-The model (about 865 MB) downloads once, and the first indexing takes a while.
-
-## On your desktop
-
-Press `Super+Ctrl+Shift+F` or click the magnifying glass in the bar, then try "a screenshot showing a payment error". Start a query with `code:` to search the repositories you picked.
-
-Enter opens a result at its page, line or interval; Ctrl+Enter shows it in the file manager. Settings is where you pick folders and exclusions, and Pause stops background indexing.
+Open with `Super+Ctrl+Shift+F` or the magnifying glass in the bar. Indexes `~/Documents` and `~/Pictures` first; add code repos in Settings and prefix queries with `code:`.
 
 ## For agents
-
-The CLI answers in JSON, with no window:
 
 ```sh
 recall search "payment error" --kind screenshot --limit 5
 recall search "retry with exponential backoff" --code
 recall text 123 --code
-recall doctor
-recall skill install
 ```
 
-`recall skill install` puts the skill in the shared agents folder and links it for Claude Code.
+Outputs JSON. The installer sets up the skill (`~/.agents/skills/recall`, linked for Claude Code and Codex).
 
-## Details
+## Notes
 
-- Native Rust CLI and coordinator, with a QML panel. No Python or GTK at runtime.
-- OCR uses Omarchy's Tesseract, English by default. Add language packs through Omarchy; `recall ocr` lists them.
-- Audio results are matching intervals, not word-level transcripts.
-- Runs on the GPU through Vulkan, with the CPU as fallback. On Apple silicon it uses Asahi's Honeykrisp driver, which the installer adds.
+- OCR uses system Tesseract (English by default; `recall ocr` lists installed packs).
+- Audio matches time intervals directly, without transcription.
+- Runs on GPU via Vulkan with CPU fallback (installer adds `vulkan-asahi` on Apple Silicon).
 
 ## Open source
 
-[Source and releases](https://github.com/ferdousbhai/recall-for-omarchy), MIT. Based on [Recall by pdstn12](https://github.com/pdstn12/Recall), and inspired by [DigUp by Abdur Rahim](https://github.com/ARahim3/DigUp).
+[Source and releases](https://github.com/ferdousbhai/recall-for-omarchy), MIT. Based on [Recall by pdstn12](https://github.com/pdstn12/Recall), inspired by [DigUp by Abdur Rahim](https://github.com/ARahim3/DigUp).

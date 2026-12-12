@@ -12,8 +12,8 @@ summary: Personal site of Ferdous. Software projects: {projects}.
 ### Omarchy [All Omarchy apps](https://ferdousbhai.com/omarchy)
 
 - [Recall](https://ferdousbhai.com/recall): Search your files, photos, recordings and code by meaning, on your computer. Your agents can search it too.
-- [Ghost](https://ferdousbhai.com/ghost): Your ghost in the shell over your own data: mail, chats, calendar, notes, photos etc. Local model if your hardware supports it, with your existing AI subscription also supported.
-- [iCloud for Omarchy](https://ferdousbhai.com/icloud): Moving from a Mac? Keep your iCloud on Omarchy: mail, calendar, contacts, reminders, notes, photos, Find My and iCloud Drive, with one sign-in.
+- [Ghost](https://ferdousbhai.com/ghost): Your ghost in the shell over your own data: mail, chats, calendar, notes, photos etc. Local model or your existing AI subscriptions.
+- [iCloud for Omarchy](https://ferdousbhai.com/icloud): Mail, calendar, contacts, reminders, notes, photos, Find My and iCloud Drive, with one sign-in.
 - [Omacloud](https://omacloud.computer): Your files, settings, agents and keys, the same on every Omarchy computer, end-to-end encrypted. 1 GB free at Omacloud, or free with your own Google Drive or Dropbox.
 - [Cloudmail](https://ferdousbhai.com/cloudmail): Email on your own domains, run from your own Cloudflare account.
 - [Messages](https://ferdousbhai.com/messages): WhatsApp, Telegram and Signal in one window. Every chat is saved as a plain folder on your computer.

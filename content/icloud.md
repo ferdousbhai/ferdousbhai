@@ -1,115 +1,91 @@
 ---
 title: iCloud for Omarchy
-description: Keep your iCloud on Omarchy: Notes, Reminders, Photos and Find My as apps, iCloud Drive as a folder, and Mail, Calendar and Contacts from one command.
+description: Native Omarchy apps for Apple Mail, Calendar, Contacts, Notes, Reminders, Photos and Find My, plus two-way iCloud Drive and one icloud CLI.
 ---
 
 # iCloud for Omarchy
 
-When you move from a Mac to [Omarchy](https://omarchy.org), your iCloud comes with you. Mail, Calendar, Contacts, Notes, Reminders, Photos and Find My are native apps, and iCloud Drive is a folder in your home directory.
+Native [Omarchy](https://omarchy.org) apps for Apple Mail, Calendar, Contacts, Notes, Reminders, Photos and Find My, `~/iCloud Drive` synced two-way, and one `icloud` CLI for you and your agents.
 
-One command, `icloud`, reaches all of it, for you and for your agents. Everything syncs straight with iCloud, so your iPhone and your old Mac stay in sync.
+![iCloud for Omarchy: Notes, Photos and Find My](/img/work/icloud-for-omarchy.mp4)
 
 ## Install
 
-One script installs every app. Then run `icloud auth sign-in` once to open Apple's sign-in page; all the apps share that sign-in.
-
 {install:icloud}
 
-It installs the latest release of every app from one signed package repository, so `omarchy update` keeps them current with the rest of your system. Running it again is safe.
-
-Run like this, it asks nothing and skips [Recall](/recall), which lets the apps search by meaning. To add Recall:
+Updates arrive via `omarchy update`. Sign in once; every app shares the session:
 
 ```sh
-curl -fsSL https://ferdousbhai.com/icloud/install.sh | sudo bash -s -- recall
+icloud auth sign-in
 ```
 
-## What replaces what {#mac}
-
-- Mail, Calendar and Contacts: native apps installed with the suite, and [the `icloud` command](#command)
-- Reminders: [Reminders](#reminders)
-- Notes: [Notes](#notes)
-- Photos: [Photos](#photos)
-- Find My: [Find My](#findmy)
-- iCloud Drive: [the `~/iCloud Drive` folder](#drive)
-- AirDrop: [Omdrop](https://github.com/brentkearney/omdrop-plugin), a separate project with its own install
-
-[Messages](/messages) brings WhatsApp, Telegram and Signal into one window, but not iMessage. Passwords and Safari sync have no replacement yet.
-
-## Requirements
-
-- Omarchy, or any Arch Linux desktop.
-- An Apple ID with Advanced Data Protection off and Access iCloud Data on the Web on.
-
-Find My sometimes asks for your Apple password, like icloud.com does. Save it to the keyring once and Find My signs itself back in. Type it, or pipe it in (for example from `bw get password "Apple ID"`):
-
-```sh
-icloud auth password add
-```
+Requires Omarchy / Arch Linux and an Apple ID with Advanced Data Protection off and Access iCloud Data on the Web on. Optional: `icloud auth password add` saves your Apple password in the keyring for silent session renewal and Find My re-auth.
 
 ## Notes {#notes}
 
-![iCloud Notes in the Tokyo Night theme: folders, a note list, and a note with a checklist](/img/icloud-notes.webp)
-
-Your notes are Markdown files in `~/Documents/Notes`, in the same folders as in Apple Notes. They sync both ways, even with the app closed. If both sides change the same lines, you pick a version. The sync is a Rust port of Adam Coddington's [icloud-md](https://github.com/coddingtonbear/icloud-md).
+Plain Markdown in `~/Documents/Notes`, synced two-way so you can edit in the app, Neovim, Obsidian or the shell.
 
 {install:icloud icloud-notes}
 
 ## Photos {#photos}
 
-![iCloud Photos: albums on the left and the library grouped by month](/img/icloud-photos.webp)
-
-Browse by album and month. Download originals with their Live Photos, and upload photos and videos. Deleting moves an item to Recently Deleted, and Undo brings it back. Copy a photo to paste it anywhere, or set it as your wallpaper.
+Download originals (including Live Photos) to `~/Pictures/<year>/<month>/`, upload photos and videos, copy, or set as wallpaper.
 
 {install:icloud icloud-photos}
 
 ## Find My {#findmy}
 
-![Find My: devices with battery and last seen on the left, and their positions on an OpenStreetMap map](/img/icloud-findmy.webp)
-
-Your devices on a map, with battery, last-seen time and a trail. Play Sound and Lost Mode are in the menu.
+30-day local trail, Play Sound and Lost Mode. Apple ID devices only (no AirTags).
 
 {install:icloud icloud-findmy}
 
+## Mail, Calendar, Contacts and Reminders {#reminders}
+
+- Mail: Inbox, Archive, Sent, All Mail and Drafts with Vim keys (`j`/`k`, `e`, `r`, `c`, `/`); remote images blocked until `L`.
+- Calendar: day, week, month and two-week agenda views, with desktop alerts.
+- Contacts: search, edit and vCard 3.0 export.
+- Reminders: due-time notifications and two-way Markdown checklists in `~/Documents/Reminders`.
+
+{install:icloud icloud-reminders}
+
 ## iCloud Drive {#drive}
 
-iCloud Drive isn't an app: it's a folder, `~/iCloud Drive`, that syncs both ways, like Dropbox. Open, save, rename and move files there with any program. If a file changed on both sides, you get both versions. Delete a file on one side and it goes to the trash on the other, so nothing is lost for good.
-
-Sync stays off until you turn it on, because the first sync downloads your whole Drive:
+Two-way sync for `~/iCloud Drive` via a user service (off until started; first sync downloads your whole Drive; skips iWork docs, app folders and shared folders):
 
 ```sh
 icloud drive start
 ```
 
-`icloud drive status` shows what the sync is doing. For now it skips app folders (Pages, Shortcuts and the like), Pages, Numbers and Keynote documents, and folders other people shared with you.
-
 {install:icloud icloud-drive}
 
-## Reminders {#reminders}
+## In the bar {#bar}
 
-Your iCloud Reminders lists, with due dates, notes and flags. A reminder that comes due notifies you, even with the app closed.
+Shows reminders due today, Find My devices, recent notes, recent photos and app status.
 
-{install:icloud icloud-reminders}
+```sh
+omarchy plugin add https://github.com/ferdousbhai/icloud-for-omarchy.git --enable
+```
 
 ## The `icloud` command {#command}
 
-Everything above, plus iCloud Mail, Calendar and Contacts, is one command: `icloud <app> <verb>`. The verbs are the same in every app, and the output is JSON when piped. Changes take `--dry-run`, and nothing is deleted or sent without `--yes`.
+Every app runs headlessly as `icloud <app> <verb>`: JSON when piped, `--dry-run` on writes, `--yes` required to delete or send.
 
 ```sh
 icloud mail list --unread
 icloud calendar list --range week
 icloud contacts search sam
 icloud reminders add "Renew passport" --due "tomorrow 9:00"
-icloud schema mail.send
 ```
 
-`icloud schema` describes every command for agents, and `icloud skill install` gives them the skill.
+The installer adds the agent skill (`~/.agents/skills/icloud`); `icloud schema` prints the full spec.
 
-[Cloudmail](/cloudmail) is only for mail on your own domains; Cloud Calendar and Cloud Contacts are retired, replaced by the iCloud apps here.
+## Scope
 
-The old commands (`icloud-notes`, `icloud-session` etc) are now `icloud notes`, `icloud auth` and so on. [The full list](https://github.com/ferdousbhai/icloud-for-omarchy/blob/main/docs/CLI.md) maps every old name to its new one.
+Apple's web API has no access to iMessage, Passwords or Safari sync (for WhatsApp, Telegram and Signal see [Messages](/messages); for AirDrop see [Omdrop](https://github.com/brentkearney/omdrop-plugin); for semantic search in Notes and Photos add [Recall](/recall)).
 
 ## Links
 
-- [Source and issues](https://github.com/ferdousbhai/icloud-for-omarchy)
+- [Source and issues](https://github.com/ferdousbhai/icloud-for-omarchy), MIT (Notes sync derived from [icloud-md](https://github.com/coddingtonbear/icloud-md))
 - [Releases](https://github.com/ferdousbhai/icloud-for-omarchy/releases)
-- The install scripts' source: [everything](https://github.com/ferdousbhai/icloud-for-omarchy/blob/main/install-everything.sh), [the apps alone](https://github.com/ferdousbhai/icloud-for-omarchy/blob/main/install.sh)
+- [CLI reference](https://github.com/ferdousbhai/icloud-for-omarchy/blob/main/docs/CLI.md)
+- Install scripts: [suite](https://github.com/ferdousbhai/icloud-for-omarchy/blob/main/install-everything.sh), [apps](https://github.com/ferdousbhai/icloud-for-omarchy/blob/main/install.sh)
