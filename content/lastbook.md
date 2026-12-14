@@ -19,7 +19,7 @@ Add [Recall](/recall) for search by meaning; without it, search matches words.
 
 ## Offline assistant
 
-No bundled model or runtime. Point Lastbook at any local OpenAI-compatible server (auto-discovers `http://127.0.0.1:9931/v1` and `:8080/v1`, tested with Inkling 2 Mini) to unlock the Ask view in the app with clickable page, guide, video and map citations, or ask from the terminal:
+No bundled model or runtime. Lastbook uses any local OpenAI-compatible server first (auto-discovers `http://127.0.0.1:9931/v1` and `:8080/v1`, tested with Inkling 2 Mini) and falls back to your default Omarchy agent (`omarchy default agent`) when no local server is running (or matching library pages offline), unlocking the Ask view with clickable page, guide, video and map citations or terminal answers:
 
 ```sh
 lastbook ask "How many drops of bleach per gallon of clear water?"

@@ -18,6 +18,7 @@ summary: Personal site of Ferdous. Software projects: {projects}.
 - [Omacloud](https://omacloud.computer): Your files, settings, agents and keys, the same on every Omarchy computer, end-to-end encrypted. 1 GB free at Omacloud, or free with your own Google Drive or Dropbox.
 - [Recall](https://ferdousbhai.com/recall): Search your files, photos, recordings and code by meaning, on your computer. Your agents can search it too.
 - [Lastbook](https://ferdousbhai.com/lastbook): An offline survival library: manuals, videos, encyclopedias and a world map, with a local assistant and agent CLI.
+- [Algorave](https://ferdousbhai.com/algorave): Native live-coding music studio with Strudel Web Audio, a time-aware AI DJ (local model or default Omarchy agent) and agent CLI.
 
 ### Web apps
 
