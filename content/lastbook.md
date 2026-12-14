@@ -1,11 +1,11 @@
 ---
 title: Lastbook
-description: Offline survival library for Omarchy: manuals, videos, encyclopedias and a world map, searchable by you and your agents.
+description: Offline survival library for Omarchy: manuals, videos, encyclopedias and a world map, with a local assistant and agent CLI.
 ---
 
 # Lastbook
 
-Offline survival manuals, videos, encyclopedias, urgent-need guides and a world map. After setup it needs no internet; your agents can search it and cite the page.
+Offline survival manuals, videos, encyclopedias, urgent-need guides and a world map. After setup it needs no internet; ask it offline with your own local model, or let your agents search it and cite the page.
 
 ![Lastbook: finding a cited burn page, then locating the nearest hospital on the offline map](/img/work/lastbook.mp4)
 
@@ -16,6 +16,14 @@ Offline survival manuals, videos, encyclopedias, urgent-need guides and a world 
 Omarchy or Arch Linux (`x86_64`, `aarch64`); updates via `omarchy update`. First launch downloads your chosen pack (Small ~8 GB, Medium ~67 GB or All ~388 GB), the world map (~0.6 GB) and any street regions you pick (541 regions, with nearby hospitals, pharmacies and water).
 
 Add [Recall](/recall) for search by meaning; without it, search matches words.
+
+## Offline assistant
+
+No bundled model or runtime. Point Lastbook at any local OpenAI-compatible server (auto-discovers `http://127.0.0.1:9931/v1` and `:8080/v1`, tested with Inkling 2 Mini) to unlock the Ask view in the app with clickable page, guide, video and map citations, or ask from the terminal:
+
+```sh
+lastbook ask "How many drops of bleach per gallon of clear water?"
+```
 
 ## In the bar
 
@@ -32,7 +40,7 @@ lastbook place "Denpasar" --nearby hospital
 lastbook guides
 ```
 
-Outputs JSON. No bundled LLM; the installer adds the skill (`~/.agents/skills/lastbook`, linked for Claude Code and Codex).
+Outputs JSON. Coding-agent skill registration is opt-in (`lastbook skill install`, or pass `--with-skill` to the installer; linked for Claude Code and Codex).
 
 ## Open source
 

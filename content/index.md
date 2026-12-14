@@ -17,7 +17,7 @@ summary: Personal site of Ferdous. Software projects: {projects}.
 - [Cloudmail](https://ferdousbhai.com/cloudmail): Email on your own domains, run from your own Cloudflare account.
 - [Omacloud](https://omacloud.computer): Your files, settings, agents and keys, the same on every Omarchy computer, end-to-end encrypted. 1 GB free at Omacloud, or free with your own Google Drive or Dropbox.
 - [Recall](https://ferdousbhai.com/recall): Search your files, photos, recordings and code by meaning, on your computer. Your agents can search it too.
-- [Lastbook](https://ferdousbhai.com/lastbook): An offline survival library: manuals, videos, encyclopedias and a world map. Your agents can search it and cite the page.
+- [Lastbook](https://ferdousbhai.com/lastbook): An offline survival library: manuals, videos, encyclopedias and a world map, with a local assistant and agent CLI.
 
 ### Web apps
 

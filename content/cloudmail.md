@@ -13,7 +13,7 @@ Email on your own domains, run from your own [Cloudflare](https://www.cloudflare
 
 {install:cloudmail}
 
-Installs Cloudmail and the agent skill (`omarchy update` keeps it current) and starts `cloudmail init`. Or set up a domain directly:
+Installs Cloudmail (`omarchy update` keeps it current; pass `--with-skill` or run `cloudmail skill install` for the agent skill) and starts `cloudmail init`. Or set up a domain directly:
 
 ```sh
 cloudmail setup you@yourdomain.com

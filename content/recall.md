@@ -15,17 +15,18 @@ Search local documents, screenshots, photos, audio, video and code by meaning or
 
 Omarchy or Arch Linux (`x86_64`, `aarch64`); downloads the model (~865 MB) once and updates via `omarchy update`.
 
-Open with `Super+Ctrl+Shift+F` or the magnifying glass in the bar. Indexes `~/Documents` and `~/Pictures` first; add code repos in Settings and prefix queries with `code:`.
+Open with `Super+Ctrl+Shift+F` or the magnifying glass in the bar. Indexes `~/Documents`, `~/Pictures`, `~/Downloads` and `~/Videos` first (and includes [Lastbook](/lastbook) automatically when installed); add code repos in Settings and prefix queries with `code:`.
 
 ## For agents
 
 ```sh
 recall search "payment error" --kind screenshot --limit 5
 recall search "retry with exponential backoff" --code
+recall search "invoice 9104" --fts --folder ~/Documents
 recall text 123 --code
 ```
 
-Outputs JSON. The installer sets up the skill (`~/.agents/skills/recall`, linked for Claude Code and Codex).
+Outputs JSON. Coding-agent skill registration is opt-in (`recall skill install`, or pass `--with-skill` to the installer; linked for Claude Code and Codex).
 
 ## Notes
 

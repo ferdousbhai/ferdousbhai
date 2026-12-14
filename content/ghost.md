@@ -13,24 +13,26 @@ Your ghost in the shell on [Omarchy](https://omarchy.org), over your mail, chats
 
 {install:ghost}
 
-Start the daemon and ask from the bar or terminal:
+Start the daemon, run optional setup (local decision model + the mail/chat apps you use), and ask from the bar or terminal:
 
 ```sh
 systemctl --user enable --now ghostd.service
+ghost setup
 ghost say "What should I focus on today?"
 ```
 
-See [getting started](https://github.com/ferdousbhai/ghost/blob/master/docs/getting-started.md) to set up models, watchers and phone access.
+See [getting started](https://github.com/ferdousbhai/ghost/blob/master/docs/getting-started.md) for models, watchers and phone access.
 
 ## How it works
 
-- A "For you" feed in the bar filters through all your messages, emails, todos etc, surfacing what needs attention with 1-click actions and undo.
-- Runs on a local model (data stays on your machine) or your installed CLIs (`agy`, Claude Code, Codex), failing over automatically when one hits its limit.
-- One continuous conversation across the bar, terminal (`ghost`) and phone ([summonghost.com](https://summonghost.com) over Tailscale); questions get routed to appropriate threads by a local decision model.
-- Memory is plain Markdown in `~/Documents/Notes` and `~/Documents/Reminders` (syncs with [iCloud for Omarchy](/icloud)).
-- Asks before sending to anyone, spending money or deleting for good.
+- A "For you" feed in the bar uses a tiny local decision model ([ghost-decision-0.8b](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), <1 GB on CPU) to filter messages, emails, calendar and todos; 1-click actions, undo, and a "Handle all" button that preps a plan and asks before acting.
+- Runs on a local model (data stays on your machine, e.g. Inkling 2 Mini over `llama.cpp` or Omarchy local models) or your installed CLIs (`agy`, Claude Code, Codex), failing over automatically when one hits its limit.
+- One continuous conversation across the bar, terminal (`ghost`) and phone ([summonghost.com](https://summonghost.com) over Tailscale); questions route to the right thread automatically, and the bar takes pasted/dropped screenshots (`Alt+S` captures the active window) and sees what window is open.
+- Memory is plain Markdown in `~/Documents/Notes` and `~/Documents/Reminders` (syncs with [iCloud for Omarchy](/icloud)), backed by searchable conversation logs (`ghost show --search`).
+- Asks before sending to anyone, spending money or deleting for good, with clickable and inline-editable drafts right inside the prompt.
 
 ## Links
 
 - [Source and issues](https://github.com/ferdousbhai/ghost), Apache-2.0
+- [ghost-decision-0.8b](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), Apache-2.0
 - [Releases](https://github.com/ferdousbhai/ghost/releases)

@@ -77,7 +77,7 @@ icloud contacts search sam
 icloud reminders add "Renew passport" --due "tomorrow 9:00"
 ```
 
-The installer adds the agent skill (`~/.agents/skills/icloud`); `icloud schema` prints the full spec.
+Coding-agent skill registration is opt-in (`icloud skill install`, or pass `--with-skill` to the installer); `icloud schema` prints the full spec.
 
 ## Scope
 

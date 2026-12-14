@@ -47,7 +47,7 @@ omarchy plugin add https://github.com/ferdousbhai/messages-for-omarchy.git --ena
 - Telegram: `~/Telegram/<account>/<chat>/result.json` + media (Telegram Desktop JSON)
 - Signal: `~/Signal/<account>/main.jsonl` + `files/` (Signal plaintext export)
 
-No database; uninstalling leaves these folders intact. Each tool writes `.nosync` so [Omacloud](https://omacloud.computer) skips them, and installs an agent skill (`~/.agents/skills/<tool>`).
+No database; uninstalling leaves these folders intact. Each tool writes `.nosync` so [Omacloud](https://omacloud.computer) skips them; opt-in agent skills install with `--with-skill` or `<tool> skill install`.
 
 View-once media (photos, video, voice notes) is never saved. Disappearing messages expire on WhatsApp and Telegram, and are never written on Signal.
 
