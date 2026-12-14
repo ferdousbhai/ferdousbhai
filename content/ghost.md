@@ -25,7 +25,7 @@ See [getting started](https://github.com/ferdousbhai/ghost/blob/master/docs/gett
 
 ## How it works
 
-- A "For you" feed in the bar uses a tiny local decision model ([ghost-decision-0.8b](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), <1 GB on CPU) to filter messages, emails, calendar and todos; 1-click actions, undo, and a "Handle all" button that preps a plan and asks before acting.
+- A "For you" feed in the bar uses a tiny local decision model ([ghost-decision-0.8b](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), <1 GB on CPU) to filter messages, emails, calendar and todos; 1-click actions, undo, and a "Handle all" button that walks you through them one by one before acting.
 - Runs on a local model (data stays on your machine, e.g. Inkling 2 Mini over `llama.cpp` or Omarchy local models) or your installed CLIs (`agy`, Claude Code, Codex), failing over automatically when one hits its limit.
 - One continuous conversation across the bar, terminal (`ghost`) and phone ([summonghost.com](https://summonghost.com) over Tailscale); questions route to the right thread automatically, and the bar takes pasted/dropped screenshots (`Alt+S` captures the active window) and sees what window is open.
 - Memory is plain Markdown in `~/Documents/Notes` and `~/Documents/Reminders` (syncs with [iCloud for Omarchy](/icloud)), backed by searchable conversation logs (`ghost show --search`).
