@@ -65,7 +65,7 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   page paths. A new release never needs an edit here.
 - `public/cloudmail-oauth/index.html` and `public/cloudmail-oauth.js`: Cloudmail's Cloudflare OAuth
   redirect page (its registered client's one redirect URL), which hands the code on to the person's
-  own Worker and never to this site's server. They are copies of cloud-mail's `site/`: change them
+  own Worker and never to this site's server. They are copies of cloudmail's `site/`: change them
   there, then copy them here.
 - `src/worker.js`: the only Worker script, run for `/img/work/*.mp4` alone. Static assets are served
   without byte ranges, and Safari plays video only from a server that answers a Range request with

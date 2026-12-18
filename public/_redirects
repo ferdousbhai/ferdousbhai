@@ -16,7 +16,7 @@
 /icloud/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-everything.sh 302
 /omarchy/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-everything.sh 302
 /recall/install.sh https://github.com/ferdousbhai/recall-for-omarchy/releases/latest/download/install.sh 302
-/cloudmail/install.sh https://github.com/ferdousbhai/cloud-mail/releases/latest/download/install.sh 302
+/cloudmail/install.sh https://github.com/ferdousbhai/cloudmail/releases/latest/download/install.sh 302
 # Cloud Calendar and Cloud Contacts were retired for iCloud for Omarchy (2026-12-06).
 /cloud-calendar/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-calendar.sh 302
 /cloud-contacts/install.sh https://github.com/ferdousbhai/icloud-for-omarchy/releases/latest/download/install-contacts.sh 302

@@ -25,4 +25,4 @@ Cloudmail before 0.10.0 could connect to Gmail, iCloud Mail, or HEY. Since 0.10.
 
 ## Contact
 
-Questions about this policy: [ferdousbd@gmail.com](mailto:ferdousbd@gmail.com), or open an issue at [github.com/ferdousbhai/cloud-mail](https://github.com/ferdousbhai/cloud-mail/issues).
+Questions about this policy: [ferdousbd@gmail.com](mailto:ferdousbd@gmail.com), or open an issue at [github.com/ferdousbhai/cloudmail](https://github.com/ferdousbhai/cloudmail/issues).

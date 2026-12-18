@@ -23,7 +23,7 @@ cloudmail setup you@yourdomain.com
 
 ## Without the command line {#deploy}
 
-[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/ferdousbhai/cloud-mail/tree/main/worker) forks and deploys the Worker to your Cloudflare account, then opens setup for your domain and a web client at `mail.<your domain>` ([guide](https://github.com/ferdousbhai/cloud-mail/blob/main/docs/deploy.md)).
+[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/ferdousbhai/cloudmail/tree/main/worker) forks and deploys the Worker to your Cloudflare account, then opens setup for your domain and a web client at `mail.<your domain>` ([guide](https://github.com/ferdousbhai/cloudmail/blob/main/docs/deploy.md)).
 
 ## The Screener {#screener}
 
@@ -60,7 +60,7 @@ With the web client enabled, `https://mail.<your domain>/mcp` also works as a re
 
 ## Links
 
-- [Source and issues](https://github.com/ferdousbhai/cloud-mail)
-- [Releases](https://github.com/ferdousbhai/cloud-mail/releases)
+- [Source and issues](https://github.com/ferdousbhai/cloudmail)
+- [Releases](https://github.com/ferdousbhai/cloudmail/releases)
 - [Privacy policy](https://ferdousbhai.com/cloudmail-privacy)
-- [Install script](https://github.com/ferdousbhai/cloud-mail/releases/latest/download/install.sh)
+- [Install script](https://github.com/ferdousbhai/cloudmail/releases/latest/download/install.sh)
