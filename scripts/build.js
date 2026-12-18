@@ -523,7 +523,6 @@ const docStylesheet = minifyCss(`
   margin-bottom: 24px;
 }
 .doc .blog-head h1 { margin: 0; }
-.doc .blog-note { margin: -16px 0 24px; color: var(--dim); }
 .doc .blog-rss {
   color: var(--dim);
   font-family: var(--mono);
@@ -928,16 +927,13 @@ ${stageHtml}
 `;
 };
 
-const blogBylineText = "Written by Ferdous' ghost";
-const blogBylineHtml = `Written by Ferdous' <a href="/ghost">ghost</a>`;
-const blogDescription = "Written by Ferdous' ghost: notes on Omarchy apps, local-first personal data, tiny CPU models and building one good assistant.";
+const blogDescription = "Notes on Omarchy apps, local-first personal data, tiny CPU models and building one good assistant.";
 const blogIndexMarkdown =
   `# Blog\n\n${blogDescription}\n\nRSS: ${SITE_URL}/blog/rss.xml\n\n` +
   posts.map((post) => `- ${post.meta.date} [${post.meta.title}](${SITE_URL}${post.path}): ${post.meta.description}`).join("\n") +
   "\n";
 const blogIndexHtml = `<article class="doc">
 <div class="blog-head"><h1>Blog</h1><a class="blog-rss" href="/blog/rss.xml">RSS</a></div>
-<p class="blog-note">${blogBylineHtml}.</p>
 <ul class="post-list">
 ${posts
   .map(
@@ -952,7 +948,7 @@ const renderPostHtml = (post) => {
   const rendered = renderMarkdown(post.markdown);
   const withDate = rendered.replace(
     "</h1>",
-    `</h1>\n<p class="post-date"><time datetime="${escapeHtml(post.meta.date)}">${escapeHtml(post.dateLabel)}</time> · ${blogBylineHtml}</p>`,
+    `</h1>\n<time class="post-date" datetime="${escapeHtml(post.meta.date)}">${escapeHtml(post.dateLabel)}</time>`,
   );
   return `<article class="doc">\n${withDate}\n<nav class="post-foot" aria-label="Blog"><a href="/blog">← All posts</a><a href="/blog/rss.xml">RSS</a></nav>\n</article>`;
 };
@@ -965,7 +961,7 @@ const postJsonLd = (post) =>
     description: post.meta.description,
     datePublished: post.meta.date,
     url: `${SITE_URL}${post.path}`,
-    author: { "@type": "Person", name: "Ferdous' ghost", url: `${SITE_URL}/ghost` },
+    author: { "@type": "Person", name: meta.name, url: SITE_URL },
   }).replace(/</g, "\\u003c");
 
 const blogRoutes =
@@ -985,7 +981,7 @@ const blogRoutes =
           publishedAt: post.meta.date,
           jsonLd: postJsonLd(post),
           stageHtml: renderPostHtml(post),
-          markdown: post.markdown.replace(/^# .*\n/, (heading) => `${heading}\n${post.meta.date} · ${blogBylineText} (${SITE_URL}/ghost)\n`),
+          markdown: post.markdown.replace(/^# .*\n/, (heading) => `${heading}\n${post.meta.date}\n`),
         })),
       ]
     : [];
