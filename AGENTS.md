@@ -28,13 +28,14 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   or one Messages package), and `{omarchy-apps}` renders the list on `/omarchy` (third-party entries
   are for agents only). `replaces` names the Mac apps a product stands in for. Our own `install.sh`
   commands are one line that always installs the latest release:
-  `curl -fsSL https://ferdousbhai.com/<slug>/install.sh | sudo bash` (with `{package}` in the slug
-  or `-s -- {package}` for `alone`; Ghost uses `omarchy pkg add ghost`, and third-party entries
-  keep their own commands). The build fails when a `/<slug>/install.sh` command has no line in
-  `public/_redirects`. Each project's own README may pin a version and SHA-256 (for the Omarchy
-  listing); this site does not. Ghost's `packages/daemon/src/products.json` (shown by
-  `ghost help products`) is a copy for agents: change this one, then copy it there. Its `host`
-  entry is Ghost itself, which that guide's table skips.
+  `curl -fsSL https://ferdousbhai.com/<slug>/install.sh | sudo bash` (or `| bash` for user-space
+  installers like For you; with `{package}` in the slug or `-s -- {package}` for `alone`; Ghost
+  uses `omarchy pkg add ghost`, Ghost Decision 0.8B uses `omarchy models use ghost-decision-0.8b`,
+  and third-party entries keep their own commands). The build fails when a `/<slug>/install.sh`
+  command has no line in `public/_redirects`. Each project's own README may pin a version and
+  SHA-256 (for the Omarchy listing); this site does not. Ghost's `packages/daemon/src/products.json`
+  (shown by `ghost help products`) is a copy for agents: change this one, then copy it there. Its
+  `host` entry is Ghost itself, which that guide's table skips.
 - `motion/<slug>.html`: a project's clip as a 1280×800 scene whose `render(t)` sets everything from
   the time alone (helpers in `motion/lib.js`, model in `motion/ghostbuild.html`). The recorded clips
   and posters in `public/img/work/` are tracked; this repo has no recorder, so record a changed

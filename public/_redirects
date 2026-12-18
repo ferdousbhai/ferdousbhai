@@ -32,6 +32,8 @@
 /lastbook/install.sh https://github.com/ferdousbhai/lastbook-for-omarchy/releases/latest/download/install.sh 302
 /algorave/install.sh https://github.com/ferdousbhai/algorave/releases/latest/download/install.sh 302
 /ghost/install.sh https://github.com/ferdousbhai/ghost/releases/latest/download/install.sh 302
+# For you builds from source without binary release assets yet; redirect to its repo installer.
+/for-you/install.sh https://raw.githubusercontent.com/ferdousbhai/for-you/main/install.sh 302
 
 # iCloud Notes had its own page before the iCloud apps shared one; its old
 # address and markdown twin land on the Notes section of that page. These

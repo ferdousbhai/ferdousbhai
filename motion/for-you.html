@@ -1,0 +1,332 @@
+<!doctype html>
+<!-- for-you: incoming mail, WhatsApp, Cloudmail, GitHub and reminder events
+     pass through the local ghost-decision-0.8b classifier into the Omarchy bar
+     For you card; 1-click archives a receipt, bumping the Handled Undo ledger,
+     then hovering Undo highlights reversibility. -->
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Geist Mono"; src: url("../public/fonts/GeistMono-Variable.woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist"; src: url("../public/fonts/Geist-Variable.woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; background: #000; }
+.stage { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 0%, #1d2030 0%, #12131b 70%); font-family: "Geist", sans-serif; color: #c0caf5; }
+
+/* Omarchy top bar */
+.top { position: absolute; left: 0; right: 0; top: 0; height: 54px; display: flex; align-items: center; padding: 0 28px; gap: 14px; font-family: "Geist Mono", monospace; font-size: 20px; color: #a9b1d6; z-index: 6; }
+.spaces { display: flex; gap: 10px; }
+.spaces i { width: 10px; height: 10px; border-radius: 50%; background: #414868; }
+.spaces i.on { background: #7aa2f7; }
+.top-right { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+.top-dot { width: 18px; height: 18px; border-radius: 5px; border: 2px solid #565f89; }
+.fy-btn { position: relative; display: flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 9px; background: rgba(192, 202, 245, 0.08); }
+.fy-btn svg { width: 22px; height: 22px; fill: none; stroke: #f7768e; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgba(247, 118, 142, 0.7)); }
+.fy-badge { font-size: 17px; font-weight: 700; color: #f7768e; font-variant-numeric: tabular-nums; }
+
+/* Left card: connected sources + live triage classifier */
+.src-card { position: absolute; left: 40px; top: 82px; width: 576px; height: 676px; border-radius: 18px; background: #161722; border: 1.5px solid #2e334a; box-shadow: 0 28px 72px rgba(0, 0, 0, 0.52); padding: 22px 24px 20px; display: flex; flex-direction: column; }
+.card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.card-title { font-size: 21px; font-weight: 650; color: #e4e8fb; letter-spacing: -0.01em; }
+.model-tag { font-family: "Geist Mono", monospace; font-size: 14px; font-weight: 600; color: #9ece6a; padding: 4px 11px; border-radius: 999px; background: rgba(158, 206, 106, 0.12); border: 1px solid rgba(158, 206, 106, 0.35); }
+
+.app-strip { display: flex; gap: 6px; flex-wrap: nowrap; margin-bottom: 18px; }
+.app-pill { font-family: "Geist Mono", monospace; font-size: 13px; font-weight: 600; padding: 5px 9px; border-radius: 8px; background: #1e2130; border: 1px solid #303652; color: #a9b1d6; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.app-pill i { width: 7px; height: 7px; border-radius: 50%; background: #7aa2f7; }
+.app-pill.on { border-color: rgba(122, 162, 247, 0.6); color: #e4e8fb; background: rgba(122, 162, 247, 0.12); }
+
+.stream { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.ev { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 15px; border-radius: 12px; background: #1c1e2c; border: 1px solid #292e44; }
+.ev.keep { border-color: rgba(122, 162, 247, 0.45); background: rgba(122, 162, 247, 0.08); }
+.ev.muted { opacity: 0.72; }
+.ev-info { min-width: 0; flex: 1; }
+.ev-title { font-size: 17px; font-weight: 600; color: #e2e7ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-meta { font-family: "Geist Mono", monospace; font-size: 13.5px; color: #7b82a8; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.verdict { font-family: "Geist Mono", monospace; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 8px; flex: none; font-variant-numeric: tabular-nums; }
+.verdict.for-you { background: rgba(122, 162, 247, 0.18); color: #8cb2ff; border: 1px solid rgba(122, 162, 247, 0.45); }
+.verdict.arch { background: rgba(158, 206, 106, 0.14); color: #9ece6a; border: 1px solid rgba(158, 206, 106, 0.35); }
+.verdict.held { background: rgba(224, 175, 104, 0.14); color: #e0af68; border: 1px solid rgba(224, 175, 104, 0.35); }
+
+.src-foot { margin-top: 14px; padding-top: 14px; border-top: 1px solid #262a3d; display: flex; align-items: center; justify-content: space-between; font-family: "Geist Mono", monospace; font-size: 14px; color: #7b82a8; }
+.src-foot b { color: #c0caf5; font-weight: 600; }
+
+/* Connector arrow between pipeline and bar card */
+.link-arrow { position: absolute; left: 626px; top: 340px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; color: #7aa2f7; }
+.link-arrow svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Right card: Native Omarchy For you popup card (matches plugin/Card.qml) */
+.fy-card { position: absolute; right: 40px; top: 82px; width: 562px; border-radius: 18px; background: rgba(22, 23, 33, 0.98); border: 1.5px solid #353b56; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); padding: 22px 24px 20px; z-index: 8; }
+.fy-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+.fy-title { font-size: 22px; font-weight: 650; color: #e8ecff; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.fy-head-r { display: flex; align-items: center; gap: 12px; }
+.fy-pill { font-family: "Geist Mono", monospace; font-size: 14px; font-weight: 600; color: #d6dcf5; padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(192, 202, 245, 0.28); }
+.fy-refresh { font-family: "Geist Mono", monospace; font-size: 15px; color: #7b82a8; }
+
+.fy-rows { display: flex; flex-direction: column; }
+.fy-row-wrap { overflow: hidden; }
+.fy-row { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 14px 12px; border-radius: 11px; border-top: 1px solid rgba(192, 202, 245, 0.08); }
+.fy-row.first { border-top: none; }
+.fy-row.hov { background: rgba(192, 202, 245, 0.09); }
+.fy-info { min-width: 0; flex: 1; padding-right: 12px; }
+.fy-rtitle { font-size: 19px; font-weight: 550; color: #e4e8fb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fy-rmeta { font-size: 15px; color: #7b82a8; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fy-tiles { display: flex; gap: 7px; flex: none; opacity: 0; }
+.fy-tile { width: 36px; height: 36px; border-radius: 8px; background: rgba(192, 202, 245, 0.13); display: flex; align-items: center; justify-content: center; color: #c0caf5; }
+.fy-tile.lit { background: rgba(122, 162, 247, 0.3); color: #eef2ff; }
+.fy-tile svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Collapsible Handled / Undo drawer */
+.fy-handled { margin-top: 14px; border-top: 1px solid rgba(192, 202, 245, 0.12); padding-top: 12px; }
+.fy-hhead { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 9px; font-size: 17px; color: #969ec7; font-variant-numeric: tabular-nums; }
+.fy-hlist { overflow: hidden; }
+.fy-hrow { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; gap: 12px; border-radius: 9px; }
+.fy-hrow.flash { background: rgba(158, 206, 106, 0.1); }
+.fy-htitle { font-size: 17px; color: #cfd6f4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fy-hmeta { font-family: "Geist Mono", monospace; font-size: 13.5px; color: #7b82a8; margin-top: 3px; }
+.fy-hact { font-family: "Geist Mono", monospace; font-size: 14.5px; color: #8c93ba; display: flex; gap: 10px; flex: none; }
+.fy-hact b { color: #e4e8fb; font-weight: 650; }
+.undo-btn { padding: 4px 10px; border-radius: 7px; border: 1px solid transparent; }
+.undo-btn.hov { background: rgba(122, 162, 247, 0.22); border-color: rgba(122, 162, 247, 0.65); color: #e8ecff; }
+
+/* CLI strip under For you card */
+.cli-strip { position: absolute; right: 40px; bottom: 42px; width: 562px; border-radius: 14px; background: #161722; border: 1.5px solid #2e334a; padding: 14px 18px; font-family: "Geist Mono", monospace; font-size: 15.5px; color: #9aa5ce; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cli-strip .cmd { color: #e2e7ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cli-strip .prompt { color: #7aa2f7; margin-right: 8px; }
+.cli-strip .ok { color: #9ece6a; font-size: 14px; flex: none; }
+
+/* Pointer & ripple */
+.pointer { position: absolute; left: 0; top: 0; width: 28px; height: 28px; z-index: 14; transform-origin: 4px 2px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)); }
+.ripple { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid #7aa2f7; z-index: 13; opacity: 0; pointer-events: none; }
+</style>
+
+<div class="stage" id="stage">
+  <div class="top" id="top">
+    <div class="spaces"><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="top-right">
+      <span class="top-dot"></span><span class="top-dot"></span>
+      <div class="fy-btn" id="fyBtn">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16l-1.5 11.5A2 2 0 0 1 16.5 19h-9a2 2 0 0 1-2-1.5L4 6z"/><path d="M4 13h4.5l1.5 2h4l1.5-2H20"/></svg>
+        <span class="fy-badge" id="topBadge">3</span>
+      </div>
+      <span>Thu 09:42</span>
+    </div>
+  </div>
+
+  <div class="src-card" id="srcCard">
+    <div class="card-head">
+      <div class="card-title">Connected sources</div>
+      <div class="model-tag">ghost-decision-0.8b · CPU</div>
+    </div>
+    <div class="app-strip">
+      <div class="app-pill on"><i></i>Gmail</div>
+      <div class="app-pill on"><i></i>WhatsApp</div>
+      <div class="app-pill on"><i></i>Cloudmail</div>
+      <div class="app-pill on"><i></i>GitHub</div>
+      <div class="app-pill on"><i></i>Reminders</div>
+    </div>
+    <div class="stream">
+      <div class="ev keep" id="ev1">
+        <div class="ev-info">
+          <div class="ev-title">Confirm Tokyo flight window?</div>
+          <div class="ev-meta">WhatsApp · Priya Shah · 3m</div>
+        </div>
+        <span class="verdict for-you">for you · 98%</span>
+      </div>
+      <div class="ev keep" id="ev2">
+        <div class="ev-info">
+          <div class="ev-title">CI failed on PR #218 · auth timeout</div>
+          <div class="ev-meta">GitHub · northstar/api · 9m</div>
+        </div>
+        <span class="verdict for-you">for you · 95%</span>
+      </div>
+      <div class="ev keep" id="ev3">
+        <div class="ev-info">
+          <div class="ev-title">Hetzner receipt #4821 paid</div>
+          <div class="ev-meta">Cloudmail · Hetzner Cloud · 14m</div>
+        </div>
+        <span class="verdict for-you">for you · 84%</span>
+      </div>
+      <div class="ev muted" id="ev4">
+        <div class="ev-info">
+          <div class="ev-title">CloudConf: last chance 40% off passes</div>
+          <div class="ev-meta">Gmail · CloudConf · 19m</div>
+        </div>
+        <span class="verdict arch">archive · 99%</span>
+      </div>
+      <div class="ev muted" id="ev5">
+        <div class="ev-info">
+          <div class="ev-title">Linear weekly workspace digest</div>
+          <div class="ev-meta">Gmail · Linear · 32m</div>
+        </div>
+        <span class="verdict held">held · 93%</span>
+      </div>
+    </div>
+    <div class="src-foot">
+      <span><b>127.0.0.1:7719</b> · loopback only</span>
+      <span>local · 0 leaks</span>
+    </div>
+  </div>
+
+  <div class="link-arrow" id="linkArrow">
+    <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+  </div>
+
+  <div class="fy-card" id="fyCard">
+    <div class="fy-head">
+      <div class="fy-title" id="fyTitle">3 items for you</div>
+      <div class="fy-head-r">
+        <span class="fy-pill">Handle all</span>
+        <span class="fy-refresh">Refresh</span>
+      </div>
+    </div>
+    <div class="fy-rows">
+      <div class="fy-row-wrap">
+        <div class="fy-row first">
+          <div class="fy-info">
+            <div class="fy-rtitle">Confirm Tokyo flight window?</div>
+            <div class="fy-rmeta">WhatsApp · Priya Shah · 3m</div>
+          </div>
+        </div>
+      </div>
+      <div class="fy-row-wrap">
+        <div class="fy-row">
+          <div class="fy-info">
+            <div class="fy-rtitle">CI failed on PR #218 · auth timeout</div>
+            <div class="fy-rmeta">GitHub · northstar/api · 9m</div>
+          </div>
+        </div>
+      </div>
+      <div class="fy-row-wrap" id="row3Wrap">
+        <div class="fy-row" id="row3">
+          <div class="fy-info">
+            <div class="fy-rtitle">Hetzner receipt #4821 paid</div>
+            <div class="fy-rmeta">Cloudmail · Hetzner Cloud · 14m</div>
+          </div>
+          <div class="fy-tiles" id="tiles3">
+            <div class="fy-tile"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></div>
+            <div class="fy-tile" id="arch3"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 13h4"/></svg></div>
+            <div class="fy-tile"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fy-handled">
+      <div class="fy-hhead">
+        <span id="hCount">4 handled</span>
+        <span>▴</span>
+      </div>
+      <div class="fy-hlist">
+        <div class="fy-hrow flash" id="hNew" style="display:none">
+          <div class="fy-info">
+            <div class="fy-htitle">Hetzner receipt #4821 paid</div>
+            <div class="fy-hmeta">Archived · Cloudmail · just now</div>
+          </div>
+          <div class="fy-hact"><span class="undo-btn" id="undoBtn">Undo</span></div>
+        </div>
+        <div class="fy-hrow">
+          <div class="fy-info">
+            <div class="fy-htitle">CloudConf: last chance 40% off passes</div>
+            <div class="fy-hmeta">Archived · Gmail · 99%</div>
+          </div>
+          <div class="fy-hact"><span class="undo-btn">Undo</span></div>
+        </div>
+        <div class="fy-hrow">
+          <div class="fy-info">
+            <div class="fy-htitle">Linear weekly workspace digest</div>
+            <div class="fy-hmeta">Would archive · Gmail · 93%</div>
+          </div>
+          <div class="fy-hact"><b>Apply</b><span>Keep</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cli-strip" id="cliStrip">
+    <div class="cmd"><span class="prompt">$</span><span id="cliText">for-you --json</span></div>
+    <span class="ok" id="cliStatus">3 open · 4 handled</span>
+  </div>
+
+  <div class="ripple" id="ripple"></div>
+  <svg class="pointer" id="pointer" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9.5 19z" fill="#e0e4f7" stroke="#12131b" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div>
+
+<script src="lib.js"></script>
+<script>
+window.CYCLE = 12.0;
+window.POSTER = 4.5;
+
+const $ = (id) => document.getElementById(id);
+
+const HOVER_ROW3 = 3.2;
+const CLICK_ARCH = 5.2;
+const HOVER_UNDO = 7.4;
+
+window.render = (t) => {
+  cycleFade($("stage"), t, CYCLE, 0.5);
+  appear($("top"), progress(t, 0.06, 0.4), 0);
+  appear($("srcCard"), progress(t, 0.14, 0.5), 12);
+  appear($("linkArrow"), progress(t, 0.35, 0.4), 0);
+  appear($("fyCard"), progress(t, 0.24, 0.52), 12);
+  appear($("cliStrip"), progress(t, 0.42, 0.48), 10);
+
+  // Stagger incoming source rows subtly
+  const evs = [$("ev1"), $("ev2"), $("ev3"), $("ev4"), $("ev5")];
+  evs.forEach((el, i) => {
+    const k = progress(t, 0.32 + i * 0.12, 0.42);
+    el.style.opacity = el.classList.contains("muted") ? k * 0.72 : k;
+    el.style.transform = `translateY(${(1 - k) * 8}px)`;
+  });
+
+  // Hover row 3 and reveal 1-click actions, then click Archive
+  const archDone = progress(t, CLICK_ARCH + 0.08, 0.45);
+  const row3Hov = t >= HOVER_ROW3 && t < CLICK_ARCH + 0.14;
+  $("row3").className = "fy-row" + (row3Hov ? " hov" : "");
+  $("tiles3").style.opacity = row3Hov ? progress(t, HOVER_ROW3, 0.22) : 0;
+  $("arch3").className = "fy-tile" + (t >= 4.0 && t < CLICK_ARCH + 0.14 ? " lit" : "");
+  $("row3Wrap").style.maxHeight = `${Math.round((1 - archDone) * 86)}px`;
+  $("row3Wrap").style.opacity = 1 - archDone;
+
+  const archived = t >= CLICK_ARCH + 0.2;
+  $("fyTitle").textContent = archived ? "2 items for you" : "3 items for you";
+  $("topBadge").textContent = archived ? "2" : "3";
+  $("hCount").textContent = archived ? "5 handled" : "4 handled";
+  $("hNew").style.display = archived ? "flex" : "none";
+  if (archived) {
+    appear($("hNew"), progress(t, CLICK_ARCH + 0.22, 0.4), 6);
+  }
+  const undoHov = t >= HOVER_UNDO && t < 10.6;
+  $("undoBtn").className = "undo-btn" + (undoHov ? " hov" : "");
+
+  // Update CLI bar
+  if (t < CLICK_ARCH + 0.2) {
+    $("cliText").textContent = "for-you --refresh --json";
+    $("cliStatus").textContent = "3 open · 4 handled";
+  } else if (t < HOVER_UNDO) {
+    $("cliText").textContent = "for-you act msg-4821 archive";
+    $("cliStatus").textContent = "logged · undoable";
+  } else {
+    $("cliText").textContent = "for-you undo act-019";
+    $("cliStatus").textContent = "reversible ledger";
+  }
+
+  // Pointer track
+  const pts = [
+    [2.4, [960, 560]],
+    [HOVER_ROW3, [1000, 326]],
+    [4.1, [1135, 326]],
+    [CLICK_ARCH + 0.4, [1135, 326]],
+    [HOVER_UNDO, [1174, 412]],
+    [10.5, [1174, 412]],
+  ];
+  const at = track(pts, t);
+  const clickK = progress(t, CLICK_ARCH - 0.05, 0.08) - progress(t, CLICK_ARCH + 0.05, 0.12);
+  $("pointer").style.transform = `translate(${at[0]}px, ${at[1]}px) scale(${1 - 0.18 * clickK})`;
+  const ptrVis = Math.min(progress(t, 2.4, 0.35), 1 - progress(t, 10.7, 0.35));
+  $("pointer").style.opacity = clamp(ptrVis);
+
+  const rip = t >= CLICK_ARCH && t < CLICK_ARCH + 0.45 ? (t - CLICK_ARCH) / 0.45 : 0;
+  $("ripple").style.opacity = rip > 0 ? (1 - rip) * 0.78 : 0;
+  $("ripple").style.transform = `translate(1139px, 328px) scale(${0.35 + rip * 1.15})`;
+};
+
+render(window.POSTER);
+</script>

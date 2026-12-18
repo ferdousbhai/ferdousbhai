@@ -58,12 +58,12 @@ const expandProducts = (markdownText) =>
 // A product of ours with an installer gives one command that always installs the latest release: its
 // address on this site, which public/_redirects sends to the script attached to the project's latest
 // release (checked below), piped into a shell. So a release never needs an edit here.
-const OWN_INSTALL = /^curl -fsSL https:\/\/ferdousbhai\.com\/([a-z0-9-]+|\{package\})\/install\.sh \| sudo bash( -s -- \{package\})?$/;
+const OWN_INSTALL = /^curl -fsSL https:\/\/ferdousbhai\.com\/([a-z0-9-]+|\{package\})\/install\.sh \| (sudo )?bash( -s -- \{package\})?$/;
 for (const { id, install = "", alone, third_party } of products) {
   for (const command of [install, alone ?? ""]) {
     if (third_party || !command.includes("install.sh")) continue;
     if (!OWN_INSTALL.test(command))
-      throw new Error(`${id}'s install command is not \`curl -fsSL https://ferdousbhai.com/<slug>/install.sh | sudo bash\``);
+      throw new Error(`${id}'s install command is not \`curl -fsSL https://ferdousbhai.com/<slug>/install.sh | [sudo ]bash\``);
   }
 }
 
