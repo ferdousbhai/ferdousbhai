@@ -66,7 +66,7 @@
     },
     {
       "id": "omacloud",
-      "need": "Your files, settings, agents and keys, the same on every Omarchy computer, end-to-end encrypted (1 GB free at Omacloud, or free with your own Google Drive, Dropbox, S3 or drive)",
+      "need": "Your files, settings, agents and keys, the same on every Omarchy computer, end-to-end encrypted, plus remote MCP (omacloud.computer/mcp) to chat with your files from Gemini, Claude or Codex on your phone even when your PC is off (1 GB free, or free with your own Drive, Dropbox, S3 or NAS)",
       "name": "Omacloud",
       "source": "https://github.com/ferdousbhai/omacloud",
       "cli": "omacloud",

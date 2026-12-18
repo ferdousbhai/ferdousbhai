@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repositoryRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -75,6 +76,34 @@ const pages = readdirSync(contentDir)
     return { path: `/${file.slice(0, -3)}`, ...page, markdown: expandProducts(page.markdown) };
   });
 
+const blogDir = contentDir + "blog/";
+const formatPostDate = (iso) =>
+  new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${iso}T00:00:00Z`),
+  );
+const posts = existsSync(blogDir)
+  ? readdirSync(blogDir)
+      .filter((file) => file.endsWith(".md"))
+      .map((file) => {
+        const slug = file.slice(0, -3);
+        const post = readContent(`blog/${file}`);
+        if (!post.meta.title || !post.meta.description || !/^\d{4}-\d{2}-\d{2}$/.test(post.meta.date ?? "")) {
+          throw new Error(`content/blog/${file} needs title, description and YYYY-MM-DD date frontmatter`);
+        }
+        const parsedDate = new Date(`${post.meta.date}T00:00:00Z`);
+        if (Number.isNaN(parsedDate.getTime())) throw new Error(`content/blog/${file} has invalid date "${post.meta.date}"`);
+        return {
+          slug,
+          path: `/blog/${slug}`,
+          ...post,
+          dateUtc: parsedDate.toUTCString(),
+          dateLabel: formatPostDate(post.meta.date),
+          markdown: expandProducts(post.markdown),
+        };
+      })
+      .sort((a, b) => b.meta.date.localeCompare(a.meta.date) || a.slug.localeCompare(b.slug))
+  : [];
+
 // Every install command through this site needs its redirect to the release's script. So does
 // /icloud/install.sh, which the build wrote until iCloud for Omarchy's releases carried it: the
 // address is in posts and READMEs.
@@ -132,6 +161,7 @@ for (const [key, value] of Object.entries(meta)) {
 
 const HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const escapeHtml = (value) => value.replace(/[&<>"]/g, (character) => HTML_ESCAPES[character]);
+const escapeXml = (value) => escapeHtml(value).replaceAll("'", "&apos;");
 
 // An image is written with its size so the text below it stays put while it
 // arrives. Only the formats the site keeps are read: PNG, the lossless WebP a
@@ -217,9 +247,15 @@ const personJsonLd = JSON.stringify(
 ).replace(/</g, "\\u003c");
 
 const inlineHtml = (text) =>
-  escapeHtml(text)
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(INLINE_LINK, '<a href="$2">$1</a>');
+  text
+    .split(/(`[^`]+`)/g)
+    .map((part) => {
+      if (part.startsWith("`") && part.endsWith("`")) return `<code>${escapeHtml(part.slice(1, -1))}</code>`;
+      return escapeHtml(part)
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(INLINE_LINK, '<a href="$2">$1</a>');
+    })
+    .join("");
 
 // The subset of markdown the pages use: headings, paragraphs, bullet lists,
 // fenced code, an image on its own line, and inline code and links. Blocks are
@@ -441,6 +477,13 @@ const docStylesheet = minifyCss(`
   font-weight: 600;
   letter-spacing: -0.01em;
 }
+.doc h3 {
+  margin: 32px 0 8px;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+.doc strong { color: var(--ink); font-weight: 600; }
 .doc p, .doc ul { margin: 0 0 16px; }
 .doc ul { padding-left: 24px; }
 .doc li { margin-bottom: 4px; }
@@ -451,6 +494,81 @@ const docStylesheet = minifyCss(`
   text-underline-offset: 4px;
 }
 .doc a:hover { text-decoration-color: var(--accent); }
+.doc .post-date {
+  display: block;
+  margin: -12px 0 24px;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.doc .post-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.doc .post-foot a { color: var(--dim); text-decoration: none; }
+.doc .post-foot a:hover { color: var(--accent); }
+.doc .blog-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.doc .blog-head h1 { margin: 0; }
+.doc .blog-rss {
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-decoration: none;
+}
+.doc .blog-rss:hover { color: var(--accent); }
+.doc .post-list { list-style: none; margin: 0; padding: 0; }
+.doc .post-list li { margin: 0; border-top: 1px solid var(--line); }
+.doc .post-list li::marker { content: ""; }
+.doc .post-list a { display: block; padding: 24px 0; text-decoration: none; color: inherit; }
+.doc .post-list__date {
+  display: block;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.doc .post-list__title {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.doc .post-list__title::after {
+  content: " →";
+  display: inline-block;
+  opacity: 0;
+  transform: translateX(-4px);
+}
+.doc .post-list a:hover .post-list__title,
+.doc .post-list a:focus-visible .post-list__title { color: var(--accent); }
+.doc .post-list a:hover .post-list__title::after,
+.doc .post-list a:focus-visible .post-list__title::after { opacity: 1; transform: none; }
+.doc .post-list__desc {
+  display: block;
+  margin-top: 8px;
+  color: var(--dim);
+  text-wrap: pretty;
+}
 /* Inline code wraps mid-phrase, and a border would split with it; the shade
    alone marks it. */
 .doc code {
@@ -489,6 +607,9 @@ const docStylesheet = minifyCss(`
 }
 @media (prefers-reduced-motion: no-preference) {
   .doc a { transition: text-decoration-color 300ms var(--ease); }
+  .post-list__title, .post-list__title::after, .blog-rss, .post-foot a {
+    transition: color 300ms var(--ease), opacity 300ms var(--ease), transform 300ms var(--ease);
+  }
 }
 @media (min-width: 40rem) {
   .doc h1 { font-size: 2.25rem; line-height: 2.5rem; }
@@ -709,21 +830,60 @@ ${chipStylesheet}
 const galleryScript = `(()=>{const m=matchMedia("(prefers-reduced-motion: reduce)"),vs=document.querySelectorAll("video[data-src]");if(!vs.length)return;const vis=new Set();let io;const play=v=>{if(m.matches||document.hidden)return;if(!v.src){const show=()=>{if(v.currentTime>=0.45){v.classList.add("is-ready");v.removeEventListener("timeupdate",show);}};v.addEventListener("timeupdate",show);v.src=v.dataset.src;}v.play().catch(()=>{});};const start=()=>{if(io||m.matches)return;io=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting){vis.add(v);play(v);}else{vis.delete(v);v.pause();}}},{threshold:0.5});for(const v of vs)io.observe(v);};document.addEventListener("visibilitychange",()=>{for(const v of vis)document.hidden?v.pause():play(v);});m.addEventListener("change",()=>{if(m.matches){for(const v of vis)v.pause();}else if(!io)start();else{for(const v of vis)play(v);}});if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});})();\n`;
 const galleryScriptFile = `gallery-${createHash("sha256").update(galleryScript).digest("hex").slice(0, 10)}.js`;
 
-// Every route has a file stem: "/" is index, "/<slug>" is <slug>. The stem names
-// the html and markdown files and so the markdown twin's path.
+// Header nav styles stay in page shells and out of share cards.
+const navStylesheet = minifyCss(`
+.bar__nav { display: inline-flex; align-items: center; gap: 12px; color: var(--dim); white-space: nowrap; }
+.bar__link { color: var(--dim); }
+.bar__link:hover { color: var(--accent); }
+.bar__sep { color: var(--line); }
+@media (prefers-reduced-motion: no-preference) {
+  .bar__link { transition: color 300ms var(--ease); }
+}
+`);
+
+// Every route has a file stem: "/" is index, "/<slug>" is <slug>, "/blog/<slug>"
+// is blog/<slug>. cardStem flattens slashes so share cards stay flat in img/og/.
 const stem = (path) => (path === "/" ? "index" : path.slice(1));
+const cardStem = (path) => stem(path).replaceAll("/", "-");
 const markdownPath = (path) => `/${stem(path)}.md`;
+
+const headerNavHtml = (path, pageTitle) => {
+  if (posts.length === 0) {
+    return pageTitle
+      ? `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><span class="bar__page">${escapeHtml(pageTitle)}</span>`
+      : `<span class="bar__name">${escapeHtml(meta.title)}</span>`;
+  }
+  if (!pageTitle) {
+    return `<span class="bar__name">${escapeHtml(meta.title)}</span><nav class="bar__nav" aria-label="Primary"><a class="bar__link" href="/blog">Blog</a></nav>`;
+  }
+  if (path === "/blog") {
+    return `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><nav class="bar__nav" aria-label="Primary"><span class="bar__page" aria-current="page">Blog</span></nav>`;
+  }
+  if (path.startsWith("/blog/")) {
+    return `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><nav class="bar__nav" aria-label="Primary"><a class="bar__link" href="/blog">Blog</a></nav>`;
+  }
+  return `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><nav class="bar__nav" aria-label="Primary"><a class="bar__link" href="/blog">Blog</a><span class="bar__sep" aria-hidden="true">·</span><span class="bar__page" aria-current="page">${escapeHtml(pageTitle)}</span></nav>`;
+};
 
 // One shell for every page: the same head, frame, bar and footer, so a page
 // and the homepage differ only in what the stage holds. On the homepage the
 // bar name is a span and the section heading is the h1; on a page the bar name
 // links home and the page's own title is the h1.
-const shell = ({ pageTitle, description, path, stageHtml, jsonLd, card }) => {
+const shell = ({ pageTitle, description, path, stageHtml, jsonLd, card, publishedAt }) => {
   const title = pageTitle ?? meta.title;
-  const needsMono = stageHtml.includes("<code>");
+  const needsMono =
+    stageHtml.includes("<code>") ||
+    stageHtml.includes("post-date") ||
+    stageHtml.includes("post-list__date") ||
+    stageHtml.includes("blog-rss");
   const monoPreload = needsMono
     ? '\n<link rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>'
     : "";
+  const rssLink =
+    posts.length > 0
+      ? `\n<link rel="alternate" type="application/rss+xml" title="${escapeHtml(`${meta.title} · Blog`)}" href="/blog/rss.xml">`
+      : "";
+  const publishedMeta = publishedAt ? `\n<meta property="article:published_time" content="${escapeHtml(publishedAt)}">` : "";
   const pageScript = pageTitle ? "" : `\n<script src="/${galleryScriptFile}" defer></script>`;
   return `<!doctype html>
 <html lang="en" translate="no">
@@ -734,7 +894,7 @@ const shell = ({ pageTitle, description, path, stageHtml, jsonLd, card }) => {
 <meta name="description" content="${escapeHtml(description)}">
 <meta name="theme-color" content="${BG}">
 <link rel="canonical" href="${SITE_URL}${path}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${publishedAt ? "article" : "website"}">${publishedMeta}
 <meta property="og:site_name" content="${escapeHtml(meta.title)}">
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
@@ -751,12 +911,12 @@ const shell = ({ pageTitle, description, path, stageHtml, jsonLd, card }) => {
 <meta name="twitter:image:alt" content="${escapeHtml(card.alt)}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>${monoPreload}
-<link rel="alternate" type="text/markdown" href="${markdownPath(path)}">
-<style>${stylesheet}${pageTitle ? docStylesheet : galleryStylesheet}</style>${pageScript}${jsonLd ? `\n<script type="application/ld+json">${jsonLd}</script>` : ""}
+<link rel="alternate" type="text/markdown" href="${markdownPath(path)}">${rssLink}
+<style>${stylesheet}${navStylesheet}${pageTitle ? docStylesheet : galleryStylesheet}</style>${pageScript}${jsonLd ? `\n<script type="application/ld+json">${jsonLd}</script>` : ""}
 </head>
 <body>
 <div class="frame">
-<header class="bar">${pageTitle ? `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><span class="bar__page">${escapeHtml(pageTitle)}</span>` : `<span class="bar__name">${escapeHtml(meta.title)}</span>`}</header>
+<header class="bar">${headerNavHtml(path, pageTitle)}</header>
 <main class="stage">
 ${stageHtml}
 </main>
@@ -766,6 +926,65 @@ ${stageHtml}
 </html>
 `;
 };
+
+const blogDescription = "Notes on Omarchy apps, local-first personal data, tiny CPU models and building one good assistant.";
+const blogIndexMarkdown =
+  `# Blog\n\n${blogDescription}\n\nRSS: ${SITE_URL}/blog/rss.xml\n\n` +
+  posts.map((post) => `- ${post.meta.date} [${post.meta.title}](${SITE_URL}${post.path}): ${post.meta.description}`).join("\n") +
+  "\n";
+const blogIndexHtml = `<article class="doc">
+<div class="blog-head"><h1>Blog</h1><a class="blog-rss" href="/blog/rss.xml">RSS</a></div>
+<ul class="post-list">
+${posts
+  .map(
+    (post) =>
+      `<li><a href="${post.path}"><time class="post-list__date" datetime="${escapeHtml(post.meta.date)}">${escapeHtml(post.dateLabel)}</time><span class="post-list__title">${escapeHtml(post.meta.title)}</span><span class="post-list__desc">${escapeHtml(post.meta.description)}</span></a></li>`,
+  )
+  .join("\n")}
+</ul>
+</article>`;
+
+const renderPostHtml = (post) => {
+  const rendered = renderMarkdown(post.markdown);
+  const withDate = rendered.replace(
+    "</h1>",
+    `</h1>\n<time class="post-date" datetime="${escapeHtml(post.meta.date)}">${escapeHtml(post.dateLabel)}</time>`,
+  );
+  return `<article class="doc">\n${withDate}\n<nav class="post-foot" aria-label="Blog"><a href="/blog">← All posts</a><a href="/blog/rss.xml">RSS</a></nav>\n</article>`;
+};
+
+const postJsonLd = (post) =>
+  JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.meta.title,
+    description: post.meta.description,
+    datePublished: post.meta.date,
+    url: `${SITE_URL}${post.path}`,
+    author: { "@type": "Person", name: meta.name, url: SITE_URL },
+  }).replace(/</g, "\\u003c");
+
+const blogRoutes =
+  posts.length > 0
+    ? [
+        {
+          path: "/blog",
+          pageTitle: "Blog",
+          description: blogDescription,
+          stageHtml: blogIndexHtml,
+          markdown: blogIndexMarkdown,
+        },
+        ...posts.map((post) => ({
+          path: post.path,
+          pageTitle: post.meta.title,
+          description: post.meta.description,
+          publishedAt: post.meta.date,
+          jsonLd: postJsonLd(post),
+          stageHtml: renderPostHtml(post),
+          markdown: post.markdown.replace(/^# .*\n/, (heading) => `${heading}\n${post.meta.date}\n`),
+        })),
+      ]
+    : [];
 
 const routes = [
   {
@@ -782,6 +1001,7 @@ const routes = [
     stageHtml: `<article class="doc">\n${renderMarkdown(pageMarkdown)}\n</article>`,
     markdown: pageMarkdown,
   })),
+  ...blogRoutes,
 ];
 
 // Every route has a share card, the image a link preview shows: the page's
@@ -851,7 +1071,7 @@ for (const route of routes) {
   const html = cardHtml(route);
   const hash = createHash("sha256").update(html).update("png24");
   if (src) hash.update(readFileSync(publicDir + src.slice(1)));
-  const file = `${stem(route.path)}-${hash.digest("hex").slice(0, 10)}.png`;
+  const file = `${cardStem(route.path)}-${hash.digest("hex").slice(0, 10)}.png`;
   route.card = {
     src: `/img/og/${file}`,
     alt: `${route.pageTitle ?? meta.title}: ${route.description}`,
@@ -872,7 +1092,7 @@ if (process.argv.includes("--cards")) {
     if (existsSync(cardDir + card.file)) continue;
     // The card names its screenshot and fonts from the site root, and is hashed
     // that way; only the copy Chromium opens points into public/ on this machine.
-    const source = `${workDir}${stem(path)}.html`;
+    const source = `${workDir}${cardStem(path)}.html`;
     writeFileSync(
       source,
       card.html.replace(' src="/', ` src="file://${publicDir}`).replaceAll('url("/fonts/', `url("file://${publicDir}fonts/`),
@@ -909,13 +1129,48 @@ if (staleCards.length > 0) {
 const pageLinks = pages
   .map(({ path, meta: pageMeta }) => `- [${pageMeta.title}](${SITE_URL}${markdownPath(path)}): ${pageMeta.description}`)
   .join("\n");
+const blogLinks =
+  posts.length > 0
+    ? `\n## Blog\n\n- [Blog index](${SITE_URL}/blog.md) ([RSS](${SITE_URL}/blog/rss.xml))\n` +
+      posts
+        .map((post) => `- ${post.meta.date} [${post.meta.title}](${SITE_URL}${markdownPath(post.path)}): ${post.meta.description}`)
+        .join("\n") +
+      "\n"
+    : "";
 // llms.txt is the homepage markdown with the summary and a pointer slipped in
-// after its heading line, and the pages listed at the end.
+// after its heading line, and the pages and blog posts listed at the end.
 const llmsIndex =
   markdown.replace(
     "\n",
     `\n\n> ${meta.summary}\n\nFull version in markdown: [index.md](${SITE_URL}${markdownPath("/")}); every page in one file: [llms-full.txt](${SITE_URL}/llms-full.txt).\n`,
-  ) + `\n## Pages\n\n${pageLinks}\n`;
+  ) + `\n## Pages\n\n${pageLinks}\n${blogLinks}`;
+
+const rssXml =
+  posts.length > 0
+    ? `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>${escapeXml(`${meta.title} · Blog`)}</title>
+  <link>${SITE_URL}/blog</link>
+  <description>${escapeXml(blogDescription)}</description>
+  <language>en</language>
+  <lastBuildDate>${posts[0].dateUtc}</lastBuildDate>
+  <atom:link href="${SITE_URL}/blog/rss.xml" rel="self" type="application/rss+xml"/>
+${posts
+  .map(
+    (post) => `  <item>
+    <title>${escapeXml(post.meta.title)}</title>
+    <link>${SITE_URL}${post.path}</link>
+    <guid isPermaLink="true">${SITE_URL}${post.path}</guid>
+    <pubDate>${post.dateUtc}</pubDate>
+    <description>${escapeXml(post.meta.description)}</description>
+  </item>`,
+  )
+  .join("\n")}
+</channel>
+</rss>
+`
+    : null;
 
 const sitemapUrls = routes
   .map(({ path }) => `  <url>\n    <loc>${SITE_URL}${path}</loc>\n  </url>`)
@@ -945,6 +1200,12 @@ const generatedFiles = {
 ${routeHeaders}
 
 /*.md
+  Cache-Control: public, max-age=0, stale-while-revalidate=86400
+
+/blog/*.md
+  Cache-Control: public, max-age=0, stale-while-revalidate=86400
+
+/blog/rss.xml
   Cache-Control: public, max-age=0, stale-while-revalidate=86400
 
 /llms.txt
@@ -991,11 +1252,13 @@ ${sitemapUrls}
 `,
   "llms-full.txt": routes.map((route) => route.markdown).join("\n---\n\n"),
   "llms.txt": llmsIndex,
+  ...(rssXml ? { "blog/rss.xml": rssXml } : {}),
 };
 
 for (const file of readdirSync(publicDir)) {
   if (/^gallery-[0-9a-f]+\.js$/.test(file) && file !== galleryScriptFile) rmSync(publicDir + file);
 }
+rmSync(publicDir + "blog", { recursive: true, force: true });
 
 for (const route of routes) {
   generatedFiles[`${stem(route.path)}.html`] = shell(route);
@@ -1003,6 +1266,8 @@ for (const route of routes) {
 }
 
 for (const [name, content] of Object.entries(generatedFiles)) {
-  writeFileSync(publicDir + name, content);
+  const outPath = publicDir + name;
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, content);
   console.log(`wrote public/${name} (${Buffer.byteLength(content)} bytes)`);
 }

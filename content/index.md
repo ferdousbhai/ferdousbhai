@@ -17,7 +17,7 @@ summary: Personal site of Ferdous. Software projects: {projects}.
 - [iCloud for Omarchy](https://ferdousbhai.com/icloud): Mail, calendar, contacts, reminders, notes, photos, Find My and iCloud Drive, with one sign-in.
 - [Messages](https://ferdousbhai.com/messages): WhatsApp, Telegram and Signal in one window. Every chat is saved as a plain folder on your computer.
 - [Cloudmail](https://ferdousbhai.com/cloudmail): Email on your own domains, run from your own Cloudflare account.
-- [Omacloud](https://omacloud.computer): Your files, settings, agents and keys, the same on every Omarchy computer, end-to-end encrypted. 1 GB free at Omacloud, or free with your own Google Drive or Dropbox.
+- [Omacloud](https://omacloud.computer): Your files, settings, agents and keys, the same on every Omarchy computer, end-to-end encrypted, plus remote MCP to chat with your files from Gemini, Claude or Codex on your phone even when your PC is off. 1 GB free, or free on your own Drive, Dropbox or S3.
 - [Recall](https://ferdousbhai.com/recall): Search your files, photos, recordings and code by meaning, on your computer. Your agents can search it too.
 - [Lastbook](https://ferdousbhai.com/lastbook): An offline survival library: manuals, videos, encyclopedias and a world map, with a local assistant and agent CLI.
 - [Algorave](https://ferdousbhai.com/algorave): Native live-coding music studio with Strudel Web Audio, a time-aware AI DJ (local model or default Omarchy agent) and agent CLI.

@@ -44,8 +44,14 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
 - `content/<slug>.md`: any other file is a page served at `/<slug>` (and `/<slug>.md`), with
   `title` and `description` frontmatter and a body in plain markdown: headings, paragraphs,
   bullet lists, fenced code, images or `.mp4` clips on their own line (PNG, WebP, or `.mp4` with a
-  sibling `.webp` poster under `public/img/`, sized at build time), inline code and links. Blocks are separated by blank lines. A heading
-  ending in `{#id}` gets that id, for links to a section.
+  sibling `.webp` poster under `public/img/`, sized at build time), bold, inline code and links.
+  Blocks are separated by blank lines. A heading ending in `{#id}` gets that id, for links to a
+  section.
+- `content/blog/<slug>.md`: blog posts with `title`, `description` and `date` (`YYYY-MM-DD`)
+  frontmatter, sorted newest-first. The build generates `/blog` (`public/blog.html` + `/blog.md`),
+  each post at `/blog/<slug>` (`public/blog/<slug>.html` + `/blog/<slug>.md`), and an RSS 2.0 feed
+  at `/blog/rss.xml` (linked via `<link rel="alternate" type="application/rss+xml">`), plus
+  inclusion in `llms.txt`, `llms-full.txt`, `sitemap.xml`, and `public/img/og/blog-*.png`.
 - `scripts/build.js`: builds the generated public outputs (`public/*.html`, markdown twins,
   `public/gallery-<hash>.js` which lazy-loads and plays visible homepage clips, `llms.txt` with the
   homepage markdown and page list, `llms-full.txt` with every page, `robots.txt`, `sitemap.xml`,
@@ -76,9 +82,9 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
 - `vite.config.ts`: build entry for `cf dev` and `cf deploy` (Cloudflare's Vite plugin); runs
   `scripts/build.js`, then copies `public/` whole into the Worker's assets.
 
-Generated and gitignored outputs are every `public/*.html` and `public/*.md`, `public/gallery-*.js`,
-`public/llms.txt`, `public/llms-full.txt`, `public/robots.txt`, `public/sitemap.xml`, and
-`public/_headers`. Do not edit them directly.
+Generated and gitignored outputs are every `public/*.html` and `public/*.md`, `public/blog/`,
+`public/gallery-*.js`, `public/llms.txt`, `public/llms-full.txt`, `public/robots.txt`,
+`public/sitemap.xml`, and `public/_headers`. Do not edit them directly.
 
 ## Commands
 
