@@ -20,7 +20,7 @@ Already using [Ghost](/ghost)? `for-you setup` detects `~/.config/ghost/config.j
 ## Decision model
 
 - Local [Ghost Decision 0.8B](/ghost-decision): `774 MiB` on CPU via `omarchy models use ghost-decision-0.8b` (or any local `llama-server` via `LLAMA_DECISION_BASE_URL` / `127.0.0.1:9932`). Private and offline.
-- Cloud Gemini Decision 2 (`google/gemini-decision-2`): zero download, zero local RAM, frontier accuracy (~$0.10/1M input tokens, free AI Studio tier). Explicit choice only; For you never silently falls back from local to cloud.
+- Cloud Gemini Decision 2 (`google/gemini-decision-2`): zero download, zero local RAM, frontier accuracy (~$0.10/1M input tokens, free AI Studio tier). Opt-in only (local mode won't switch to cloud on its own).
 - Skip: works unfiltered if you just want one feed across apps.
 
 ## Optional apps
