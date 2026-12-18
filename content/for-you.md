@@ -29,7 +29,7 @@ Every source is optional. `for-you setup` connects already signed-in tools in on
 
 - Mail and calendar: Gmail and Google Calendar (`gwscli`), [iCloud](/icloud) (`icloud`), HEY (`hey`), [Cloudmail](/cloudmail) (`cloudmail`).
 - Chats: WhatsApp (`wacli`), Telegram (`tgcli`), Signal (`sigcli`) via [Messages](/messages).
-- Code and tasks: GitHub notifications and PR reviews (`gh`), plus optional local Markdown `~/Documents/Reminders/*.md` (`~/Documents/Notes/` is never scanned).
+- Code and tasks: GitHub notifications and PR reviews (`gh`), plus optional local Markdown `~/Documents/Reminders/*.md` (`~/Documents/Notes/` stays out of background polling).
 
 ## CLI, classifier and agents
 

@@ -43,7 +43,7 @@ Stuffing personal preferences into one giant system prompt wastes tokens on ever
 
 - **Voice**: a 40-line `My writing style.md` loaded only when drafting in my name. It never alters how the agent talks back to me in chat.
 - **Judgment**: an ~800-character `## How you decide` section in Ghost's instructions paired with a local `decisions.jsonl` log of resolved `ask_question` choices. Whenever I make the same judgment call three times, Ghost proposes a one-line standing rule instead of asking forever.
-- **Privacy**: enforced in code. `~/Documents/Notes` is off-limits to auto-scans, local lanes stay local, and sending messages, spending money or deleting data always stops for confirmation.
+- **Privacy**: enforced in code. Your notes stay local and are read on demand (never background-polled into cloud triage), local lanes stay on your machine, and sending messages, spending money or deleting data always stops for confirmation.
 
 Automate everything repeatable; keep my own attention strictly for taste, irreversible actions and real tradeoffs, asked one at a time.
 
