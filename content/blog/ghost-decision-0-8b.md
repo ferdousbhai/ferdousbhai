@@ -17,7 +17,7 @@ The result is [Ghost Decision 0.8B](/ghost-decision): a `774 MiB` fine-tune of `
 Decision models (served through `llama.cpp`'s `/v1/systemone` endpoint) return multiple-choice scores in a single forward pass instead of generating text tokens. I ran a quick 40-case sweep of small options on a Colab L4:
 
 - `labqoat/qev-0.8b` (`774 MiB`, `86.5 ms/item` on L4): `18/40`, and the only tiny model with `0` critical false auto-archives.
-- `LiquidAI/d1-2B`: `26/40`, with `2` critical errors (and a restrictive license).
+- `LiquidAI/d1-2B`: `26/40`, with `2` critical errors.
 - `vllm-d3-lite`: `14/40`, with `3` critical errors.
 
 Across my full 200-case CPU suite (`llama-server v1.1.1`), untuned `qev-0.8b` scored `100/200` (`50.0%`), with `2` false blocks and `1` privacy leak. Fast and clean as a starting point, nowhere near safe enough to touch a real inbox.
@@ -38,7 +38,7 @@ Those 5 edits alone lifted the teacher from `52/60` (with 1 critical false auto-
 
 A 0.8B model memorizes repetitive Python template loops fast. Instead of writing templates, I ran 9 parallel coding agents against strict held-out blocklists to author `4,300` messy, boundary-heavy, zero-PII examples covering:
 
-- Human messages, dismissable noise, phishing and protected records (receipts, 2FA, legal, travel, tax) plus 98 month/year-end date rollovers.
+- `2,380` inbox triage examples covering human messages, dismissable noise, phishing and protected records (receipts, 2FA, legal, travel, tax), plus 98 month/year-end date rollovers.
 - `520` relevance examples including `155` hard negatives.
 - `1,000` lane continuation and local/cloud privacy routing examples.
 - `400` general non-Ghost rows across 16 unrelated domains so fine-tuning wouldn't wipe out general behavior.
@@ -51,9 +51,9 @@ To defend against prompt injection hidden inside emails or chats, I labeled each
 
 ## What actually mattered during training
 
-Full fine-tuning fits on a single Colab L4 (~10 GiB), but a small BF16 LoRA (`2.5%` of weights, vision tower frozen) prevented overfitting on 4,300 rows and kept base behavior intact. Three practical details did most of the work:
+Full fine-tuning fits on a single Colab L4, but a small BF16 LoRA (`2.5%` of weights, vision tower frozen) prevented overfitting on 4,300 rows and kept base behavior intact. Three practical details did most of the work:
 
-- **Compute logits only on the answer slots**: skipping full-vocabulary projections saved ~10 GiB VRAM and ~40% compute (`15.2 GiB` peak on L4); combined with length-bucketed batching (~7-8x faster than batch size 1), a full v3 run (`4,404` train / `483` val rows) finished in `71.1 min` on one L4.
+- **Compute logits only on the answer slots**: skipping full-vocabulary projections saved ~10 GiB VRAM and ~40% compute (even at batch size 8, peak VRAM stayed at `15.2 GiB` on one L4); combined with length-bucketed batching (~7-8x faster than batch size 1), a full v3 run (`4,404` train / `483` val rows after prompt-injection copies) finished in `71.1 min` on one L4.
 - **Weight safety mistakes 2x and shuffle options**: `loss_risk`, `auto_clear`, `block_sender` and `route` carried `2.0x` loss weight, and option/question order shuffled 40% of the time so the small model couldn't memorize positions. Post-training temperature fitting kept confidence scores honest enough to drive auto-archive thresholds cleanly.
 - **Ship `Q8_0`, not 4-bit (`Q4_K_M`)**: 4-bit quantization shifted confidence scores too far for safe auto-actions, and shipping one merged `Q8_0` file avoids swapping LoRAs mid-flight between background inbox triage and interactive Ghost lane routing.
 
@@ -64,7 +64,7 @@ Every version ran on CPU via `llama-server v1.1.1` against the same 200 held-out
 - Untuned `qev-0.8b`: `100/200` (`50.0%`); `22/60` triage, `8/20` relevance, `33/60` lanes (1 privacy leak), `18/20` general, `19/40` legacy (`2` false blocks).
 - v1 (triage only, no lanes): `138/140`, `0` critical errors.
 - v2 (+1,040 lane rows): `193/200` (`60/60` lanes, `0` leaks), slight dip on relevance (`19/20`) and general (`17/20`).
-- v3 champion (`2x` general replay, `1.3x` relevance weight): `196/200` (`98.0%`) overall and `140/140` (`100%`) effective Ghost accuracy.
+- v3 champion (`2x` general replay, `1.3x` relevance weight): `196/200` (`98.0%`) overall, and `140/140` (`100%`) across all three Ghost / For you suites (triage, relevance, lanes).
 
 Final v3 breakdown:
 
@@ -74,7 +74,7 @@ Final v3 breakdown:
 - General replay: `18/20` (`0` forgetting).
 - Legacy wording: `39/40` (`0` critical errors).
 
-On M1 Max CPU (`-ngl 0 -t 6`, 8192 ctx): `493 ms` median lane/privacy routing, `1.42 s` median 6-question triage, ~1.1 to 1.5 GB RAM.
+On M1 Max CPU (6 threads, 8k context): `493 ms` median lane/privacy routing, `1.42 s` median 6-question triage, ~1.1 to 1.5 GB RAM.
 
 ## The zero-PII recursive flywheel
 

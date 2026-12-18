@@ -32,7 +32,7 @@ M1 Max CPU (`-ngl 0 -t 6`, 8192 ctx): `493 ms` median lane/privacy routing, `1.4
 
 The [ghost-decision](https://github.com/ferdousbhai/ghost-decision) repo holds the 4,300 zero-PII synthetic rows, held-out blocklists, 200-case eval suite, Colab L4 BF16 LoRA trainer and promotion gate. Binary weights live on Hugging Face, not in git.
 
-Export local overrides from [For you](/for-you), scrub PII into zero-overlap synthetic twins, distill soft targets with `google/gemini-decision-2` or Neon, fine-tune, and gate promotion before updating `omarchy-local-ai`:
+Export local overrides from [For you](/for-you), scrub PII into zero-overlap synthetic twins, label with `google/gemini-decision-2` or a frontier model, fine-tune, and gate promotion before updating `omarchy-local-ai`:
 
 ```sh
 for-you decide audit --overrides-only --export ~/.local/state/for-you/overrides.jsonl
@@ -42,6 +42,7 @@ python3 flywheel/promote.py --candidate out/colab/eval_report.json --champion ch
 
 ## Links
 
+- [How it was trained](/blog/ghost-decision-0-8b)
 - [Weights on Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), Apache-2.0
 - [Training, eval and flywheel repo](https://github.com/ferdousbhai/ghost-decision), Apache-2.0
 - [omarchy-local-ai](https://github.com/ferdousbhai/omarchy-local-ai)

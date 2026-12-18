@@ -26,11 +26,11 @@ Reading a thread, searching local PDFs via [Recall](/recall), or checking an inb
 
 Plain folders keep your data portable, but scanning them from scratch on every call gets slow fast. A few real numbers from profiling my own apps:
 
-- In [Messages](/messages), scanning plain chat exports kept `_chat.txt` and `main.jsonl` pure, while `wacli chats` took `13.15 ms` (`6.58 MB` allocated) and `sigcli` tail reads took `5.12 ms` (`2.94 MB`). Adding disposable, stat-validated offset indexes plus live Unix socket reads over `.send.sock` kept the plain export files byte-identical as the sole source of truth and dropped `wacli chats` to `0.29 ms` (`45x` faster, `61x` less memory) and `sigcli` tail reads to `0.28 ms` (`18x` faster).
-- In [Cloudmail](/cloudmail), keeping zero local mail storage on desktop sounded clean on paper, but forced a `"Loading..."` screen on every open and limited local semantic search to the 50 threads currently visible. Adding a default-on `0600` local SQLite cache (metadata plus a bounded 50 MiB LRU of recent bodies, wiped automatically on sign-out) with live WebSocket push made cold launch instant and opened the full mailbox to offline search.
+- In [Messages](/messages), scanning plain chat exports on every call kept `_chat.txt` and `main.jsonl` pure, while slowing down as archives grew. Adding disposable, stat-validated offset indexes plus live Unix socket reads over `.send.sock` kept the plain export files byte-identical as the sole source of truth: on a 40-chat benchmark, `wacli chats` dropped from `13.15 ms` (`6.58 MB`) to `0.29 ms` (`45x` faster, `61x` less memory), and `sigcli` tail reads on 10,000 items dropped from `5.12 ms` to `0.28 ms` (`18x` faster).
+- In [Cloudmail](/cloudmail), keeping zero local mail storage on desktop sounded clean on paper, but forced a `"Loading..."` screen on every open and limited local semantic search to the 50 threads currently visible. Adding a default-on local SQLite cache (mode `0600`, metadata plus a bounded 50 MiB LRU of recent bodies, wiped automatically on sign-out) with live WebSocket push made cold launch instant and opened the full mailbox to offline search.
 - Idle background loops quietly burn laptops and free tiers. One idle [Omacloud](https://omacloud.computer) machine was firing ~216,000 storage requests a month (86% of Cloudflare R2's 250k free ceiling) from 15-second inbox polling; gating on a 32-byte `changed` marker cut idle remote calls by over 95%.
 
-Local caches are fine when they are mode `0600`, disposable, invalidated by file metadata or server events, and wiped on sign-out. Apps should feel instant.
+Local caches are fine when they stay private on disk, are disposable, invalidate on file or server changes, and wipe on sign-out. Apps should feel instant.
 
 ## 3. Put a cheap local filter between the firehose and your brain
 
@@ -43,7 +43,7 @@ Giving an assistant access to eight inboxes and chat apps creates a noise proble
 Stuffing personal preferences into one giant system prompt wastes tokens on every turn and makes models duller. Splitting owner state into small, separate files worked far better:
 
 - **Voice**: a 40-line `My writing style.md` loaded only when drafting in my name. It never alters how the agent talks back to me in chat.
-- **Judgment**: an ~800-character `## How you decide` section in Ghost's instructions paired with a mode-`0600` `decisions.jsonl` log of resolved `ask_question` choices. Whenever I make the same judgment call three times, Ghost proposes a one-line standing rule instead of asking forever.
+- **Judgment**: an ~800-character `## How you decide` section in Ghost's instructions paired with a local `decisions.jsonl` log of resolved `ask_question` choices. Whenever I make the same judgment call three times, Ghost proposes a one-line standing rule instead of asking forever.
 - **Privacy**: enforced in code rather than polite prompt instructions. `~/Documents/Notes` is never auto-scanned, `local` lanes never silently escalate to cloud models, and sending messages, spending money or deleting data always stops for confirmation.
 
 Automate everything repeatable; keep my own attention strictly for taste, irreversible actions and real tradeoffs, asked one at a time.
