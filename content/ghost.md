@@ -13,11 +13,10 @@ Your ghost in the shell on [Omarchy](https://omarchy.org), over your mail, chats
 
 {install:ghost}
 
-Start the daemon, run optional setup (local decision model + the mail/chat apps you use), and ask from the bar or terminal:
+Start the daemon and ask from the bar or terminal (pair with [For you](/for-you) for cross-app triage):
 
 ```sh
 systemctl --user enable --now ghostd.service
-ghost setup
 ghost say "What should I focus on today?"
 ```
 
@@ -28,7 +27,7 @@ See [getting started](https://github.com/ferdousbhai/ghost/blob/master/docs/gett
 - Pairs with [For you](/for-you) in the bar and shares [Ghost Decision 0.8B](/ghost-decision) (774 MiB on CPU via `omarchy models use ghost-decision-0.8b`, or cloud Gemini Decision 2) for triage, thread routing and local/cloud privacy checks; 1-click actions, undo, and a "Handle all" button that walks you through items one by one before acting.
 - Runs on a local model (data stays on your machine, e.g. Inkling 2 Mini over `llama.cpp` or Omarchy local models) or your installed CLIs (`agy`, Claude Code, Codex), failing over automatically when one hits its limit.
 - One continuous conversation across the bar, terminal (`ghost`) and phone ([summonghost.com](https://summonghost.com) over Tailscale); questions route to the right thread automatically, and the bar takes pasted/dropped screenshots (`Alt+S` captures the active window) and sees what window is open.
-- Memory is plain Markdown in `~/Documents/Notes` and `~/Documents/Reminders` (syncs with [iCloud for Omarchy](/icloud)), backed by searchable conversation logs (`ghost show --search`).
+- Memory is plain Markdown in `~/Documents/Notes` and `~/Documents/Reminders` (syncs with [iCloud for Omarchy](/icloud)), backed by searchable conversation logs (`ghost show --search`). `ghost instructions learn` mines your recent conversations and overrides when enough signal accumulates so each user's Ghost tunes its own `instructions.md` locally.
 - Asks before sending to anyone, spending money or deleting for good, with clickable and inline-editable drafts right inside the prompt.
 
 ## Links

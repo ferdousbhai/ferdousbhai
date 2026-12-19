@@ -5,7 +5,7 @@ description: Cross-app attention and decision hub for Linux and Omarchy: triages
 
 # For you
 
-Cross-app attention and decision hub for [Omarchy](https://omarchy.org) and Linux. Pulls only the apps you use into one ranked feed in the bar, terminal or any coding agent (`ghost`, `agy`, Claude Code, Codex), with reversible 1-click actions and an undo ledger.
+Cross-app attention and decision hub for [Omarchy](https://omarchy.org) and Linux. Harness-agnostic by design: ships with its own CLI (`for-you`), minimalist bar widget, and agent skill, usable standalone or directly with `agy`, Claude Code, Codex, [Ghost](/ghost), or any custom script. Batches incoming firehose bursts (`20 s` settle / `10 min` max wait by default) before waking the decision model, with reversible 1-click actions and an undo ledger.
 
 ![For you: cross-app triage in the Omarchy bar with local ghost-decision-0.8b, 1-click archive and Undo ledger](/img/work/for-you.mp4)
 
@@ -13,14 +13,14 @@ Cross-app attention and decision hub for [Omarchy](https://omarchy.org) and Linu
 
 {install:for-you}
 
-Builds `for-you` and `for-youd` into `~/.local/bin`, enables `for-youd.service`, installs the Omarchy bar plugin (`ferdousbhai.for-you`) and agent skill (`~/.agents/skills/for-you/SKILL.md`), and launches `for-you setup`.
+Builds `for-you` and `for-youd` into `~/.local/bin`, enables `for-youd.service`, installs the Omarchy bar plugin (`ferdousbhai.for-you`) and agent skill (`~/.agents/skills/for-you/SKILL.md`, symlinked into `~/.claude/skills/for-you` and `~/.codex/skills/for-you` when present), and launches `for-you setup`.
 
 Already using [Ghost](/ghost)? `for-you setup` detects `~/.config/ghost/config.json` automatically (or run `for-you setup --import-ghost`).
 
 ## Decision model
 
 - Local [Ghost Decision 0.8B](/ghost-decision): `774 MiB` on CPU via `omarchy models use ghost-decision-0.8b` (or any local `llama-server` via `LLAMA_DECISION_BASE_URL` / `127.0.0.1:9932`). Private and offline.
-- Cloud Gemini Decision 2 (`google/gemini-decision-2`): zero download, zero local RAM, frontier accuracy (~$0.10/1M input tokens, free AI Studio tier). Opt-in only (local mode won't switch to cloud on its own).
+- Cloud Google decision models (`google/gemini-decision-2`, or any newer `google/gemini-decision-*`): zero download, zero local RAM, frontier accuracy (~$0.10/1M input tokens, free AI Studio tier). Opt-in only (local mode won't switch to cloud on its own).
 - Skip: works unfiltered if you just want one feed across apps.
 
 ## Optional apps
