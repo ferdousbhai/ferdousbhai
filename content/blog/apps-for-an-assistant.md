@@ -53,4 +53,4 @@ Half of maintaining a personal software stack is pruning projects once newer mod
 
 Keep only the pieces that buy you local ownership, real speed or major token savings; retire the rest cleanly.
 
-If you want to browse the individual apps, they are all on [the Omarchy page](/omarchy). For the exact training numbers behind the local triage and privacy model, read [Teaching a 774 MiB CPU model to triage and protect privacy](/blog/ghost-decision-0-8b).
+If you want to browse the individual apps, they are all on [the Omarchy page](/omarchy). For why Ghost splits into two models and supports both local and cloud backends, read [Why Ghost runs two models (and supports both local and cloud)](/blog/ghost-decision-0-8b).
