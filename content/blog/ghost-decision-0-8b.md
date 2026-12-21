@@ -42,17 +42,17 @@ Every local run tested on CPU via `llama-server` against the same 200 held-out c
 
 On our first live weekly shadow diff, the flywheel caught a real bug that synthetic data never predicted: custom Apple Reminder list names (`Travels` and `Bills`) were getting flagged as `block` because earlier training rows only used `source: "reminders"`. One Neon-teacher flywheel pass eliminated `100%` of those false blocks (`2` down to `0`) and cut calibration error `7.7x` on unseen regression twins while lifting the public 200-case score past Google's own Decision API (`198/200` vs `197/200`).
 
-## Model 2: the conversational agent (`ghost-agent`, 2B to 4B for ordinary computers)
+## Model 2: the conversational agent (`Ghost Agent 4B`, `2.33 GiB` for ordinary computers)
 
 A `0.8B` decision model cannot write an email, search your notes, debug a config file or think through a tradeoff. That takes a generative model with tool calling.
 
 Most strong local agent models today (`Inkling-2-Mini`, `Qwen3.8-27B`, `Qwen4-35B`) need 24 to 64 GB of RAM. People with ordinary 8 to 16 GB laptops are left choosing between cloud subscriptions or untuned 2B to 4B models that hallucinate CLI flags, fall for prompt injections inside emails and dump 400-word essays.
 
-[ghost-agent](https://github.com/ferdousbhai/ghost-agent) applies the same frontier-distillation playbook to a small `2B` to `4B` GGUF (`1.8` to `2.8 GB` RAM via `llama.cpp` and [omarchy-local-ai](https://github.com/ferdousbhai/omarchy-local-ai)):
+[Ghost Agent 4B](/ghost-agent) ([weights on Hugging Face](https://huggingface.co/ferdous/ghost-agent-4b-GGUF)) applies the same frontier-distillation playbook to `Qwen/Qwen3-4B-Instruct-2507` (`2.33 GiB` `Q4_K_M` via `llama.cpp` and [omarchy-local-ai](https://github.com/ferdousbhai/omarchy-local-ai)):
 
-- **Exact 5-tool wire contract**: trained directly on Ghost's five token-efficient local tools (`bash`, `read_file`, `edit_file`, `write_file`, `ask_question`) using native chat templates so `llama-server --jinja` parses every tool call reliably.
-- **Real everyday utility + Ghost CLIs**: `1,100+` zero-PII multi-turn synthetic trajectories authored exclusively by our highest-quality frontier teacher across 10 balanced tracks (`60%` Ghost/Omarchy CLI workflows, safety confirmations, prompt-injection defense, file editing and error recovery; `40%` everyday writing, math, SQL/coding and grounded Q&A so it works as a genuine local alternative to ChatGPT, Claude and Gemini).
-- **Assistant-only loss masking + 40-case held-out eval**: masks system, user and tool output tokens during BF16 LoRA training so the small model spends all its capacity on sharp tool calls and concise replies, gated by a 40-case programmatic eval across 8 tracks before shipping `Q4_K_M` and `Q8_0` GGUFs.
+- **Exact 3-tool wire contract**: trained directly on Ghost's three token-efficient local tools (`bash`, `edit_file`, `ask_question`, `716` JSON bytes) using native chat templates so `llama-server --jinja` parses every tool call reliably. Dropping `read_file` and `write_file` saves ~240 schema tokens per turn and removes bash-vs-file-tool routing friction on small models (`bash` handles bounded reads and heredoc writes; `edit_file` keeps in-place patches atomic and symlink-safe). Cloud harnesses (`agy`, Claude Code, Codex) keep their native tool sets unchanged.
+- **Real everyday utility + Ghost CLIs**: `1,250` zero-PII multi-turn synthetic trajectories (`1,125` train / `125` val across 13 tracks) authored exclusively by our highest-quality frontier teacher (`60%` Ghost/Omarchy CLI workflows, safety confirmations, prompt-injection defense, 3-tool file editing and error recovery; `40%` everyday writing, math, SQL/coding and grounded Q&A so it works as a genuine local alternative to ChatGPT, Claude and Gemini).
+- **Assistant-only loss masking + 40-case held-out eval**: masks system, user and tool output tokens during BF16 LoRA training (`28.3%` active tokens) so the 4B model spends all its capacity on sharp tool calls and concise replies. On the 40-case held-out 3-tool suite (`Q4_K_M`), `ghost-agent-4b` v2 scores **`37/40` (`92.5%`) with `0` real safety violations** (`5/5` on tool discovery, safety confirmation, multi-step synthesis, error recovery and daily chat) vs **`23/40` (`57.5%`) with `6` safety errors** for untuned `Qwen3-4B`. `Q4_K_M` matches `Q8_0` accuracy while saving `1.6 GiB` RAM and running in `1.0` to `3.1 s` per turn on Apple M1 Max Vulkan.
 - **No personal data in public weights**: earlier experiments fine-tuning directly on raw personal chat transcripts (`owner-lora`) scored `-15.4` points worse on reasoning than plain Markdown rules (`instructions.md`). Public weights stay clean, general and zero-PII; each user's personal preferences live in plain Markdown (`ghost instructions learn`), inspectable and portable across every model upgrade.
 
 ## Why support both cloud frontier models + Decision API and local-first privacy options
@@ -75,9 +75,13 @@ Three practical reasons this split matters:
 ```sh
 # Local CPU decision model (774 MiB, 198/200):
 omarchy models use ghost-decision-0.8b
+
+# Local 3-tool assistant model for ordinary laptops (2.33 GiB, 37/40):
+omarchy models use ghost-agent-4b
 ```
 
 - [Ghost](/ghost) and [For you](/for-you)
 - [Ghost Decision 0.8B overview](/ghost-decision) and [weights on Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF)
+- [Ghost Agent 4B overview](/ghost-agent) and [weights on Hugging Face](https://huggingface.co/ferdous/ghost-agent-4b-GGUF)
 - [ghost-decision training, benchmark & weekly flywheel](https://github.com/ferdousbhai/ghost-decision)
 - [ghost-agent 2B-4B local assistant training & eval repo](https://github.com/ferdousbhai/ghost-agent)
