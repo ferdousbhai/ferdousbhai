@@ -246,20 +246,48 @@ const personJsonLd = JSON.stringify(
   },
 ).replace(/</g, "\\u003c");
 
-const inlineHtml = (text) =>
+const emphasisHtml = (text) =>
   text
-    .split(/(`[^`]+`)/g)
-    .map((part) => {
-      if (part.startsWith("`") && part.endsWith("`")) return `<code>${escapeHtml(part.slice(1, -1))}</code>`;
-      return escapeHtml(part)
-        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-        .replace(INLINE_LINK, '<a href="$2">$1</a>');
-    })
-    .join("");
+    .replace(/\*\*((?:[^*]|\*(?!\*))+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*\n]+?)\*/g, "<em>$1</em>");
 
-// The subset of markdown the pages use: headings, paragraphs, bullet lists,
-// fenced code, an image on its own line, and inline code and links. Blocks are
-// separated by blank lines; anything unrecognised is a paragraph.
+const inlineHtml = (text) => {
+  const code = [];
+  const links = [];
+  const withCode = text.replace(/`([^`]+)`/g, (_, body) => {
+    code.push(`<code>${escapeHtml(body)}</code>`);
+    return `\0C${code.length - 1}\0`;
+  });
+  const withLinks = escapeHtml(withCode).replace(INLINE_LINK, (_, label, url) => {
+    links.push(`<a href="${url}">${emphasisHtml(label)}</a>`);
+    return `\0L${links.length - 1}\0`;
+  });
+  return emphasisHtml(withLinks)
+    .replace(/\0L(\d+)\0/g, (_, index) => links[Number(index)])
+    .replace(/\0C(\d+)\0/g, (_, index) => code[Number(index)]);
+};
+
+const splitTableRow = (line) =>
+  line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((cell) => cell.trim());
+
+const isTableDivider = (line) => /^\|?(?:\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?$/.test(line.trim());
+
+const cellAlign = (dividerCell) => {
+  const trimmed = dividerCell.trim();
+  if (trimmed.startsWith(":") && trimmed.endsWith(":")) return ' align="center"';
+  if (trimmed.endsWith(":")) return ' align="right"';
+  return "";
+};
+
+// The subset of markdown the pages use: headings, paragraphs, bullet and
+// numbered lists, pipe tables, fenced code, an image on its own line, and
+// inline code, emphasis and links. Blocks are separated by blank lines;
+// anything unrecognised is a paragraph.
 const renderMarkdown = (source) => {
   const lines = source.split("\n");
   const html = [];
@@ -295,10 +323,26 @@ const renderMarkdown = (source) => {
         html.push(`<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" ${loading} decoding="async">`);
       }
       i += 1;
+    } else if (line.startsWith("|") && i + 1 < lines.length && isTableDivider(lines[i + 1])) {
+      const headers = splitTableRow(lines[i]);
+      const aligns = splitTableRow(lines[i + 1]).map(cellAlign);
+      const rows = [];
+      for (i += 2; i < lines.length && lines[i].startsWith("|"); i += 1) rows.push(splitTableRow(lines[i]));
+      const headHtml = headers.map((cell, index) => `<th${aligns[index] ?? ""}>${inlineHtml(cell)}</th>`).join("");
+      const bodyHtml = rows
+        .map((row) => `<tr>${row.map((cell, index) => `<td${aligns[index] ?? ""}>${inlineHtml(cell)}</td>`).join("")}</tr>`)
+        .join("");
+      html.push(`<div class="table-wrap"><table><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></div>`);
     } else if (line.startsWith("- ")) {
       const items = [];
       for (; i < lines.length && lines[i].startsWith("- "); i += 1) items.push(`<li>${inlineHtml(lines[i].slice(2))}</li>`);
       html.push(`<ul>${items.join("")}</ul>`);
+    } else if (/^\d+\. /.test(line)) {
+      const items = [];
+      for (; i < lines.length && /^\d+\. /.test(lines[i]); i += 1) {
+        items.push(`<li>${inlineHtml(lines[i].replace(/^\d+\. /, ""))}</li>`);
+      }
+      html.push(`<ol>${items.join("")}</ol>`);
     } else if (line.trim() === "") {
       i += 1;
     } else {
@@ -484,10 +528,29 @@ const docStylesheet = minifyCss(`
   font-weight: 600;
 }
 .doc strong { color: var(--ink); font-weight: 600; }
-.doc p, .doc ul { margin: 0 0 16px; }
-.doc ul { padding-left: 24px; }
+.doc p, .doc ul, .doc ol { margin: 0 0 16px; }
+.doc ul, .doc ol { padding-left: 24px; }
 .doc li { margin-bottom: 4px; }
-.doc li::marker { content: "– "; color: var(--dim); }
+.doc ul li::marker { content: "– "; color: var(--dim); }
+.doc ol li::marker { color: var(--dim); font-variant-numeric: tabular-nums; }
+.doc .table-wrap { margin: 8px 0 24px; overflow-x: auto; contain: inline-size; }
+.doc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.doc th, .doc td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.doc th { color: var(--ink); font-weight: 600; border-bottom-color: var(--dim); }
+.doc th[align="right"], .doc td[align="right"] { text-align: right; }
+.doc th[align="center"], .doc td[align="center"] { text-align: center; }
+.doc tbody tr:last-child td { border-bottom: 0; }
 .doc a {
   color: var(--accent);
   text-decoration: underline 1px color-mix(in srgb, var(--accent) 40%, transparent);

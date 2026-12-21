@@ -11,7 +11,7 @@ A `2.33 GiB` (`Q4_K_M`) local assistant model built for [Ghost](/ghost) on ordin
 
 {install:ghost-agent}
 
-Managed by [omarchy-local-ai](https://github.com/ferdousbhai/omarchy-local-ai) (no GPU required, or accelerated automatically on Vulkan/CUDA). Switch Ghost to it with `ghost model local`. Outside Omarchy, run the `Q4_K_M` GGUF from [Hugging Face](https://huggingface.co/ferdous/ghost-agent-4b-GGUF) with `llama-server --jinja`:
+Managed by [omarchy-local-ai](https://github.com/omacom/omarchy-local-ai) (no GPU required, or accelerated automatically on Vulkan/CUDA). Switch Ghost to it with `ghost model local`. Outside Omarchy, run the `Q4_K_M` GGUF from [Hugging Face](https://huggingface.co/ferdous/ghost-agent-4b-GGUF) with `llama-server --jinja`:
 
 ```sh
 llama-server -hf ferdous/ghost-agent-4b-GGUF:Q4_K_M \
@@ -55,4 +55,4 @@ The [ghost-agent](https://github.com/ferdousbhai/ghost-agent) repo holds all `1,
 - [Weights on Hugging Face](https://huggingface.co/ferdous/ghost-agent-4b-GGUF), Apache-2.0
 - [Training and eval repo](https://github.com/ferdousbhai/ghost-agent), Apache-2.0
 - [Ghost](/ghost) and [Ghost Decision 0.8B](/ghost-decision)
-- [omarchy-local-ai](https://github.com/ferdousbhai/omarchy-local-ai)
+- [omarchy-local-ai](https://github.com/omacom/omarchy-local-ai)

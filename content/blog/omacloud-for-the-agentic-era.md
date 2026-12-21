@@ -18,7 +18,7 @@ So I built [Omacloud](https://omacloud.computer) for [Omarchy](https://omarchy.o
 
 The part that changed how I use my own files most is [Omacloud's remote MCP server](https://omacloud.computer/mcp).
 
-You add one URL, `https://omacloud.computer/mcp`, in Gemini (`gemini.google.com` -> Settings -> Connected Apps, which syncs straight to the Android and iOS Gemini app), Claude Connectors (web and mobile), Codex (`codex mcp add omacloud --url https://omacloud.computer/mcp`), or ChatGPT. Your browser shows an 8-character code: run `omacloud mcp approve <CODE>` on your Omarchy computer (or enter it in the Omacloud app under **Connect AI…**), and the browser redirects back automatically. Away from your computer, paste your 28-character recovery code instead. You're connected in about 15 seconds.
+In Claude, install Omacloud directly from the [Claude Connectors directory](https://claude.ai/directory/omacloud) on web or mobile. Everywhere else, add one URL, `https://omacloud.computer/mcp`, in Gemini (`gemini.google.com` -> Settings -> Connected Apps, which syncs straight to the Android and iOS Gemini app), Codex (`codex mcp add omacloud --url https://omacloud.computer/mcp`), or ChatGPT. Your browser shows an 8-character code: run `omacloud mcp approve <CODE>` on your Omarchy computer (or enter it in the Omacloud app under **Connect AI…**), and the browser redirects back automatically. Away from your computer, paste your 28-character recovery code instead. You're connected in about 15 seconds.
 
 From your phone you can ask Gemini, Claude or Codex to search your notes and docs, read specific lines, inspect 30-day version history, list recently deleted files, edit or create files, or restore an earlier copy.
 
@@ -81,4 +81,4 @@ Install on Omarchy (`x86_64` or `aarch64`):
 curl -fsSL https://ferdousbhai.com/omacloud/install.sh | sudo bash
 ```
 
-Site: [omacloud.computer](https://omacloud.computer) · Remote MCP: `https://omacloud.computer/mcp` ([Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=omacloud)) · Source: [github.com/ferdousbhai/omacloud](https://github.com/ferdousbhai/omacloud)
+Site: [omacloud.computer](https://omacloud.computer) · Remote MCP: `https://omacloud.computer/mcp` ([Claude Connectors](https://claude.ai/directory/omacloud), [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=omacloud)) · Source: [github.com/ferdousbhai/omacloud](https://github.com/ferdousbhai/omacloud)

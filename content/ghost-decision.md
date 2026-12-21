@@ -13,7 +13,7 @@ A `774 MiB` `Q8_0` CPU decision classifier shared by [Ghost](/ghost) and [For yo
 
 {install:ghost-decision}
 
-Managed by [omarchy-local-ai](https://github.com/ferdousbhai/omarchy-local-ai) on CPU (no GPU needed). `for-you setup --decision local` installs and wires it automatically; `omarchy models update ghost-decision-0.8b` pulls new weights. Outside Omarchy, download the `Q8_0` GGUF from [Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF) and serve `/v1/systemone` with `llama-server`.
+Managed by [omarchy-local-ai](https://github.com/omacom/omarchy-local-ai) on CPU (no GPU needed). `for-you setup --decision local` installs and wires it automatically; `omarchy models update ghost-decision-0.8b` pulls new weights. Outside Omarchy, download the `Q8_0` GGUF from [Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF) and serve `/v1/systemone` with `llama-server`.
 
 ## Benchmark
 
@@ -45,4 +45,4 @@ python3 flywheel/promote.py --candidate out/colab/training_report.json --champio
 - [Why Ghost runs two models (and supports both local and cloud)](/blog/ghost-decision-0-8b)
 - [Weights on Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), Apache-2.0
 - [Training, eval and flywheel repo](https://github.com/ferdousbhai/ghost-decision), Apache-2.0
-- [omarchy-local-ai](https://github.com/ferdousbhai/omarchy-local-ai)
+- [omarchy-local-ai](https://github.com/omacom/omarchy-local-ai)
