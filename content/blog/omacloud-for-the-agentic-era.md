@@ -1,6 +1,6 @@
 ---
 title: Omacloud: encrypted sync built for the agentic era
-description: Synced agent configs, remote MCP to chat with your files from Gemini, Claude or Codex with your PC off, plain restic, and $0 on your own storage.
+description: Encrypted Omarchy backup & sync (one machine or many), 24/7 hosted phone AI (14-day free trial), plain restic, and $0 forever on your own storage + local MCP.
 date: 2026-12-18
 ---
 
@@ -10,7 +10,7 @@ Apple's iCloud is still the cleanest consumer sync layer on macOS and iOS. Sign 
 
 The moment you start working with AI agents every day, iCloud's walls show up fast. It locks you into Apple hardware and Apple's storage. It doesn't sync your coding agents' skills, instructions, commands or memory across machines. It has no scriptable JSON CLI, no open archive format you can inspect or restore on your own, and no way to plug the Gemini, Claude or Codex app on your phone directly into your encrypted files without handing everything over to a new silo.
 
-So I built [Omacloud](https://omacloud.computer) for [Omarchy](https://omarchy.org) (Arch Linux, `x86_64` and `aarch64`): end-to-end encrypted sync on plain `restic`, designed from day one for both humans and AI agents.
+So I built [Omacloud](https://omacloud.computer) for [Omarchy](https://omarchy.org) (Arch Linux, `x86_64` and `aarch64`): end-to-end encrypted backup and sync on plain `restic` (works on a single laptop or across machines), designed from day one for both humans and AI agents.
 
 ![Omacloud remote MCP demo: connect Gemini, Claude or Codex on your phone directly to your encrypted cloud files, even when your laptop is off](/img/work/omacloud-mcp.mp4)
 
@@ -30,8 +30,8 @@ Cloud sync tools usually force an ugly choice: either stay strictly zero-knowled
 
 Omacloud gives you two explicit options, both opt-in and both speaking standard OAuth 2.1 + PKCE + Dynamic Client Registration + CIMD:
 
-- **Hosted remote MCP (`https://omacloud.computer/mcp`):** zero vault credentials are stored at rest in our database. D1 keeps only a random 32-byte `server_half` and metadata (`client_name`, allowed folders, read-only flag). Your storage credentials and repository key are AES-256-GCM sealed with `HKDF(MCP_TOKEN_KEY, server_half)` and live *only* inside the OAuth token held by your AI app. Each request spins up a fresh WebAssembly instance so no memory is ever shared across users. Revoking at [omacloud.computer/mcp/manage](https://omacloud.computer/mcp/manage) wipes `server_half` and kills both access and refresh tokens immediately.
-- **Local self-tunnelled MCP (`omacloud mcp`):** if you want zero server-side decryption even in memory (plus local [Recall](/recall) semantic and OCR search over PDFs and photos), run `omacloud mcp init --pair-only --enable` on `127.0.0.1:7432` behind your own `tailscale funnel` or `cloudflared tunnel`. `omacloud.computer` is never in the path and keys never leave your machine.
+- **Hosted remote MCP (`https://omacloud.computer/mcp`, included with 100 GB & 500 GB plans — 14-day free trial):** zero vault credentials are stored at rest in our database. D1 keeps only a random 32-byte `server_half` and metadata (`client_name`, allowed folders, read-only flag). Your storage credentials and repository key are AES-256-GCM sealed with `HKDF(MCP_TOKEN_KEY, server_half)` and live *only* inside the OAuth token held by your AI app. Each request spins up a fresh WebAssembly instance so no memory is ever shared across users. Revoking at [omacloud.computer/mcp/manage](https://omacloud.computer/mcp/manage) is always free and kills both access and refresh tokens immediately.
+- **Local self-tunnelled MCP (`omacloud mcp`, free & MIT):** if you want zero server-side decryption even in memory (or free remote AI on your own storage, plus local [Recall](/recall) semantic and OCR search over PDFs and photos), run `omacloud mcp init --pair-only --enable` on `127.0.0.1:7432` behind your own `tailscale funnel` or `cloudflared tunnel`. `omacloud.computer` is never in the path and keys never leave your machine.
 
 In both modes, access stays strictly sandboxed to the synced folders you choose. Hidden files, symlinks, `.omacloud`, excluded subfolders and SSH/GPG secrets are always refused.
 
@@ -52,8 +52,8 @@ Apple's iCloud+ locks you into Apple's storage tiers and Apple's ecosystem (`50 
 
 Omacloud is MIT-licensed and `$0` forever on storage you already own:
 
-- **Your own storage ($0):** Google Drive (including Google One you already pay for), Dropbox, Cloudflare R2 (`10 GB` free, `$0.015/GB/mo` with zero egress), Hetzner S3 (~`$5/TB/mo`), AWS S3, MinIO or a local drive/NAS. No Omacloud account required.
-- **Hosted storage at Omacloud:** `1 GB` free with nothing to configure (plenty for Omarchy settings, agent skills, notes and keys), `100 GB` for `$3.99/mo` (`$39/yr`), or `500 GB` for `$9.99/mo` (`$99/yr`).
+- **Your own storage ($0):** Google Drive (including Google One you already pay for), Dropbox, Cloudflare R2 (`10 GB` free, `$0.015/GB/mo` with zero egress), Hetzner S3 (~`$5/TB/mo`), AWS S3, MinIO or a local drive/NAS, plus free local `omacloud mcp`. No Omacloud account required.
+- **Hosted at Omacloud:** `1 GB` free with nothing to configure (plenty for Omarchy settings, agent skills, notes and keys), or **100 GB + 24/7 hosted phone AI** for `$3.99/mo` (`$39/yr`) and **500 GB + hosted phone AI** for `$9.99/mo` (`$99/yr`), starting with a **14-day free trial**. Hosted storage also includes full browser uploads, 5-minute phone links and zero CORS/IAM setup.
 
 Everything underneath is a plain `restic` repository with Padme pack padding, key-rotation epochs and hash-chained device approvals. If you ever want to leave, `omacloud export` prints the exact `restic` / `rustic` command to restore every file and version without Omacloud installed.
 
