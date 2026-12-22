@@ -34,6 +34,6 @@ See [getting started](https://github.com/ferdousbhai/ghost/blob/master/docs/gett
 
 - [Source and issues](https://github.com/ferdousbhai/ghost), Apache-2.0
 - [For you](/for-you)
-- [Ghost Decision 0.8B](/ghost-decision) ([Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), [training repo](https://github.com/ferdousbhai/ghost-decision))
-- [Ghost Agent 4B](/ghost-agent) ([Hugging Face](https://huggingface.co/ferdous/ghost-agent-4b-GGUF), [training repo](https://github.com/ferdousbhai/ghost-agent))
+- [Ghost Decision 0.8B](/ghost-decision) ([Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), [training repo](https://github.com/ferdousbhai/ghost-models/tree/main/decision))
+- [Ghost Agent 4B](/ghost-agent) ([Hugging Face](https://huggingface.co/ferdous/ghost-agent-4b-GGUF), [training repo](https://github.com/ferdousbhai/ghost-models/tree/main/agent))
 - [Releases](https://github.com/ferdousbhai/ghost/releases)

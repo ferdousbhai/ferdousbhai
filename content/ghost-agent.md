@@ -45,14 +45,14 @@ Small 2B to 4B models perform noticeably better with fewer overlapping tool sche
 
 Best validation NLL dropped from `1.9822` to `0.7167` at epoch 2. On Apple M1 Max Vulkan, responses complete in `1.0` to `3.1 s`; `Q4_K_M` matches `Q8_0` accuracy while cutting `1.6 GiB` RAM and ~20% latency.
 
-## Training
+## Training and flywheel
 
-The [ghost-agent](https://github.com/ferdousbhai/ghost-agent) repo holds all `1,250` zero-PII synthetic multi-turn trajectories (`1,125` train / `125` val across 13 tracks), the 3-tool schema contract, held-out blocklists, the 40-case eval harness, and one-command BF16 LoRA trainers for GCP L4 and Colab L4. Zero personal data is included in the public weights; personal preferences stay in plain Markdown (`ghost instructions learn`).
+The [`agent/`](https://github.com/ferdousbhai/ghost-models/tree/main/agent) folder in [ghost-models](https://github.com/ferdousbhai/ghost-models) holds all `1,250` zero-PII synthetic multi-turn trajectories (`1,125` train / `125` val across 13 tracks), the 3-tool schema contract, held-out blocklists, the 40-case eval harness, one-command BF16 LoRA trainers for GCP L4 and Colab L4, and a data-gated weekly Neon-teacher flywheel (`agent/flywheel/`) with an automated promotion gate (`promote.py`). Zero personal data is included in the public weights; personal preferences stay in plain Markdown (`ghost instructions learn`).
 
 ## Links
 
 - [Why Ghost runs two models (and supports both local and cloud)](/blog/ghost-decision-0-8b)
 - [Weights on Hugging Face](https://huggingface.co/ferdous/ghost-agent-4b-GGUF), Apache-2.0
-- [Training and eval repo](https://github.com/ferdousbhai/ghost-agent), Apache-2.0
+- [Training, eval and flywheel repo](https://github.com/ferdousbhai/ghost-models/tree/main/agent), Apache-2.0
 - [Ghost](/ghost) and [Ghost Decision 0.8B](/ghost-decision)
 - [omarchy-local-ai](https://github.com/omacom/omarchy-local-ai)

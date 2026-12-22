@@ -83,5 +83,4 @@ omarchy models use ghost-agent-4b
 - [Ghost](/ghost) and [For you](/for-you)
 - [Ghost Decision 0.8B overview](/ghost-decision) and [weights on Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF)
 - [Ghost Agent 4B overview](/ghost-agent) and [weights on Hugging Face](https://huggingface.co/ferdous/ghost-agent-4b-GGUF)
-- [ghost-decision training, benchmark & weekly flywheel](https://github.com/ferdousbhai/ghost-decision)
-- [ghost-agent 2B-4B local assistant training & eval repo](https://github.com/ferdousbhai/ghost-agent)
+- [ghost-models: unified training, eval & weekly flywheel repo](https://github.com/ferdousbhai/ghost-models) ([`decision/`](https://github.com/ferdousbhai/ghost-models/tree/main/decision), [`agent/`](https://github.com/ferdousbhai/ghost-models/tree/main/agent))

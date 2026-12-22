@@ -30,11 +30,12 @@ M1 Max CPU (`-ngl 0 -t 6`, 8192 ctx): `493` to `687 ms` median lane/privacy rout
 
 ## Training and flywheel
 
-The [ghost-decision](https://github.com/ferdousbhai/ghost-decision) repo holds the 4,300 zero-PII synthetic rows, held-out blocklists, 200-case eval suite, weekly local-vs-Google benchmark, Colab L4 BF16 LoRA trainer and promotion gate. Binary weights live on Hugging Face, not in git.
+The [`decision/`](https://github.com/ferdousbhai/ghost-models/tree/main/decision) folder in [ghost-models](https://github.com/ferdousbhai/ghost-models) holds the 4,300 zero-PII synthetic rows, held-out blocklists, 200-case eval suite, weekly local-vs-Google benchmark, Colab L4 BF16 LoRA trainer and promotion gate. Binary weights live on Hugging Face, not in git.
 
 Run weekly head-to-head benchmarks against Google's Decision API, export local overrides and shadow disagreements from [For you](/for-you), scrub PII into zero-overlap synthetic twins, fine-tune, and gate promotion before updating `omarchy-local-ai`:
 
 ```sh
+cd decision
 python3 flywheel/weekly_benchmark.py
 bash flywheel/weekly_pipeline.sh --auto
 python3 flywheel/promote.py --candidate out/colab/training_report.json --champion champion_eval_report.json
@@ -44,5 +45,5 @@ python3 flywheel/promote.py --candidate out/colab/training_report.json --champio
 
 - [Why Ghost runs two models (and supports both local and cloud)](/blog/ghost-decision-0-8b)
 - [Weights on Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), Apache-2.0
-- [Training, eval and flywheel repo](https://github.com/ferdousbhai/ghost-decision), Apache-2.0
+- [Training, eval and flywheel repo](https://github.com/ferdousbhai/ghost-models/tree/main/decision), Apache-2.0
 - [omarchy-local-ai](https://github.com/omacom/omarchy-local-ai)
