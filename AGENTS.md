@@ -55,7 +55,8 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   at `/blog/rss.xml` (linked via `<link rel="alternate" type="application/rss+xml">`), plus
   inclusion in `llms.txt`, `llms-full.txt`, `sitemap.xml`, and `public/img/og/blog-*.png`.
 - `scripts/build.js`: builds the generated public outputs (`public/*.html`, markdown twins,
-  `public/gallery-<hash>.js` which lazy-loads and plays visible homepage clips, `llms.txt` with the
+  `public/gallery-<hash>.js` which lazy-loads and plays visible homepage clips, `public/copy-<hash>.js`
+  which adds copy buttons on code blocks, `llms.txt` with the
   homepage markdown and page list, `llms-full.txt` with every page, `robots.txt`, `sitemap.xml`,
   the inlined base stylesheet plus homepage-only gallery styles or subpage-only prose/mono styles,
   `_headers` with cache policy and Link headers, and Open Graph/Twitter tags). `pnpm cards` also
@@ -85,7 +86,7 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   `scripts/build.js`, then copies `public/` whole into the Worker's assets.
 
 Generated and gitignored outputs are every `public/*.html` and `public/*.md`, `public/blog/`,
-`public/gallery-*.js`, `public/llms.txt`, `public/llms-full.txt`, `public/robots.txt`,
+`public/copy-*.js`, `public/gallery-*.js`, `public/llms.txt`, `public/llms-full.txt`, `public/robots.txt`,
 `public/sitemap.xml`, and `public/_headers`. Do not edit them directly.
 
 ## Commands

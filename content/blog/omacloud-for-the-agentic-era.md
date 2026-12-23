@@ -1,6 +1,6 @@
 ---
 title: Omacloud: encrypted sync built for the agentic era
-description: Encrypted Omarchy backup & sync (one machine or many), 24/7 hosted phone AI (14-day free trial), plain restic, and $0 forever on your own storage + local MCP.
+description: Encrypted Omarchy backup & sync (one machine or many), 24/7 hosted remote MCP (14-day free trial), plain restic, and $0 forever on your own storage + local MCP.
 date: 2026-12-18
 ---
 
@@ -53,7 +53,7 @@ Apple's iCloud+ locks you into Apple's storage tiers and Apple's ecosystem (`50 
 Omacloud is MIT-licensed and `$0` forever on storage you already own:
 
 - **Your own storage ($0):** Google Drive (including Google One you already pay for), Dropbox, Cloudflare R2 (`10 GB` free, `$0.015/GB/mo` with zero egress), Hetzner S3 (~`$5/TB/mo`), AWS S3, MinIO or a local drive/NAS, plus free local `omacloud mcp`. No Omacloud account required.
-- **Hosted at Omacloud:** `1 GB` free with nothing to configure (plenty for Omarchy settings, agent skills, notes and keys), or **100 GB + 24/7 hosted phone AI** for `$3.99/mo` (`$39/yr`) and **500 GB + hosted phone AI** for `$9.99/mo` (`$99/yr`), starting with a **14-day free trial**. Hosted storage also includes full browser uploads, 5-minute phone links and zero CORS/IAM setup.
+- **Hosted at Omacloud:** `1 GB` free with nothing to configure (plenty for Omarchy settings, agent skills, notes and keys, plus 20 free remote MCP preview calls), or **100 GB + 24/7 hosted remote MCP** for `$3.99/mo` (`$39/yr`) and **500 GB + hosted remote MCP** for `$9.99/mo` (`$99/yr`), starting with a **14-day free trial**. Hosted storage also includes full browser uploads, 5-minute phone links and zero CORS/IAM setup.
 
 Everything underneath is a plain `restic` repository with Padme pack padding, key-rotation epochs and hash-chained device approvals. If you ever want to leave, `omacloud export` prints the exact `restic` / `rustic` command to restore every file and version without Omacloud installed.
 
@@ -63,7 +63,7 @@ The biggest difference between iCloud and open personal software is who gets to 
 
 - Choose `sync`, `backup` (per-device versioned copy only) or `off` down to individual subfolders and settings files (`omacloud choose Documents/Notes off`, `omacloud choose ~/.gitconfig backup`).
 - Pick your own storage backend, bandwidth cap, battery pause threshold and `.omacloudignore` rules.
-- Pick your own threat model for phone AI: hosted split-key MCP at `omacloud.computer/mcp` for 24/7 convenience, local `omacloud mcp` over your own tunnel for strict zero-server decryption, or read-only mode restricted to a single folder like `Documents/Notes`.
+- Pick your own threat model for remote AI access: hosted split-key MCP at `omacloud.computer/mcp` for 24/7 convenience, local `omacloud mcp` over your own tunnel for strict zero-server decryption, or read-only mode restricted to a single folder like `Documents/Notes`.
 - Native GTK4 app that follows your active Omarchy theme live, a Quickshell bar widget, or pure CLI if you never want to open a GUI.
 - MIT open source in Rust and TypeScript: inspect the crypto, run your own Worker, or tweak any behavior to fit how you work.
 

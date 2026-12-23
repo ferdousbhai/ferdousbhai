@@ -7,6 +7,7 @@ node_modules
 public/*.html
 public/*.md
 public/blog/
+public/copy-*.js
 public/gallery-*.js
 public/llms.txt
 public/llms-full.txt

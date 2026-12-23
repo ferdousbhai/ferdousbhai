@@ -238,13 +238,18 @@ const groupMoreHtml = work.groups
       `<a class="group__more" data-group="${slug}" href="${escapeHtml(localHref(more.url))}">${escapeHtml(more.label)}&nbsp;→</a>`,
   )
   .join("");
-const projectGroupsHtml = `<h1 class="headline">${escapeHtml(work.heading)}</h1>
+const introHtml = meta.intro ? `\n<p class="intro">${escapeHtml(meta.intro)}</p>` : "";
+const projectGroupsHtml = `<div class="hero"><h1 class="headline">${escapeHtml(work.heading)}</h1>${introHtml}</div>
 <div class="chips" role="radiogroup" aria-label="Show">${[chipHtml("all", "All", true), ...work.groups.map(({ heading, slug }) => chipHtml(slug, heading))].join("")}</div>
 <div class="gallery">${groupMoreHtml}<ul class="work">${orderedItems.map(projectHtml).join("")}</ul></div>`;
-// A checked chip hides every card and group link outside its group.
-const chipStylesheet = work.groups
-  .map(({ slug }) => `.stage:has(.chip input[value="${slug}"]:checked) .gallery [data-group]:not([data-group="${slug}"]) { display: none; }`)
-  .join("\n");
+// A checked chip hides every card outside its group; a group's extra link
+// appears only when that group's chip is active.
+const chipStylesheet = [
+  ...work.groups.map(({ slug }) => `.stage:has(.chip input[value="${slug}"]:checked) .gallery [data-group]:not([data-group="${slug}"]) { display: none; }`),
+  ...work.groups
+    .filter(({ more }) => more)
+    .map(({ slug }) => `.stage:has(.chip input[value="${slug}"]:checked) .group__more[data-group="${slug}"] { display: inline-block; }`),
+].join("\n");
 
 const contactLinksHtml = contact.links
   .map(({ url, label }) => `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`)
@@ -314,7 +319,7 @@ const renderMarkdown = (source) => {
       const code = [];
       for (i += 1; i < lines.length && !lines[i].startsWith("```"); i += 1) code.push(lines[i]);
       i += 1;
-      html.push(`<pre><code>${escapeHtml(code.join("\n"))}</code></pre>`);
+      html.push(`<div class="code-wrap"><pre><code>${escapeHtml(code.join("\n"))}</code></pre></div>`);
     } else if (/^#{1,6} /.test(line)) {
       const level = line.indexOf(" ");
       if (level >= 2) seenSection = true;
@@ -663,8 +668,9 @@ const docStylesheet = minifyCss(`
 }
 /* A long command scrolls inside its box. Containment keeps the block's width
    out of its ancestors' minimum size, so nothing above it widens past a phone. */
+.doc .code-wrap { position: relative; margin: 8px 0 16px; }
 .doc pre {
-  margin: 8px 0 16px;
+  margin: 0;
   padding: 16px;
   background: var(--surface);
   overflow-x: auto;
@@ -672,6 +678,23 @@ const docStylesheet = minifyCss(`
   font-size: 0.875rem;
   line-height: 1.25rem;
 }
+.doc .code-wrap.has-copy pre { padding-right: 76px; }
+.doc .copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  cursor: pointer;
+}
+.doc .copy-btn:hover { color: var(--ink); border-color: var(--dim); }
+.doc .copy-btn.is-copied { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 .doc pre code { padding: 0; background: none; font-size: inherit; }
 .doc img, .doc video {
   display: block;
@@ -685,6 +708,7 @@ const docStylesheet = minifyCss(`
 }
 @media (prefers-reduced-motion: no-preference) {
   .doc a { transition: text-decoration-color 300ms var(--ease); }
+  .doc .copy-btn { transition: color 200ms var(--ease), border-color 200ms var(--ease); }
   .post-list__title, .post-list__title::after, .blog-rss, .post-foot a {
     transition: color 300ms var(--ease), opacity 300ms var(--ease), transform 300ms var(--ease);
   }
@@ -699,18 +723,24 @@ const docStylesheet = minifyCss(`
 // the cards' hashes.
 const galleryStylesheet = minifyCss(`
 .headline {
-  margin: 0 0 16px;
+  margin: 0;
   max-width: 680px;
   font-size: 2.25rem;
   line-height: 2.5rem;
   font-weight: 600;
   letter-spacing: -0.025em;
 }
+.intro {
+  margin: 10px 0 0;
+  max-width: 680px;
+  color: var(--dim);
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
 .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
-/* The group's own link: quiet like the footer's, beside the label on a phone,
-   a line over the group's cards on a laptop. */
+/* The group's own link: shown only when that group's chip is selected. */
 .group__more {
-  display: inline-block;
+  display: none;
   margin: 0 0 12px 12px;
   color: var(--dim);
   font-size: 0.875rem;
@@ -762,15 +792,20 @@ const galleryStylesheet = minifyCss(`
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-/* On hover the name turns gold and an arrow slides in: across for a page here,
-   up and out for another site. */
+/* On hover the name turns gold and an internal arrow slides in; external
+   links keep a quiet ↗ visible at rest so visitors know before clicking. */
 .work__name::after {
   content: " →";
   display: inline-block;
   opacity: 0;
   transform: translateX(-4px);
 }
-.work__link:not([href^="/"]) .work__name::after { content: " ↗"; }
+.work__link:not([href^="/"]) .work__name::after {
+  content: " ↗";
+  opacity: 0.45;
+  transform: none;
+  font-size: 0.85em;
+}
 .work__link:hover .work__name,
 .work__link:focus-visible .work__name { color: var(--accent); }
 .work__link:hover .work__name::after,
@@ -840,6 +875,7 @@ ${chipStylesheet}
   .bar { padding-block: 12px 6px; }
   .stage { row-gap: 8px; padding-block: 4px 24px; }
   .headline { margin: 0; font-size: 1.375rem; line-height: 1.75rem; }
+  .intro { margin: 4px 0 0; font-size: 0.8125rem; line-height: 1.15rem; }
   .work__link {
     padding: 0;
     border-radius: 10px;
@@ -859,7 +895,7 @@ ${chipStylesheet}
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .work__name::after { content: none; }
+  .work__link[href^="/"] .work__name::after { content: none; }
   .work__blurb {
     margin-top: 2px;
     font-size: 0.75rem;
@@ -900,16 +936,28 @@ ${chipStylesheet}
 const galleryScript = `(()=>{const m=matchMedia("(prefers-reduced-motion: reduce)"),vs=document.querySelectorAll("video[data-src]");if(!vs.length)return;const vis=new Set();let io;const play=v=>{if(m.matches||document.hidden)return;if(!v.src){const show=()=>{if(v.currentTime>=0.45){v.classList.add("is-ready");v.removeEventListener("timeupdate",show);}};v.addEventListener("timeupdate",show);v.src=v.dataset.src;}v.play().catch(()=>{});};const start=()=>{if(io||m.matches)return;io=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting){vis.add(v);play(v);}else{vis.delete(v);v.pause();}}},{threshold:0.5});for(const v of vs)io.observe(v);};document.addEventListener("visibilitychange",()=>{for(const v of vis)document.hidden?v.pause():play(v);});m.addEventListener("change",()=>{if(m.matches){for(const v of vis)v.pause();}else if(!io)start();else{for(const v of vis)play(v);}});if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});})();\n`;
 const galleryScriptFile = `gallery-${createHash("sha256").update(galleryScript).digest("hex").slice(0, 10)}.js`;
 
+// Progressive-enhancement Copy buttons on fenced code blocks (strict CSP 'self').
+const copyScript = `(()=>{if(!navigator.clipboard)return;for(const w of document.querySelectorAll(".code-wrap")){const c=w.querySelector("pre>code");if(!c)continue;w.classList.add("has-copy");const b=document.createElement("button");b.type="button";b.className="copy-btn";b.textContent="Copy";let t;b.addEventListener("click",()=>{navigator.clipboard.writeText(c.textContent).then(()=>{b.textContent="Copied";b.classList.add("is-copied");clearTimeout(t);t=setTimeout(()=>{b.textContent="Copy";b.classList.remove("is-copied");},1600);}).catch(()=>{});});w.append(b);}})();\n`;
+const copyScriptFile = `copy-${createHash("sha256").update(copyScript).digest("hex").slice(0, 10)}.js`;
+
 // Header nav styles stay in page shells and out of share cards.
 const navStylesheet = minifyCss(`
-.bar__nav { display: inline-flex; align-items: center; gap: 12px; color: var(--dim); white-space: nowrap; }
+.bar__nav { display: inline-flex; align-items: center; gap: 16px; color: var(--dim); white-space: nowrap; }
 .bar__link { color: var(--dim); }
 .bar__link:hover { color: var(--accent); }
 .bar__sep { color: var(--line); }
 @media (prefers-reduced-motion: no-preference) {
   .bar__link { transition: color 300ms var(--ease); }
 }
+@media (width < 40rem) {
+  .bar__nav { gap: 12px; }
+  .bar__nav--sub .bar__ext { display: none; }
+}
 `);
+
+const homeStyleCss = `${stylesheet}${navStylesheet}${galleryStylesheet}`;
+const docStyleCss = `${stylesheet}${navStylesheet}${docStylesheet}`;
+const styleHash = (css) => `'sha256-${createHash("sha256").update(css).digest("base64")}'`;
 
 // Every route has a file stem: "/" is index, "/<slug>" is <slug>, "/blog/<slug>"
 // is blog/<slug>. cardStem flattens slashes so share cards stay flat in img/og/.
@@ -917,22 +965,29 @@ const stem = (path) => (path === "/" ? "index" : path.slice(1));
 const cardStem = (path) => stem(path).replaceAll("/", "-");
 const markdownPath = (path) => `/${stem(path)}.md`;
 
+const githubLink = contact.links.find(({ url }) => url.includes("github.com/") && !url.includes("/sponsors/"));
+const xLink = contact.links.find(({ url }) => url.includes("x.com/"));
+const socialNavHtml = [
+  githubLink ? `<a class="bar__link bar__ext" href="${escapeHtml(githubLink.url)}">GitHub</a>` : "",
+  xLink ? `<a class="bar__link bar__ext" href="${escapeHtml(xLink.url)}">X</a>` : "",
+].join("");
+
 const headerNavHtml = (path, pageTitle) => {
   if (posts.length === 0) {
     return pageTitle
       ? `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><span class="bar__page">${escapeHtml(pageTitle)}</span>`
-      : `<span class="bar__name">${escapeHtml(meta.title)}</span>`;
+      : `<span class="bar__name">${escapeHtml(meta.title)}</span>${socialNavHtml ? `<nav class="bar__nav" aria-label="Primary">${socialNavHtml}</nav>` : ""}`;
   }
   if (!pageTitle) {
-    return `<span class="bar__name">${escapeHtml(meta.title)}</span><nav class="bar__nav" aria-label="Primary"><a class="bar__link" href="/blog">Blog</a></nav>`;
+    return `<span class="bar__name">${escapeHtml(meta.title)}</span><nav class="bar__nav" aria-label="Primary"><a class="bar__link" href="/blog">Blog</a>${socialNavHtml}</nav>`;
   }
   if (path === "/blog") {
-    return `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><nav class="bar__nav" aria-label="Primary"><span class="bar__page" aria-current="page">Blog</span></nav>`;
+    return `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><nav class="bar__nav" aria-label="Primary"><span class="bar__page" aria-current="page">Blog</span>${socialNavHtml}</nav>`;
   }
   if (path.startsWith("/blog/")) {
-    return `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><nav class="bar__nav" aria-label="Primary"><a class="bar__link" href="/blog">Blog</a></nav>`;
+    return `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><nav class="bar__nav" aria-label="Primary"><a class="bar__link" href="/blog">Blog</a>${socialNavHtml}</nav>`;
   }
-  return `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><nav class="bar__nav" aria-label="Primary"><a class="bar__link" href="/blog">Blog</a><span class="bar__sep" aria-hidden="true">·</span><span class="bar__page" aria-current="page">${escapeHtml(pageTitle)}</span></nav>`;
+  return `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><nav class="bar__nav bar__nav--sub" aria-label="Primary"><a class="bar__link" href="/blog">Blog</a>${socialNavHtml}<span class="bar__sep" aria-hidden="true">·</span><span class="bar__page" aria-current="page">${escapeHtml(pageTitle)}</span></nav>`;
 };
 
 // One shell for every page: the same head, frame, bar and footer, so a page
@@ -955,7 +1010,10 @@ const shell = ({ pageTitle, seoTitle, description, path, stageHtml, jsonLd, card
       ? `\n<link rel="alternate" type="application/rss+xml" title="${escapeHtml(`${meta.title} · Blog`)}" href="/blog/rss.xml">`
       : "";
   const publishedMeta = publishedAt ? `\n<meta property="article:published_time" content="${escapeHtml(publishedAt)}">` : "";
-  const pageScript = pageTitle ? "" : `\n<script src="/${galleryScriptFile}" defer></script>`;
+  const pageScripts = [
+    !pageTitle ? `\n<script src="/${galleryScriptFile}" defer></script>` : "",
+    stageHtml.includes('class="code-wrap"') ? `\n<script src="/${copyScriptFile}" defer></script>` : "",
+  ].join("");
   return `<!doctype html>
 <html lang="en" translate="no">
 <head>
@@ -983,7 +1041,7 @@ const shell = ({ pageTitle, seoTitle, description, path, stageHtml, jsonLd, card
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>${monoPreload}
 <link rel="alternate" type="text/markdown" href="${markdownPath(path)}">${rssLink}
-<style>${stylesheet}${navStylesheet}${pageTitle ? docStylesheet : galleryStylesheet}</style>${pageScript}${jsonLd ? `\n<script type="application/ld+json">${jsonLd}</script>` : ""}
+<style>${pageTitle ? docStyleCss : homeStyleCss}</style>${pageScripts}${jsonLd ? `\n<script type="application/ld+json">${jsonLd}</script>` : ""}
 </head>
 <body>
 <div class="frame">
@@ -1296,7 +1354,7 @@ const routeHeaders = routes
 
 const generatedFiles = {
   "_headers": `/*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' ${styleHash(homeStyleCss)} ${styleHash(docStyleCss)}; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer
@@ -1341,9 +1399,13 @@ ${routeHeaders}
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
+/copy-*.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /gallery-*.js
   Cache-Control: public, max-age=31536000, immutable
 `,
+  [copyScriptFile]: copyScript,
   [galleryScriptFile]: galleryScript,
   "robots.txt": `User-agent: *
 Allow: /
@@ -1362,6 +1424,7 @@ ${sitemapUrls}
 
 for (const file of readdirSync(publicDir)) {
   if (/^gallery-[0-9a-f]+\.js$/.test(file) && file !== galleryScriptFile) rmSync(publicDir + file);
+  if (/^copy-[0-9a-f]+\.js$/.test(file) && file !== copyScriptFile) rmSync(publicDir + file);
 }
 rmSync(publicDir + "blog", { recursive: true, force: true });
 

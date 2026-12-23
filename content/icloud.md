@@ -88,7 +88,7 @@ Apple's web API has no access to iMessage, Passwords or Safari sync.
 
 Once iCloud is running, the rest of the [Omarchy apps](/omarchy) cover the other gaps after leaving a Mac:
 
-- [Omacloud](https://omacloud.computer): encrypted backup, folder/settings sync and machine migration on plain `restic` (plus 24/7 phone AI over your files).
+- [Omacloud](https://omacloud.computer): encrypted backup, folder/settings sync and machine migration on plain `restic` (plus 24/7 remote MCP access to your files).
 - [Messages](/messages): WhatsApp, Telegram and Signal in one window, saved as plain folders on disk with a Screener for strangers.
 - [Recall](/recall): offline Spotlight-style semantic and OCR search across your Notes, Photos, PDFs, screenshots, recordings and code.
 - [Cloudmail](/cloudmail): self-hosted email on your own domains in your own Cloudflare account, with a Screener and web client.
