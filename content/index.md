@@ -1,8 +1,9 @@
 ---
 title: Ferdous Bhai's kitchen
+seo_title: Ferdous Bhai's kitchen · Native Linux & Omarchy apps
 name: Ferdous Bhai
-description: Ferdous Bhai makes Omarchy software, web apps and Chrome extensions.
-summary: Personal site of Ferdous. Software projects: {projects}.
+description: Native Linux and Arch/Omarchy apps: iCloud, Omacloud, Messages, Recall, Cloudmail, Ghost, For you, Lastbook and Algorave, plus web apps and local AI models.
+summary: Personal site of Ferdous Bhai. Native Linux and Omarchy apps, local AI models, web apps and Chrome extensions: {projects}.
 ---
 
 # Ferdous Bhai's kitchen

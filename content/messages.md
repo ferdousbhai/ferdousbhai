@@ -1,6 +1,7 @@
 ---
 title: Messages for Omarchy
-description: WhatsApp, Telegram and Signal in one window on Omarchy. Every chat is saved as a plain folder on your computer, and a Screener holds back people you don't know.
+seo_title: Messages for Linux & Omarchy · WhatsApp, Telegram & Signal
+description: Native Linux and Arch/Omarchy app for WhatsApp, Telegram and Signal in one window. Chats save as plain folders on disk, with a Screener for unknown senders.
 ---
 
 # Messages for Omarchy
@@ -63,3 +64,4 @@ View-once media (photos, video, voice notes) is never saved. Disappearing messag
 - [Source and issues](https://github.com/ferdousbhai/messages-for-omarchy)
 - [Releases](https://github.com/ferdousbhai/messages-for-omarchy/releases)
 - [Install script](https://github.com/ferdousbhai/messages-for-omarchy/blob/main/packaging/repo/install.sh)
+- Pairs with [For you](/for-you) (cross-app triage), [Ghost](/ghost) (drafts and search) and [iCloud for Omarchy](/icloud); see [all Omarchy apps](/omarchy).

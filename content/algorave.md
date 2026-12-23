@@ -1,6 +1,7 @@
 ---
 title: Algorave
-description: Native Omarchy live-coding music studio with Strudel Web Audio, a time-aware AI DJ and agent CLI.
+seo_title: Algorave · Strudel live-coding music studio for Linux
+description: Native Linux and Omarchy live-coding music studio with Strudel Web Audio, a time-aware local AI DJ and agent CLI.
 ---
 
 # Algorave
@@ -37,3 +38,5 @@ Outputs JSON over a private Unix socket (`$XDG_RUNTIME_DIR/algorave/control.sock
 ## Open source
 
 [Source and releases](https://github.com/ferdousbhai/algorave), MIT (embedded Strudel and Superdough components are AGPL-3.0-or-later).
+
+See [all Omarchy apps](/omarchy).

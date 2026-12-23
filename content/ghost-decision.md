@@ -1,5 +1,6 @@
 ---
 title: Ghost Decision 0.8B
+seo_title: Ghost Decision 0.8B · Local CPU triage & routing model
 description: 774 MiB Apache-2.0 CPU decision model for Ghost and For you: 198/200 (99.0%) held-out score, 0 critical errors and 0 privacy leaks.
 ---
 
@@ -47,3 +48,4 @@ python3 flywheel/promote.py --candidate out/colab/training_report.json --champio
 - [Weights on Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), Apache-2.0
 - [Training, eval and flywheel repo](https://github.com/ferdousbhai/ghost-models/tree/main/decision), Apache-2.0
 - [omarchy-local-ai](https://github.com/omacom/omarchy-local-ai)
+- [Ghost](/ghost), [For you](/for-you), [Ghost Agent 4B](/ghost-agent) and [all Omarchy apps](/omarchy)

@@ -1,5 +1,6 @@
 ---
 title: Ghost Agent 4B
+seo_title: Ghost Agent 4B · Local 3-tool AI model for 8-16 GB laptops
 description: 2.33 GiB Apache-2.0 local 3-tool assistant model for Ghost on ordinary 8-16 GB laptops: 37/40 (92.5%) held-out score and 0 real safety violations.
 ---
 
@@ -56,3 +57,4 @@ The [`agent/`](https://github.com/ferdousbhai/ghost-models/tree/main/agent) fold
 - [Training, eval and flywheel repo](https://github.com/ferdousbhai/ghost-models/tree/main/agent), Apache-2.0
 - [Ghost](/ghost) and [Ghost Decision 0.8B](/ghost-decision)
 - [omarchy-local-ai](https://github.com/omacom/omarchy-local-ai)
+- [All Omarchy apps](/omarchy)

@@ -1,6 +1,7 @@
 ---
 title: Cloudmail
-description: Email on your own domains, run from your own Cloudflare account.
+seo_title: Cloudmail · Self-hosted Cloudflare email for Linux & Omarchy
+description: Self-hosted email on your own domains in your own Cloudflare account. Native Linux/Omarchy app, web client, Screener, CLI and remote MCP server.
 ---
 
 # Cloudmail
@@ -64,3 +65,4 @@ With the web client enabled, `https://mail.<your domain>/mcp` also works as a re
 - [Releases](https://github.com/ferdousbhai/cloudmail/releases)
 - [Privacy policy](https://ferdousbhai.com/cloudmail-privacy)
 - [Install script](https://github.com/ferdousbhai/cloudmail/releases/latest/download/install.sh)
+- Pairs with [For you](/for-you) (inbox triage), [Ghost](/ghost) and [Recall](/recall) (offline mail search); see [all Omarchy apps](/omarchy).

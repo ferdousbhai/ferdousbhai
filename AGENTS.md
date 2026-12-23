@@ -42,7 +42,7 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   scene outside it (step `render(t)` at 30 fps, encode with ffmpeg). Scenes hold invented sample
   content only: never a real person, address, file, message or location.
 - `content/<slug>.md`: any other file is a page served at `/<slug>` (and `/<slug>.md`), with
-  `title` and `description` frontmatter and a body in plain markdown: headings, paragraphs,
+  `title`, `description` and optional `seo_title` frontmatter and a body in plain markdown: headings, paragraphs,
   bullet lists, fenced code, images or `.mp4` clips on their own line (PNG, WebP, or `.mp4` with a
   sibling `.webp` poster under `public/img/`, sized at build time), bold, inline code and links.
   Blocks are separated by blank lines. A heading ending in `{#id}` gets that id, for links to a

@@ -1,6 +1,7 @@
 ---
 title: Lastbook
-description: Offline survival library for Omarchy: manuals, videos, encyclopedias and a world map, with a local assistant and agent CLI.
+seo_title: Lastbook · Offline survival library for Linux & Omarchy
+description: Offline survival library for Linux and Arch/Omarchy: manuals, videos, encyclopedias and a world map, with a local assistant and agent CLI.
 ---
 
 # Lastbook
@@ -45,3 +46,5 @@ Outputs JSON. Coding-agent skill registration is opt-in (`lastbook skill install
 ## Open source
 
 [Source and releases](https://github.com/ferdousbhai/lastbook-for-omarchy), MIT. Hard fork of [Lastbook](https://github.com/Immortal-Protocols/lastbook). Map data © OpenStreetMap contributors via Protomaps, place names from GeoNames, encyclopedias from Kiwix.
+
+See [all Omarchy apps](/omarchy).

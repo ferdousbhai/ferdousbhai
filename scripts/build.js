@@ -932,8 +932,9 @@ const headerNavHtml = (path, pageTitle) => {
 // and the homepage differ only in what the stage holds. On the homepage the
 // bar name is a span and the section heading is the h1; on a page the bar name
 // links home and the page's own title is the h1.
-const shell = ({ pageTitle, description, path, stageHtml, jsonLd, card, publishedAt }) => {
-  const title = pageTitle ?? meta.title;
+const shell = ({ pageTitle, seoTitle, description, path, stageHtml, jsonLd, card, publishedAt }) => {
+  const headTitle = seoTitle ?? (pageTitle ? `${pageTitle} · ${meta.title}` : meta.title);
+  const title = seoTitle ?? pageTitle ?? meta.title;
   const needsMono =
     stageHtml.includes("<code>") ||
     stageHtml.includes("post-date") ||
@@ -953,7 +954,7 @@ const shell = ({ pageTitle, description, path, stageHtml, jsonLd, card, publishe
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(pageTitle ? `${pageTitle} · ${meta.title}` : meta.title)}</title>
+<title>${escapeHtml(headTitle)}</title>
 <meta name="description" content="${escapeHtml(description)}">
 <meta name="theme-color" content="${BG}">
 <link rel="canonical" href="${SITE_URL}${path}">
@@ -1049,9 +1050,37 @@ const blogRoutes =
       ]
     : [];
 
+const productByPath = new Map(
+  products
+    .filter((entry) => !entry.third_party && entry.site?.startsWith("/"))
+    .map((entry) => [entry.site, entry]),
+);
+const appCategory = {
+  messages: "CommunicationApplication",
+  cloudmail: "CommunicationApplication",
+  lastbook: "ReferenceApplication",
+  algorave: "MultimediaApplication",
+};
+const productJsonLd = (path, pageMeta) => {
+  const product = productByPath.get(path);
+  if (!product || product.id === "ghost-decision" || product.id === "ghost-agent") return undefined;
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: product.name,
+    description: pageMeta.description,
+    url: `${SITE_URL}${path}`,
+    operatingSystem: "Linux",
+    applicationCategory: appCategory[product.id] ?? "UtilitiesApplication",
+    sameAs: product.source,
+    author: { "@type": "Person", name: meta.name, url: SITE_URL },
+  }).replace(/</g, "\\u003c");
+};
+
 const routes = [
   {
     path: "/",
+    seoTitle: meta.seo_title,
     description: meta.description,
     jsonLd: personJsonLd,
     stageHtml: projectGroupsHtml,
@@ -1060,7 +1089,9 @@ const routes = [
   ...pages.map(({ path, meta: pageMeta, markdown: pageMarkdown }) => ({
     path,
     pageTitle: pageMeta.title,
+    seoTitle: pageMeta.seo_title,
     description: pageMeta.description,
+    jsonLd: productJsonLd(path, pageMeta),
     stageHtml: `<article class="doc">\n${renderMarkdown(pageMarkdown)}\n</article>`,
     markdown: pageMarkdown,
   })),
@@ -1236,7 +1267,11 @@ ${posts
     : null;
 
 const sitemapUrls = routes
-  .map(({ path }) => `  <url>\n    <loc>${SITE_URL}${path}</loc>\n  </url>`)
+  .map(({ path, publishedAt }) =>
+    publishedAt
+      ? `  <url>\n    <loc>${SITE_URL}${path}</loc>\n    <lastmod>${publishedAt}</lastmod>\n  </url>`
+      : `  <url>\n    <loc>${SITE_URL}${path}</loc>\n  </url>`,
+  )
   .join("\n");
 
 // Every route: a held copy is handed over while it revalidates, so a repeat

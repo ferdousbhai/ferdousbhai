@@ -1,6 +1,7 @@
 ---
 title: iCloud for Omarchy
-description: Native Omarchy apps for Apple Mail, Calendar, Contacts, Notes, Reminders, Photos and Find My, plus two-way iCloud Drive and one icloud CLI.
+seo_title: iCloud for Omarchy · Apple Notes, Photos & Drive on Linux
+description: Native Linux and Arch/Omarchy apps for Apple Mail, Calendar, Contacts, Notes, Reminders, Photos and Find My, plus two-way iCloud Drive and one icloud CLI.
 ---
 
 # iCloud for Omarchy
@@ -81,7 +82,18 @@ Coding-agent skill registration is opt-in (`icloud skill install`, or pass `--wi
 
 ## Scope
 
-Apple's web API has no access to iMessage, Passwords or Safari sync (for WhatsApp, Telegram and Signal see [Messages](/messages); for AirDrop see [Omdrop](https://github.com/brentkearney/omdrop-plugin); for semantic search in Notes and Photos add [Recall](/recall)).
+Apple's web API has no access to iMessage, Passwords or Safari sync.
+
+## Replacing the rest of macOS {#suite}
+
+Once iCloud is running, the rest of the [Omarchy apps](/omarchy) cover the other gaps after leaving a Mac:
+
+- [Omacloud](https://omacloud.computer): encrypted backup, folder/settings sync and machine migration on plain `restic` (plus 24/7 phone AI over your files).
+- [Messages](/messages): WhatsApp, Telegram and Signal in one window, saved as plain folders on disk with a Screener for strangers.
+- [Recall](/recall): offline Spotlight-style semantic and OCR search across your Notes, Photos, PDFs, screenshots, recordings and code.
+- [Cloudmail](/cloudmail): self-hosted email on your own domains in your own Cloudflare account, with a Screener and web client.
+- [Ghost](/ghost) and [For you](/for-you): local-first assistant and cross-app inbox triage over your synced iCloud mail, calendar, notes, reminders and chats.
+- [Omdrop](https://github.com/brentkearney/omdrop-plugin): AirDrop with nearby Macs, iPhones and iPads (third-party Omarchy plugin).
 
 ## Links
 

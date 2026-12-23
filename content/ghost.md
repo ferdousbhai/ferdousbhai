@@ -1,6 +1,7 @@
 ---
 title: Ghost
-description: Your ghost in the shell over your own data: mail, chats, calendar, notes, photos etc. Local model or your existing AI subscriptions.
+seo_title: Ghost · Local-first personal AI for Linux & Omarchy
+description: Local-first AI assistant for Linux and Omarchy over your mail, chats, calendar, notes and photos. Runs on local models or your existing AI subscriptions.
 ---
 
 # Ghost
@@ -37,3 +38,4 @@ See [getting started](https://github.com/ferdousbhai/ghost/blob/main/docs/gettin
 - [Ghost Decision 0.8B](/ghost-decision) ([Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), [training repo](https://github.com/ferdousbhai/ghost-models/tree/main/decision))
 - [Ghost Agent 4B](/ghost-agent) ([Hugging Face](https://huggingface.co/ferdous/ghost-agent-4b-GGUF), [training repo](https://github.com/ferdousbhai/ghost-models/tree/main/agent))
 - [Releases](https://github.com/ferdousbhai/ghost/releases)
+- Connects to [iCloud for Omarchy](/icloud), [Messages](/messages), [Cloudmail](/cloudmail), [Recall](/recall) and [Omacloud](https://omacloud.computer); see [all Omarchy apps](/omarchy).

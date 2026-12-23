@@ -1,6 +1,7 @@
 ---
 title: For you
-description: Cross-app attention and decision hub for Linux and Omarchy: triages mail, chats, calendar, GitHub and reminders into one ranked bar feed with 1-click actions and undo.
+seo_title: For you · Cross-app inbox triage hub for Linux & Omarchy
+description: Cross-app attention hub for Linux and Omarchy: triages mail, chats, calendar, GitHub and reminders into one ranked bar feed with 1-click actions and undo.
 ---
 
 # For you
@@ -49,3 +50,4 @@ Scripted and agent setups run non-interactively with JSON (`for-you setup --stat
 - [Releases](https://github.com/ferdousbhai/for-you/releases)
 - [Install script](https://raw.githubusercontent.com/ferdousbhai/for-you/main/install.sh)
 - [Ghost Decision 0.8B](/ghost-decision)
+- [All Omarchy apps](/omarchy)
