@@ -20,7 +20,7 @@ systemctl --user enable --now ghostd.service
 ghost say "What should I focus on today?"
 ```
 
-See [getting started](https://github.com/ferdousbhai/ghost/blob/master/docs/getting-started.md) for models, watchers and phone access.
+See [getting started](https://github.com/ferdousbhai/ghost/blob/main/docs/getting-started.md) for models, watchers and phone access.
 
 ## How it works
 
