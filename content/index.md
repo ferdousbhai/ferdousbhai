@@ -15,6 +15,7 @@ summary: Personal site of Ferdous Bhai. Native Linux and Omarchy apps, local AI 
 - [Ghost](https://ferdousbhai.com/ghost): Your ghost in the shell over your own data: mail, chats, calendar, notes, photos etc. Local model or your existing AI subscriptions.
 - [For you](https://ferdousbhai.com/for-you): Cross-app attention and decision hub across your mail, chats, calendar, GitHub and reminders. Local 0.8B model or cloud Gemini Decision 2.
 - [Ghost Decision 0.8B](https://ferdousbhai.com/ghost-decision): 774 MiB Apache-2.0 CPU decision model for Ghost and For you: 198/200 (99.0%) held-out score, 0 critical errors and 0 privacy leaks.
+- [Ghost Agent 4B](https://ferdousbhai.com/ghost-agent): 2.33 GiB Apache-2.0 local 3-tool assistant model for Ghost on ordinary 8-16 GB laptops: 37/40 (92.5%) held-out score and 0 real safety violations.
 - [iCloud for Omarchy](https://ferdousbhai.com/icloud): Mail, calendar, contacts, reminders, notes, photos, Find My and iCloud Drive, with one sign-in.
 - [Messages](https://ferdousbhai.com/messages): WhatsApp, Telegram and Signal in one window. Every chat is saved as a plain folder on your computer.
 - [Cloudmail](https://ferdousbhai.com/cloudmail): Email on your own domains, run from your own Cloudflare account.

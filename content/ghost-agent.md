@@ -8,6 +8,8 @@ description: 2.33 GiB Apache-2.0 local 3-tool assistant model for Ghost on ordin
 
 A `2.33 GiB` (`Q4_K_M`) local assistant model built for [Ghost](/ghost) on ordinary 8 to 16 GB computers. Fine-tuned from `Qwen/Qwen3-4B-Instruct-2507` with BF16 LoRA and assistant-only loss masking so tool calling, Omarchy CLI discovery, prompt-injection defense and everyday writing, math and coding run offline through `llama-server --jinja`.
 
+![Ghost Agent 4B: 3-tool local runtime and prompt-injection defense alongside the 40-case held-out benchmark](/img/work/ghost-agent-4b.mp4)
+
 ## Install
 
 {install:ghost-agent}
