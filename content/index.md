@@ -19,7 +19,7 @@ summary: Personal site of Ferdous Bhai. Native Linux and Omarchy apps, local AI 
 - [iCloud for Omarchy](https://ferdousbhai.com/icloud): Mail, calendar, contacts, reminders, notes, photos, Find My and iCloud Drive, with one sign-in.
 - [Messages](https://ferdousbhai.com/messages): WhatsApp, Telegram and Signal in one window. Every chat is saved as a plain folder on your computer.
 - [Cloudmail](https://ferdousbhai.com/cloudmail): Email on your own domains, run from your own Cloudflare account.
-- [Omacloud](https://omacloud.computer): End-to-end encrypted backup, sync and 24/7 phone AI for Omarchy (one machine or many). 1 GB free, free on your own Drive/Dropbox/S3 + local MCP, or 100 GB + hosted phone AI for $3.99/mo (14-day free trial).
+- [Omacloud](https://omacloud.computer): End-to-end encrypted backup, sync and 24/7 phone AI for Omarchy (one machine or many). 1 GB free + 20 free phone AI preview calls, free on your own Drive/Dropbox/S3 + local MCP, or 100 GB + unlimited hosted phone AI for $3.99/mo (14-day free trial).
 - [Recall](https://ferdousbhai.com/recall): Search your files, photos, recordings and code by meaning, on your computer. Your agents can search it too.
 - [Lastbook](https://ferdousbhai.com/lastbook): An offline survival library: manuals, videos, encyclopedias and a world map, with a local assistant and agent CLI.
 - [Algorave](https://ferdousbhai.com/algorave): Native live-coding music studio with Strudel Web Audio, a time-aware AI DJ (local model or default Omarchy agent) and agent CLI.
