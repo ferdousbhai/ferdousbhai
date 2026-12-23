@@ -637,8 +637,9 @@ const docStylesheet = minifyCss(`
   text-wrap: balance;
 }
 .doc .post-list__title::after {
-  content: " →";
+  content: "→";
   display: inline-block;
+  margin-left: 0.25em;
   opacity: 0;
   transform: translateX(-4px);
 }
@@ -795,13 +796,15 @@ const galleryStylesheet = minifyCss(`
 /* On hover the name turns gold and an internal arrow slides in; external
    links keep a quiet ↗ visible at rest so visitors know before clicking. */
 .work__name::after {
-  content: " →";
+  content: "→";
   display: inline-block;
+  margin-left: 0.25em;
   opacity: 0;
   transform: translateX(-4px);
 }
 .work__link:not([href^="/"]) .work__name::after {
-  content: " ↗";
+  content: "↗";
+  margin-left: 0.22em;
   opacity: 0.45;
   transform: none;
   font-size: 0.85em;
