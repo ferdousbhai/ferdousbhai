@@ -18,7 +18,9 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   (filter chips over a dense 2-column grid on a phone and a 3-column grid on a laptop); entries above
   any group heading are labelled with the section's own heading; a group heading may end in a link,
   shown beside its label (`### Omarchy [All Omarchy apps](https://ferdousbhai.com/omarchy)`); the
-  section's heading is the homepage's headline. `{projects}` in any frontmatter value is replaced
+  section's heading is the homepage's headline. Optional `order` frontmatter lists comma-separated
+  project labels to show first in the All gallery while keeping each card in its `### ` group for
+  chip filtering. `{projects}` in any frontmatter value is replaced
   with the project names. A missing section fails the build. Each entry is a card in a gallery,
   showing `public/img/work/<slug>.webp` (slug: the label lowercased, runs of other characters as
   `-`) and, when present, the looping clip `<slug>.mp4` with that picture as its poster.

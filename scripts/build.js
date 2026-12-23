@@ -152,9 +152,22 @@ const sections = markdown
 
 const [work, contact] = sections;
 
+// Optional `order` frontmatter lists project labels to pin first in the All grid
+// while preserving each item's group for chip filtering.
+const pinnedOrder = (meta.order ?? "")
+  .split(",")
+  .map((name) => name.trim())
+  .filter(Boolean);
+const pinnedRank = new Map(pinnedOrder.map((name, index) => [name, index]));
+const orderedItems = work.groups
+  .flatMap(({ slug, links }) => links.map((link) => ({ ...link, group: slug })))
+  .map((item, index) => ({ item, index, rank: pinnedRank.get(item.label) ?? Infinity }))
+  .sort((a, b) => a.rank - b.rank || a.index - b.index)
+  .map(({ item }) => item);
+
 // The description and summary named the same projects the list does, so a rename
 // meant three edits in one file. They write {projects} and get it filled in here.
-const projectList = new Intl.ListFormat("en").format(work.links.map(({ label }) => label));
+const projectList = new Intl.ListFormat("en").format(orderedItems.map(({ label }) => label));
 for (const [key, value] of Object.entries(meta)) {
   meta[key] = value.replaceAll("{projects}", projectList);
 }
@@ -207,28 +220,30 @@ const mediaHtml = (label, eager) => {
 };
 
 let projectIndex = 0;
-const projectHtml = ({ label, url, blurb }) => {
+const projectHtml = ({ label, url, blurb, group }) => {
   const eager = projectIndex++ < 6;
   const blurbHtml = blurb ? `<span class="work__blurb">${escapeHtml(blurb)}</span>` : "";
-  return `<li><a class="work__link" href="${escapeHtml(localHref(url))}">${mediaHtml(label, eager)}<span class="work__text"><span class="work__name">${escapeHtml(label)}</span>${blurbHtml}</span></a></li>`;
+  return `<li data-group="${escapeHtml(group)}"><a class="work__link" href="${escapeHtml(localHref(url))}">${mediaHtml(label, eager)}<span class="work__text"><span class="work__name">${escapeHtml(label)}</span>${blurbHtml}</span></a></li>`;
 };
 
-// The headline, a row of chips that filter the gallery to one group, then each
-// group as its label and its entries; the label is the group's heading. The
-// chips are radio buttons, so the filtering needs no script.
+// The headline, a row of chips that filter the gallery to one group, then the
+// group links and cards in display order; each card carries its group so radio
+// chips filter cleanly without JavaScript.
 const chipHtml = (value, label, checked = false) =>
   `<label class="chip"><input type="radio" name="group" value="${value}"${checked ? " checked" : ""}><span>${escapeHtml(label)}</span></label>`;
+const groupMoreHtml = work.groups
+  .filter(({ more }) => more)
+  .map(
+    ({ slug, more }) =>
+      `<a class="group__more" data-group="${slug}" href="${escapeHtml(localHref(more.url))}">${escapeHtml(more.label)}&nbsp;→</a>`,
+  )
+  .join("");
 const projectGroupsHtml = `<h1 class="headline">${escapeHtml(work.heading)}</h1>
 <div class="chips" role="radiogroup" aria-label="Show">${[chipHtml("all", "All", true), ...work.groups.map(({ heading, slug }) => chipHtml(slug, heading))].join("")}</div>
-<div class="gallery">${work.groups
-  .map(
-    ({ heading, slug, more, links }) =>
-      `<section class="group" data-group="${slug}"><h2 class="group__label">${escapeHtml(heading)}</h2>${more ? `<a class="group__more" href="${escapeHtml(localHref(more.url))}">${escapeHtml(more.label)}&nbsp;→</a>` : ""}<ul class="work">${links.map(projectHtml).join("")}</ul></section>`,
-  )
-  .join("")}</div>`;
-// A checked chip hides every group but its own.
+<div class="gallery">${groupMoreHtml}<ul class="work">${orderedItems.map(projectHtml).join("")}</ul></div>`;
+// A checked chip hides every card and group link outside its group.
 const chipStylesheet = work.groups
-  .map(({ slug }) => `.stage:has(.chip input[value="${slug}"]:checked) .group:not([data-group="${slug}"]) { display: none; }`)
+  .map(({ slug }) => `.stage:has(.chip input[value="${slug}"]:checked) .gallery [data-group]:not([data-group="${slug}"]) { display: none; }`)
   .join("\n");
 
 const contactLinksHtml = contact.links
@@ -692,14 +707,6 @@ const galleryStylesheet = minifyCss(`
   letter-spacing: -0.025em;
 }
 .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
-.group__label {
-  display: inline-block;
-  margin: 0 0 12px;
-  color: var(--ink);
-  font-size: 1rem;
-  line-height: 1.5rem;
-  font-weight: 600;
-}
 /* The group's own link: quiet like the footer's, beside the label on a phone,
    a line over the group's cards on a laptop. */
 .group__more {
@@ -795,7 +802,7 @@ const galleryStylesheet = minifyCss(`
   padding-inline: var(--gutter);
 }
 .chips::-webkit-scrollbar { display: none; }
-.chip input, .group__label {
+.chip input {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -820,7 +827,7 @@ const galleryStylesheet = minifyCss(`
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-.group, .work { display: contents; }
+.work { display: contents; }
 .group__more { grid-column: 1 / -1; margin: 2px 0 0; font-size: 0.8125rem; }
 ${chipStylesheet}
 
