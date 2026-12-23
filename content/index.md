@@ -24,12 +24,12 @@ summary: Personal site of Ferdous Bhai. Native Linux and Omarchy apps, local AI 
 - [Lastbook](https://ferdousbhai.com/lastbook): An offline survival library: manuals, videos, encyclopedias and a world map, with a local assistant and agent CLI.
 - [Algorave](https://ferdousbhai.com/algorave): Native live-coding music studio with Strudel Web Audio, a time-aware AI DJ (local model or default Omarchy agent) and agent CLI.
 
-### Web apps
+### Web
 
 - [spicytrade](https://spicy.trade): An options-trading web app and MCP server for tastytrade.
 - [BitGames](https://bitgames.store): 20 free, ad-free browser games for kids on iPad.
 
-### Chrome extensions
+### Chrome
 
 - [Slop Detector](https://chromewebstore.google.com/detail/slop-detector/ifigliidkcoojgohcbmmaonifoppnmoh): Detects AI-style writing.
 
