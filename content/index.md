@@ -26,7 +26,6 @@ summary: Personal site of Ferdous Bhai. Native Linux and Omarchy apps, local AI 
 
 ### Web apps
 
-- [GhostBuild](https://ghostbuild.dev): Store code and ship live apps using your own AI.
 - [spicytrade](https://spicy.trade): An options-trading web app and MCP server for tastytrade.
 - [BitGames](https://bitgames.store): 20 free, ad-free browser games for kids on iPad.
 
