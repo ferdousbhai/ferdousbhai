@@ -238,8 +238,7 @@ const groupMoreHtml = work.groups
       `<a class="group__more" data-group="${slug}" href="${escapeHtml(localHref(more.url))}">${escapeHtml(more.label)}&nbsp;→</a>`,
   )
   .join("");
-const introHtml = meta.intro ? `\n<p class="intro">${escapeHtml(meta.intro)}</p>` : "";
-const projectGroupsHtml = `<div class="hero"><h1 class="headline">${escapeHtml(work.heading)}</h1>${introHtml}</div>
+const projectGroupsHtml = `<h1 class="headline">${escapeHtml(work.heading)}</h1>
 <div class="chips" role="radiogroup" aria-label="Show">${[chipHtml("all", "All", true), ...work.groups.map(({ heading, slug }) => chipHtml(slug, heading))].join("")}</div>
 <div class="gallery">${groupMoreHtml}<ul class="work">${orderedItems.map(projectHtml).join("")}</ul></div>`;
 // A checked chip hides every card outside its group; a group's extra link
@@ -724,19 +723,12 @@ const docStylesheet = minifyCss(`
 // the cards' hashes.
 const galleryStylesheet = minifyCss(`
 .headline {
-  margin: 0;
+  margin: 0 0 16px;
   max-width: 680px;
   font-size: 2.25rem;
   line-height: 2.5rem;
   font-weight: 600;
   letter-spacing: -0.025em;
-}
-.intro {
-  margin: 10px 0 0;
-  max-width: 680px;
-  color: var(--dim);
-  font-size: 1rem;
-  line-height: 1.5rem;
 }
 .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 /* The group's own link: shown only when that group's chip is selected. */
@@ -878,7 +870,6 @@ ${chipStylesheet}
   .bar { padding-block: 12px 6px; }
   .stage { row-gap: 8px; padding-block: 4px 24px; }
   .headline { margin: 0; font-size: 1.375rem; line-height: 1.75rem; }
-  .intro { margin: 4px 0 0; font-size: 0.8125rem; line-height: 1.15rem; }
   .work__link {
     padding: 0;
     border-radius: 10px;
