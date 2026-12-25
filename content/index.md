@@ -4,7 +4,7 @@ seo_title: Ferdous Bhai's kitchen · Native Linux & Omarchy apps
 name: Ferdous Bhai
 description: Native Linux and Arch/Omarchy apps: iCloud, Omacloud, Messages, Recall, Cloudmail, Ghost, For you, Lastbook and Algorave, plus web apps and local AI models.
 summary: Personal site of Ferdous Bhai. Native Linux and Omarchy apps, local AI models, web apps and Chrome extensions: {projects}.
-order: Ghost, Ghost Decision 0.8B, Ghost Agent 4B, For you
+order: Ghost, Ghost Models, For you
 ---
 
 # Ferdous Bhai's kitchen
@@ -25,8 +25,7 @@ order: Ghost, Ghost Decision 0.8B, Ghost Agent 4B, For you
 
 ### Models
 
-- [Ghost Decision 0.8B](https://ferdousbhai.com/ghost-decision): 774 MiB CPU model that triages mail/chats and routes private tasks locally (99% score, Apache-2.0).
-- [Ghost Agent 4B](https://ferdousbhai.com/ghost-agent): 2.33 GiB local assistant model for 8-16 GB laptops with 3-tool calling (92.5% score, Apache-2.0).
+- [Ghost Models](https://ferdousbhai.com/ghost-models): Local Apache-2.0 weights for Ghost and For you: 0.8B CPU router and tool-veto guardrail, 4B text assistant, and multimodal Gemma 4 E4B.
 
 ### Web
 

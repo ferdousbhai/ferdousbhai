@@ -20,7 +20,7 @@ Already using [Ghost](/ghost)? `for-you setup` detects `~/.config/ghost/config.j
 
 ## Decision model
 
-- Local [Ghost Decision 0.8B](/ghost-decision): `774 MiB` on CPU via `omarchy models use ghost-decision-0.8b` (or any local `llama-server` via `LLAMA_DECISION_BASE_URL` / `127.0.0.1:9932`). Private and offline.
+- Local [Ghost Decision 0.8B](/ghost-models#decision): `774 MiB` on CPU via `omarchy models use ghost-decision-0.8b` (or any local `llama-server` via `LLAMA_DECISION_BASE_URL` / `127.0.0.1:9932`). Private and offline.
 - Cloud Google decision models (`google/gemini-decision-2`, or any newer `google/gemini-decision-*`): zero download, zero local RAM, frontier accuracy (~$0.10/1M input tokens, free AI Studio tier). Opt-in only (local mode won't switch to cloud on its own).
 - Skip: works unfiltered if you just want one feed across apps.
 
@@ -42,12 +42,12 @@ for-you decide --question "Needs reply?" --choice yes="Reply needed" --choice no
 for-you decide audit --teacher --export ~/.local/state/for-you/feedback.jsonl
 ```
 
-Scripted and agent setups run non-interactively with JSON (`for-you setup --status --json`, `--plan --json`, `--yes --json`). `for-youd` binds `127.0.0.1:7719` only, rejects browser cross-origin requests and requires the mode-`0600` bearer token at `$XDG_STATE_HOME/for-you/api-token`. Export owner overrides and teacher labels to retrain the local model with [Ghost Decision 0.8B](/ghost-decision).
+Scripted and agent setups run non-interactively with JSON (`for-you setup --status --json`, `--plan --json`, `--yes --json`). `for-youd` binds `127.0.0.1:7719` only, rejects browser cross-origin requests and requires the mode-`0600` bearer token at `$XDG_STATE_HOME/for-you/api-token`. Export owner overrides and teacher labels to retrain the local model with [Ghost Decision 0.8B](/ghost-models#decision).
 
 ## Links
 
 - [Source and issues](https://github.com/ferdousbhai/for-you), Apache-2.0
 - [Releases](https://github.com/ferdousbhai/for-you/releases)
 - [Install script](https://raw.githubusercontent.com/ferdousbhai/for-you/main/install.sh)
-- [Ghost Decision 0.8B](/ghost-decision)
+- [Ghost Models](/ghost-models)
 - [All Omarchy apps](/omarchy)

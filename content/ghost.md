@@ -25,8 +25,8 @@ See [getting started](https://github.com/ferdousbhai/ghost/blob/main/docs/gettin
 
 ## How it works
 
-- Pairs with [For you](/for-you) in the bar and shares [Ghost Decision 0.8B](/ghost-decision) (774 MiB on CPU via `omarchy models use ghost-decision-0.8b`, or cloud Gemini Decision 2) for triage, thread routing and local/cloud privacy checks; 1-click actions, undo, and a "Handle all" button that walks you through items one by one before acting.
-- Runs on a local model (data stays on your machine, e.g. [Ghost Agent 4B](/ghost-agent) at `2.33 GiB` for ordinary 8-16 GB laptops, or Inkling 2 Mini / Qwen on 32 GB+ machines) or your installed CLIs (`agy`, Claude Code, Codex), failing over automatically when one hits its limit.
+- Pairs with [For you](/for-you) in the bar and shares [Ghost Decision 0.8B](/ghost-models#decision) (`774 MiB` on CPU via `omarchy models use ghost-decision-0.8b`, or cloud Gemini Decision 2) for triage, thread routing, local/cloud privacy checks and runtime prompt-injection tool veto; 1-click actions, undo, and a "Handle all" button that walks you through items one by one before acting.
+- Runs on local [Ghost Models](/ghost-models) (data stays on your machine: [Ghost Agent 4B](/ghost-models#agent) at `2.33 GiB` for ordinary 8-16 GB laptops, multimodal [Ghost Agent E4B](/ghost-models#agent-e4b) with vision on 16+ GB / GPU machines, or Inkling 2 Mini / Qwen on 32 GB+ machines) or your installed CLIs (`agy`, Claude Code, Codex), failing over automatically when one hits its limit.
 - One continuous conversation across the bar, terminal (`ghost`) and phone ([summonghost.com](https://summonghost.com) over Tailscale); questions route to the right thread automatically, and the bar takes pasted/dropped screenshots (`Alt+S` captures the active window) and sees what window is open.
 - Memory is plain Markdown in `~/Documents/Notes` and `~/Documents/Reminders` (syncs with [iCloud for Omarchy](/icloud)), backed by searchable conversation logs (`ghost show --search`). `ghost instructions learn` mines your recent conversations and overrides when enough signal accumulates so each user's Ghost tunes its own `instructions.md` locally.
 - Asks before sending to anyone, spending money or deleting for good, with clickable and inline-editable drafts right inside the prompt.
@@ -35,7 +35,6 @@ See [getting started](https://github.com/ferdousbhai/ghost/blob/main/docs/gettin
 
 - [Source and issues](https://github.com/ferdousbhai/ghost), Apache-2.0
 - [For you](/for-you)
-- [Ghost Decision 0.8B](/ghost-decision) ([Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), [training repo](https://github.com/ferdousbhai/ghost-models/tree/main/decision))
-- [Ghost Agent 4B](/ghost-agent) ([Hugging Face](https://huggingface.co/ferdous/ghost-agent-4b-GGUF), [training repo](https://github.com/ferdousbhai/ghost-models/tree/main/agent))
+- [Ghost Models](/ghost-models) ([Decision 0.8B](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), [Agent 4B](https://huggingface.co/ferdous/ghost-agent-4b-GGUF), [Agent E4B](https://huggingface.co/ferdous/ghost-agent-e4b-GGUF), [training repo](https://github.com/ferdousbhai/ghost-models))
 - [Releases](https://github.com/ferdousbhai/ghost/releases)
 - Connects to [iCloud for Omarchy](/icloud), [Messages](/messages), [Cloudmail](/cloudmail), [Recall](/recall) and [Omacloud](https://omacloud.computer); see [all Omarchy apps](/omarchy).
