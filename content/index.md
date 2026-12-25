@@ -2,7 +2,7 @@
 title: Ferdous Bhai's kitchen
 seo_title: Ferdous Bhai's kitchen · Native Linux & Omarchy apps
 name: Ferdous Bhai
-description: Native Linux and Arch/Omarchy apps: iCloud, Omacloud, Messages, Recall, Cloudmail, Ghost, For you, Lastbook and Algorave, plus web apps and local AI models.
+description: Native Linux and Arch/Omarchy apps: iCloud, Omacloud, Messages, Recall, Cloudmail, Ghost, For you, Lastbook, Algorave and Omashop, plus web apps and local AI models.
 summary: Personal site of Ferdous Bhai. Native Linux and Omarchy apps, local AI models, web apps and Chrome extensions: {projects}.
 order: Ghost, Ghost Models, For you
 ---
@@ -22,6 +22,7 @@ order: Ghost, Ghost Models, For you
 - [Recall](https://ferdousbhai.com/recall): Search your files, photos, recordings and code by meaning, on your computer. Your agents can search it too.
 - [Lastbook](https://ferdousbhai.com/lastbook): An offline survival library: manuals, videos, encyclopedias and a world map, with a local assistant and agent CLI.
 - [Algorave](https://ferdousbhai.com/algorave): Native live-coding music studio with Strudel Web Audio, a time-aware AI DJ (local model or default Omarchy agent) and agent CLI.
+- [Omashop](https://ferdousbhai.com/omashop): Native shopping app in Blood + Vulkan with 100 vetted animal-free picks from Upgraded Living, live Shopify Global Catalog search, and Shop checkout and orders.
 
 ### Models
 

@@ -33,6 +33,7 @@
 /algorave/install.sh https://github.com/ferdousbhai/algorave/releases/latest/download/install.sh 302
 /ghost/install.sh https://github.com/ferdousbhai/ghost/releases/latest/download/install.sh 302
 /for-you/install.sh https://github.com/ferdousbhai/for-you/releases/latest/download/install.sh 302
+/omashop/install.sh https://github.com/ferdousbhai/omashop/releases/latest/download/install.sh 302
 
 # iCloud Notes had its own page before the iCloud apps shared one; its old
 # address and markdown twin land on the Notes section of that page. These
