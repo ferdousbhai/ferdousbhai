@@ -188,6 +188,9 @@ importers:
       '@cloudflare/vite-plugin':
         specifier: 2.2.0
         version: 2.2.0(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12))(workerd@1.20261216.1)
+      '@ferdousbhai/slop-detector':
+        specifier: github:ferdousbhai/slop-detector#v1.4.0
+        version: https://codeload.github.com/ferdousbhai/slop-detector/tar.gz/9fded04ca7dc7b720f875438fb52a0ffcd7f0171
       cf:
         specifier: 1.1.0
         version: 1.1.0(@types/node@26.6.12)
@@ -259,6 +262,12 @@ packages:
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
+
+  '@ferdousbhai/slop-detector@https://codeload.github.com/ferdousbhai/slop-detector/tar.gz/9fded04ca7dc7b720f875438fb52a0ffcd7f0171':
+    resolution: {gitHosted: true, integrity: sha512-VA4IEo2H8dfwsgvfC8JCJxxRyhEcMIbx4GdstyS93KLjvXXiwBjlR/ukLY9yMvtrjnzjpl4zpTO1BIvAsR8lLw==, tarball: https://codeload.github.com/ferdousbhai/slop-detector/tar.gz/9fded04ca7dc7b720f875438fb52a0ffcd7f0171}
+    version: 1.4.0
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -884,6 +893,8 @@ snapshots:
     dependencies:
       tslib: 2.9.1
     optional: true
+
+  '@ferdousbhai/slop-detector@https://codeload.github.com/ferdousbhai/slop-detector/tar.gz/9fded04ca7dc7b720f875438fb52a0ffcd7f0171': {}
 
   '@img/colour@1.1.0': {}
 

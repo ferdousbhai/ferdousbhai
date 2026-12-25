@@ -66,7 +66,7 @@ People often treat "local AI" and "cloud AI" as opposing camps. In an assistant 
 
 Three practical reasons this split matters:
 
-1. **Privacy where it counts, frontier power where it helps**: `ghost-decision-0.8b` sits at the front door. Questions touching personal mail, WhatsApp/Telegram/Signal chats, notes, finances, health or local files route strictly to your local model (`60/60` with `0` privacy leaks on held-out routing and injection tests). Pure coding, research and heavy reasoning can seamlessly use frontier cloud models without hand-switching every turn.
+1. **Privacy where it counts, frontier power where it helps**: `ghost-decision-0.8b` sits at the front door. Questions touching personal mail, WhatsApp/Telegram/Signal chats, notes, finances, health or local files route strictly to your local model (`60/60` with `0` privacy leaks on held-out routing and injection tests). Pure coding, research and heavy reasoning can use frontier cloud models directly without hand-switching every turn.
 2. **Every computer works on day one**: someone on an older 8 GB laptop can start with Google's Decision API plus a cloud CLI in 60 seconds (zero model downloads), or switch both layers to local `ghost-decision-0.8b` + `ghost-agent` for full offline sovereignty. Neither [For you](/for-you) nor [Ghost](/ghost) locks you into one backend.
 3. **Cloud frontier models make the local models sharper every week**: Google's Decision API acts as a live weekly benchmark and shadow auditor for `ghost-decision-0.8b`, while frontier reasoning models act as the teacher authoring synthetic training data for both `ghost-decision` and `ghost-agent`. As frontier models improve, the tiny local models running offline on your laptop improve right behind them.
 

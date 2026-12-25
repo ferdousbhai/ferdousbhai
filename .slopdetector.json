@@ -1,0 +1,8 @@
+{
+  "include": ["content/**"],
+  "rules": {
+    "no-em-dash": "error",
+    "em-dash-density": "off",
+    "label-first": "off"
+  }
+}

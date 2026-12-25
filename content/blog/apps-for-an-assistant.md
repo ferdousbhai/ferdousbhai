@@ -18,7 +18,7 @@ Every app I built under [Omarchy](/omarchy) flips that around:
 
 - Keep user data on disk in plain, native formats (`_chat.txt`, `result.json`, `main.jsonl`, Markdown files in `~/Documents/Notes` and `~/Documents/Reminders`).
 - Expose a narrow CLI that outputs compact JSON or plain text, with `--dry-run` on writes.
-- Ship a short `SKILL.md` (around 50 to 80 lines) instead of bespoke agent connectors.
+- Ship a short `SKILL.md` (around 50 to 80 lines) instead of one-off agent connectors.
 
 Reading a thread, searching local PDFs via [Recall](/recall), or checking an inbox drops from tens of thousands of tokens to a few hundred, in milliseconds. Plain CLIs plus `SKILL.md` skip custom agent connectors and work identically across `ghost`, `agy`, Claude Code and Codex.
 

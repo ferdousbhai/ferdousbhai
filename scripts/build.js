@@ -12,6 +12,15 @@ const SITE_URL = "https://ferdousbhai.com";
 // The browser chrome and the page paint the same colour; keep it said once.
 const BG = "#000000";
 
+const slopBin = repositoryRoot + "node_modules/@ferdousbhai/slop-detector/bin/slop-detector.js";
+const proseCheck = spawnSync(process.execPath, [slopBin, "--max-warnings=0"], {
+  cwd: repositoryRoot,
+  stdio: "inherit",
+});
+if (proseCheck.status !== 0) {
+  throw new Error("Prose slop check failed (run `pnpm run lint:prose`).");
+}
+
 // content/index.md is the homepage; every other content/<slug>.md is a page
 // served at /<slug>, rendered from plain markdown.
 const readContent = (file) => {
