@@ -5,15 +5,18 @@
   "packageManager": "pnpm@12.30.1",
   "scripts": {
     "dev": "cf dev",
+    "lint": "oxlint --deny-warnings",
     "lint:prose": "slop-detector --max-warnings=0",
-    "build": "node scripts/build.js",
+    "build": "pnpm run lint && node scripts/build.js",
     "cards": "node scripts/build.js --cards",
     "deploy": "cf deploy"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.2.0",
+    "@ferdousbhai/oxlint-anti-slop": "github:ferdousbhai/oxlint-anti-slop#v1.0.0",
     "@ferdousbhai/slop-detector": "github:ferdousbhai/slop-detector#v1.4.1",
     "cf": "1.1.0",
+    "oxlint": "1.98.0",
     "vite": "^8.4.4"
   }
 }

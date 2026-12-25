@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./node_modules/@ferdousbhai/oxlint-anti-slop/oxlint.json"],
+  "ignorePatterns": [
+    ".claude/**",
+    ".cloudflare/**",
+    ".wrangler/**",
+    "dist/**",
+    "public/**"
+  ],
+  "overrides": [
+    {
+      "files": ["motion/lib.js"],
+      "rules": {
+        "eslint/no-unused-vars": "off"
+      }
+    }
+  ]
+}

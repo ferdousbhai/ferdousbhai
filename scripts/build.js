@@ -1422,8 +1422,8 @@ ${sitemapUrls}
 `,
   "llms-full.txt": routes.map((route) => route.markdown).join("\n---\n\n"),
   "llms.txt": llmsIndex,
-  ...(rssXml ? { "blog/rss.xml": rssXml } : {}),
 };
+if (rssXml) generatedFiles["blog/rss.xml"] = rssXml;
 
 for (const file of readdirSync(publicDir)) {
   if (/^gallery-[0-9a-f]+\.js$/.test(file) && file !== galleryScriptFile) rmSync(publicDir + file);

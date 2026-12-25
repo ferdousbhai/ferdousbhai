@@ -7,15 +7,17 @@ import { defineConfig, type Plugin } from "vite";
 // public/ whole into the Worker's assets, so the site is built before Vite
 // starts: once for a build, and again in `cf dev` whenever content/ or
 // scripts/ (where the stylesheet and markup live) change.
-const SITE_BUILT = Symbol.for("ferdousbhai.siteBuilt");
+declare global {
+	var __ferdousbhaiSiteBuilt: boolean | undefined;
+}
 
 function site(): Plugin {
 	const build = () => execFileSync(process.execPath, ["scripts/build.js"], { stdio: "inherit" });
 	return {
 		name: "site",
 		config() {
-			if ((globalThis as Record<symbol, boolean>)[SITE_BUILT]) return;
-			(globalThis as Record<symbol, boolean>)[SITE_BUILT] = true;
+			if (globalThis.__ferdousbhaiSiteBuilt) return;
+			globalThis.__ferdousbhaiSiteBuilt = true;
 			build();
 		},
 		configureServer(server) {

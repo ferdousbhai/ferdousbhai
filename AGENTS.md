@@ -93,14 +93,15 @@ Generated and gitignored outputs are every `public/*.html` and `public/*.md`, `p
 
 ```sh
 pnpm build
+pnpm lint
 pnpm lint:prose
 pnpm cards   # redraw share cards, then build
 pnpm dev
 ```
 
+`pnpm build` runs `oxlint --deny-warnings` (extending `@ferdousbhai/oxlint-anti-slop`) and
 `scripts/build.js` runs `slop-detector --max-warnings=0` against `content/**` (configured in
-`.slopdetector.json`, including `no-em-dash: "error"`), so prose slop fails both local builds and
-Workers Builds before deploy.
+`.slopdetector.json`, including `no-em-dash: "error"`), so code and prose slop fail before deploy.
 
 Production deploys from `main` through Workers Builds; do not run the manual deploy script unless explicitly requested.
 
