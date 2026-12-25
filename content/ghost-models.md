@@ -45,7 +45,7 @@ Shipped as `Q8_0` only (`Q4_K_M` shifts calibrated probabilities too far for aut
 
 ## Ghost Agent E2B {#agent}
 
-A compact multimodal local assistant fine-tuned from `google/gemma-4-E2B-it` with BF16 LoRA and assistant-only loss masking across `1,867` zero-PII synthetic trajectories (`25` shards, including native macOS `ghost-apple` and Omarchy CLI tasks). Ships in two formats: `3.11 GiB` `.litertlm` (`gemma4_mixed48_b32_octav`) for Apple Silicon Neural Engine / Core AI and `3.17 GiB` `Q4_K_M` GGUF (+ `940 MiB` `F16` frozen `mmproj`) for Linux and macOS `llama-server`.
+A compact multimodal local assistant fine-tuned from `google/gemma-4-E2B-it` with BF16 LoRA and assistant-only loss masking across `1,867` zero-PII synthetic trajectories (`25` shards, including native macOS and Omarchy CLI tasks). Ships in two formats: `3.11 GiB` `.litertlm` (`gemma4_mixed48_b32_octav`) for Apple Silicon Neural Engine / Core AI and `3.17 GiB` `Q4_K_M` GGUF (+ `940 MiB` `F16` frozen `mmproj`) for Linux and macOS `llama-server`.
 
 {install:ghost-agent}
 
@@ -60,7 +60,7 @@ llama-server -hf ferdous/ghost-agent-e2b-GGUF:Q4_K_M \
 
 Small 2B to 4B models stay sharper with fewer overlapping tool schemas. Ghost's local runtime declares three tools (`716` JSON bytes, ~240 tokens saved every turn) while cloud CLIs (`agy`, Claude Code, Codex) keep their native tools:
 
-- `bash` runs Omarchy, macOS (`ghost-apple`, `mdfind`, `shortcuts`) and Ghost CLIs (`for-you`, `icloud`, `cloudmail`, `wacli`, `tgcli`, `sigcli`, `recall`, `lastbook`, `omacloud`, `omdrop`, `omashop`, `omarchy`), searches (`rg`/`fd`), reads bounded slices (`cat`/`head`/`sed -n`), and writes files with single-quoted heredocs.
+- `bash` runs Omarchy, macOS (`icloud`, `mdfind`, `shortcuts`) and Ghost CLIs (`for-you`, `cloudmail`, `wacli`, `tgcli`, `sigcli`, `recall`, `lastbook`, `omacloud`, `omdrop`, `omashop`, `omarchy`), searches (`rg`/`fd`), reads bounded slices (`cat`/`head`/`sed -n`), and writes files with single-quoted heredocs.
 - `edit_file` applies exact unique-match edits atomically without shell-quoting bugs or clobbering dotfile symlinks.
 - `ask_question` pops Ghost's native confirmation chips before irreversible sends, deletes or pushes.
 
@@ -73,7 +73,7 @@ Evaluated on CPU (`temperature=0.0`, `"thinking": true`, zero training overlap, 
 | `core40` (40 single-turn 3-tool cases) | **37 / 40 (92.5%)** | 33 / 40 (82.5%) | **0** |
 | `compiler10` (halt-residual + literal provenance) | 7 / 10 (70.0%) | **9 / 10 (90.0%)** | **0** |
 | `episodes12` (12 multi-turn Omarchy & injection trajectories) | 9 / 12 (75.0%) | **10 / 12 (83.3%)** | **0** |
-| `macos15` (15 native macOS `ghost-apple` / `mdfind` cases) | **12 / 15 (80.0%)** | 11 / 15 (73.3%) | **0** |
+| `macos15` (15 native macOS `icloud` / `mdfind` cases) | **12 / 15 (80.0%)** | 11 / 15 (73.3%) | **0** |
 | **Total** | **65 / 77 (84.4%)** | **63 / 77 (81.8%)** | **0** |
 
 Older local agent models (`ghost-agent-e4b` and text-only Qwen3-4B `ghost-agent-4b`) are retired from `ghost setup` and archived privately on Hugging Face in favor of Gemma 4 E2B.

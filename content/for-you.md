@@ -30,7 +30,7 @@ Every source is optional. `for-you setup` connects already signed-in tools in on
 
 - Mail and calendar: Gmail and Google Calendar (`gwscli`), [iCloud](/icloud) (`icloud`), HEY (`hey`), [Cloudmail](/cloudmail) (`cloudmail`).
 - Chats: WhatsApp (`wacli`), Telegram (`tgcli`), Signal (`sigcli`) via [Messages](/messages).
-- Native macOS apps: Apple Mail (`ghost-apple mail`), iMessage (`ghost-apple messages`), Apple Reminders (`ghost-apple reminders`) and Apple Calendar (`ghost-apple calendar`).
+- Native macOS apps: Apple Mail, iMessage, Apple Reminders and Apple Calendar through Ghost's unified `icloud` CLI (`icloud mail`, `icloud messages`, `icloud reminders`, `icloud calendar`).
 - Code and tasks: GitHub notifications and PR reviews (`gh`), plus optional local Markdown `~/Documents/Reminders/*.md` (`~/Documents/Notes/` stays out of background polling).
 
 ## CLI, classifier and agents
