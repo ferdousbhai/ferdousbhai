@@ -22,7 +22,7 @@ order: Ghost, Ghost Models, For you
 - [Recall](https://ferdousbhai.com/recall): Search your files, photos, recordings and code by meaning, on your computer. Your agents can search it too.
 - [Lastbook](https://ferdousbhai.com/lastbook): An offline survival library: manuals, videos, encyclopedias and a world map, with a local assistant and agent CLI.
 - [Algorave](https://ferdousbhai.com/algorave): Native live-coding music studio with Strudel Web Audio, a time-aware AI DJ (local model or default Omarchy agent) and agent CLI.
-- [Omashop](https://ferdousbhai.com/omashop): Native shopping app in Blood + Vulkan with 100 vetted animal-free picks from Upgraded Living, live Shopify Global Catalog search, and Shop checkout and orders.
+- [Omashop](https://ferdousbhai.com/omashop): Native shopping app in pure Blood (Vulkan on Linux, Metal on macOS) with a visual gallery of 100 vetted animal-free picks, clipboard and screenshot visual search across Shopify Catalog, price-drop and delivery alerts, and Shop checkout.
 
 ### Models
 
