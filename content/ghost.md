@@ -1,12 +1,12 @@
 ---
 title: Ghost
-seo_title: Ghost · Local-first personal AI for Linux & Omarchy
-description: Local-first AI assistant for Linux and Omarchy over your mail, chats, calendar, notes and photos. Runs on local models or your existing AI subscriptions.
+seo_title: Ghost · Local-first personal AI for Omarchy, Linux & macOS
+description: Local-first AI assistant for Omarchy, Linux and Apple Silicon macOS over your mail, chats, calendar, notes and photos. Runs on local models or your existing AI subscriptions.
 ---
 
 # Ghost
 
-Your ghost in the shell on [Omarchy](https://omarchy.org), over your mail, chats, calendar, notes, photos etc. Lives in the bar, one key away from any window.
+Your ghost in the shell on [Omarchy](https://omarchy.org) and Apple Silicon macOS, over your mail, chats, calendar, notes, photos etc. Lives in the bar, one key away from any window.
 
 ![Ghost: For you hover triage, 1-click archive, and ghost-bar answer with clickable sources](/img/work/ghost.mp4)
 
@@ -21,7 +21,7 @@ systemctl --user enable --now ghostd.service
 ghost say "What should I focus on today?"
 ```
 
-See [getting started](https://github.com/ferdousbhai/ghost/blob/main/docs/getting-started.md) for models, watchers and phone access.
+On Apple Silicon macOS (macOS 15+), download `ghost-macos-arm64.tar.gz` (verified against `SHA256SUMS`) or use the `ghost.rb` Homebrew Cask on [Releases](https://github.com/ferdousbhai/ghost/releases); `Ghost.app` bundles `ghostd`, `ghost`, the TCC-isolated `ghost-apple` helper, LaunchAgents and the macOS skill. See [getting started](https://github.com/ferdousbhai/ghost/blob/main/docs/getting-started.md) and [macOS setup](https://github.com/ferdousbhai/ghost/blob/main/docs/macos.md).
 
 ## How it works
 

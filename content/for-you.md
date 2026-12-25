@@ -1,12 +1,12 @@
 ---
 title: For you
-seo_title: For you · Cross-app inbox triage hub for Linux & Omarchy
-description: Cross-app attention hub for Linux and Omarchy: triages mail, chats, calendar, GitHub and reminders into one ranked bar feed with 1-click actions and undo.
+seo_title: For you · Cross-app inbox triage hub for Omarchy, Linux & macOS
+description: Cross-app attention hub for Omarchy, Linux and Apple Silicon macOS: triages mail, chats, calendar, GitHub and reminders with 1-click actions and undo.
 ---
 
 # For you
 
-Cross-app attention and decision hub for [Omarchy](https://omarchy.org) and Linux. Harness-agnostic by design: ships with its own CLI (`for-you`), minimalist bar widget, and agent skill, usable standalone or directly with `agy`, Claude Code, Codex, [Ghost](/ghost), or any custom script. Batches incoming firehose bursts (`20 s` settle / `10 min` max wait by default) before waking the decision model, with reversible 1-click actions and an undo ledger.
+Cross-app attention and decision hub for [Omarchy](https://omarchy.org), Linux and Apple Silicon macOS. Harness-agnostic by design: ships with its own CLI (`for-you`), minimalist bar widget, macOS LaunchAgent and agent skill, usable standalone or directly with `agy`, Claude Code, Codex, [Ghost](/ghost), or any custom script. Batches incoming firehose bursts (`20 s` settle / `10 min` max wait by default) before waking the decision model, with reversible 1-click actions and an undo ledger.
 
 ![For you: cross-app triage in the Omarchy bar with local ghost-decision-0.8b, 1-click archive and Undo ledger](/img/work/for-you.mp4)
 
@@ -14,7 +14,7 @@ Cross-app attention and decision hub for [Omarchy](https://omarchy.org) and Linu
 
 {install:for-you}
 
-Builds `for-you` and `for-youd` into `~/.local/bin`, enables `for-youd.service`, installs the Omarchy bar plugin (`ferdousbhai.for-you`) and agent skill (`~/.agents/skills/for-you/SKILL.md`, symlinked into `~/.claude/skills/for-you` and `~/.codex/skills/for-you` when present), and launches `for-you setup`.
+Builds `for-you` and `for-youd` into `~/.local/bin`, enables `for-youd.service` on Linux (or `com.ferdousbhai.for-youd.plist` LaunchAgent on macOS), installs the Omarchy bar plugin (`ferdousbhai.for-you`) and agent skill (`~/.agents/skills/for-you/SKILL.md`, symlinked into `~/.claude/skills/for-you` and `~/.codex/skills/for-you` when present), and launches `for-you setup`. Prebuilt Apple Silicon macOS and Linux archives, `SHA256SUMS`, and the `for-you.rb` Homebrew formula are published on [Releases](https://github.com/ferdousbhai/for-you/releases).
 
 Already using [Ghost](/ghost)? `for-you setup` detects `~/.config/ghost/config.json` automatically (or run `for-you setup --import-ghost`).
 
@@ -30,6 +30,7 @@ Every source is optional. `for-you setup` connects already signed-in tools in on
 
 - Mail and calendar: Gmail and Google Calendar (`gwscli`), [iCloud](/icloud) (`icloud`), HEY (`hey`), [Cloudmail](/cloudmail) (`cloudmail`).
 - Chats: WhatsApp (`wacli`), Telegram (`tgcli`), Signal (`sigcli`) via [Messages](/messages).
+- Native macOS apps: Apple Mail (`ghost-apple mail`), iMessage (`imsg`), Apple Reminders (`remindctl`) and Apple Calendar (`ghost-apple calendar`).
 - Code and tasks: GitHub notifications and PR reviews (`gh`), plus optional local Markdown `~/Documents/Reminders/*.md` (`~/Documents/Notes/` stays out of background polling).
 
 ## CLI, classifier and agents
@@ -48,6 +49,6 @@ Scripted and agent setups run non-interactively with JSON (`for-you setup --stat
 
 - [Source and issues](https://github.com/ferdousbhai/for-you), Apache-2.0
 - [Releases](https://github.com/ferdousbhai/for-you/releases)
-- [Install script](https://raw.githubusercontent.com/ferdousbhai/for-you/main/install.sh)
+- [Install script](https://github.com/ferdousbhai/for-you/releases/latest/download/install.sh)
 - [Ghost Models](/ghost-models)
 - [All Omarchy apps](/omarchy)
