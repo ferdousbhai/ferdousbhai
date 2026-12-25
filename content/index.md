@@ -29,6 +29,7 @@ order: Ghost, Ghost Models, For you
 
 ### Web
 
+- [Upgraded Living](https://upgraded.living): 100 daily objects and supplements ranked by evidence, third-party testing and cost per use, with live prices and an MCP server.
 - [spicytrade](https://spicy.trade): An options-trading web app and MCP server for tastytrade.
 - [BitGames](https://bitgames.store): 15 free, ad-free browser games for kids on iPad.
 
