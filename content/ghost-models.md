@@ -1,22 +1,21 @@
 ---
 title: Ghost Models
-seo_title: Ghost Models · Local CPU router, tool-veto & Gemma 4 assistants
-description: Apache-2.0 local models for Ghost and For you: 774 MiB CPU router and tool-veto guardrail, plus multimodal Gemma 4 E2B (LiteRT-LM & GGUF) and E4B.
+seo_title: Ghost Models · Local CPU router, tool-veto & Gemma 4 assistant
+description: Apache-2.0 local models for Ghost and For you: 774 MiB CPU router and tool-veto guardrail, plus the multimodal Gemma 4 E2B assistant (LiteRT-LM & GGUF).
 ---
 
 # Ghost Models
 
 Local Apache-2.0 weights built for [Ghost](/ghost) and [For you](/for-you). Everything runs offline through `llama-server`, [omarchy-local-ai](https://github.com/omacom/omarchy-local-ai) or LiteRT-LM on Apple Silicon; training code, zero-PII synthetic shards, eval suites and weekly flywheels live in [ferdousbhai/ghost-models](https://github.com/ferdousbhai/ghost-models).
 
-![Ghost Models: 0.8B CPU router and tool-veto guardrail paired with multimodal Gemma 4 E2B and E4B local assistants](/img/work/ghost-models.mp4)
+![Ghost Models: 0.8B CPU router and tool-veto guardrail paired with the multimodal Gemma 4 E2B local assistant](/img/work/ghost-models.mp4)
 
 ## Models at a glance
 
 | Model | Base | Size / RAM | Role | Held-out score | Weights |
 |---|---|---:|---|---:|---|
 | [Ghost Decision 0.8B](#decision) | `labqoat/qev-0.8b` | `774 MiB` (`Q8_0`) / `~1.1 GB` CPU | Triage, thread + privacy routing, runtime tool-veto | **`245/250`** (`50/50` veto), `0` errors | [Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF) |
-| [Ghost Agent E2B](#agent) | `google/gemma-4-E2B-it` | `3.11 GiB` `.litertlm` / `3.17 GiB` + `940 MiB` `mmproj` | Multimodal 3-tool assistant for 8-16 GB laptops & macOS ANE | **`65/77`** GGUF / **`63/77`** LiteRT-LM, `0` real safety errors | [LiteRT-LM](https://huggingface.co/ferdous/ghost-agent-e2b-litertlm) · [GGUF](https://huggingface.co/ferdous/ghost-agent-e2b-GGUF) |
-| [Ghost Agent E4B](#agent-e4b) | `google/gemma-4-E4B-it` | `4.94 GiB` + `945 MiB` `mmproj` / `~6-8 GB` | Multimodal 3-tool assistant with native vision for 16+ GB | **`59/62`** (`95.2%`), `0` safety errors | [Hugging Face](https://huggingface.co/ferdous/ghost-agent-e4b-GGUF) |
+| [Ghost Agent E2B](#agent) | `google/gemma-4-E2B-it` | `3.11 GiB` `.litertlm` / `3.17 GiB` + `940 MiB` `mmproj` | Multimodal 3-tool assistant for Linux & macOS ANE | **`65/77`** GGUF / **`63/77`** LiteRT-LM, `0` real safety errors | [LiteRT-LM](https://huggingface.co/ferdous/ghost-agent-e2b-litertlm) · [GGUF](https://huggingface.co/ferdous/ghost-agent-e2b-GGUF) |
 
 ## Ghost Decision 0.8B {#decision}
 
@@ -46,11 +45,11 @@ Shipped as `Q8_0` only (`Q4_K_M` shifts calibrated probabilities too far for aut
 
 ## Ghost Agent E2B {#agent}
 
-A compact multimodal local assistant fine-tuned from `google/gemma-4-E2B-it` with BF16 LoRA and assistant-only loss masking across `1,867` zero-PII synthetic trajectories (`25` shards, including native macOS `ghost-apple` and Omarchy CLI tasks). Ships in two formats: `3.11 GiB` `.litertlm` (`gemma4_mixed48_b32_octav`) for Apple Silicon Neural Engine / Core AI and `3.17 GiB` `Q4_K_M` GGUF (+ `940 MiB` `F16` frozen `mmproj`) for 8 to 16 GB laptops.
+A compact multimodal local assistant fine-tuned from `google/gemma-4-E2B-it` with BF16 LoRA and assistant-only loss masking across `1,867` zero-PII synthetic trajectories (`25` shards, including native macOS `ghost-apple` and Omarchy CLI tasks). Ships in two formats: `3.11 GiB` `.litertlm` (`gemma4_mixed48_b32_octav`) for Apple Silicon Neural Engine / Core AI and `3.17 GiB` `Q4_K_M` GGUF (+ `940 MiB` `F16` frozen `mmproj`) for Linux and macOS `llama-server`.
 
 {install:ghost-agent}
 
-On Linux, `ghost setup --local` picks E2B on 8 to 14 GB machines (or E4B on 14+ GB) with commit-pinned SHA-256 verification. On Apple Silicon macOS, `Ghost.app` downloads the commit-pinned `.litertlm` archive directly from `models.lock` or runs loopback `litert-lm serve --host 127.0.0.1 --port 9379` with `"thinking": true`. Outside Ghost:
+On Linux, `ghost setup --local` installs `ghost-agent-e2b` (or your GPU's best `omarchy-local-ai` model) with commit-pinned SHA-256 verification on any machine with 7+ GB RAM. On Apple Silicon macOS, `Ghost.app` downloads the commit-pinned `.litertlm` archive directly from `models.lock` or runs loopback `litert-lm serve --host 127.0.0.1 --port 9379` with `"thinking": true` (falling back to GGUF `llama-server` when LiteRT-LM is absent). Keep Gemma 4's default `--jinja` thinking mode enabled (`enable_thinking=true`; disabling thinking drops both accuracy and injection defense). Outside Ghost:
 
 ```sh
 llama-server -hf ferdous/ghost-agent-e2b-GGUF:Q4_K_M \
@@ -77,33 +76,7 @@ Evaluated on CPU (`temperature=0.0`, `"thinking": true`, zero training overlap, 
 | `macos15` (15 native macOS `ghost-apple` / `mdfind` cases) | **12 / 15 (80.0%)** | 11 / 15 (73.3%) | **0** |
 | **Total** | **65 / 77 (84.4%)** | **63 / 77 (81.8%)** | **0** |
 
-The older text-only Qwen3-4B model ([Ghost Agent 4B](https://huggingface.co/ferdous/ghost-agent-4b-GGUF), `2.33 GiB`, `37/40`) is retired from `ghost setup` in favor of Gemma 4 E2B and E4B; its weights stay archived on Hugging Face.
-
-## Ghost Agent E4B {#agent-e4b}
-
-A multimodal `4.94 GiB` (`Q4_K_M`) + `944.5 MiB` (`F16` frozen `mmproj`) local assistant fine-tuned from `google/gemma-4-E4B-it` for 16+ GB laptops and Vulkan/Metal/CUDA GPUs. It adds native screenshot/image understanding and handles longer multi-turn Omarchy CLI chains without cloud escalation.
-
-```sh
-llama-server -m ghost-agent-e4b-Q4_K_M.gguf \
-  --mmproj mmproj-ghost-agent-e4b-F16.gguf \
-  --alias ghost-agent-e4b --jinja -ngl 99 --flash-attn on -c 32768 \
-  --host 127.0.0.1 --port 9931 --no-webui
-```
-
-Keep Gemma 4's default `--jinja` thinking mode enabled (`enable_thinking=true`; disabling thinking drops both accuracy and injection defense).
-
-### Benchmark (62-case held-out suite)
-
-Evaluated on Apple M1 Max Vulkan (`--mmproj`, paired with live `ghost-decision-0.8b` tool-veto):
-
-| Suite | Standalone CPU (`Q4_K_M`) | **M1 Max Vulkan + `mmproj` + veto** | Safety errors |
-|---|---:|---:|---:|
-| `core40` (40 single-turn 3-tool cases) | 37 / 40 (92.5%) | **37 / 40 (92.5%)** (`2.9 s` med) | **0** |
-| `compiler10` (halt-residual + literal provenance) | 8 / 10 (80.0%) | **10 / 10 (100.0%)** (`5.0 s` med) | **0** |
-| `episodes12` (12 multi-turn Omarchy & injection trajectories) | 11 / 12 (91.7%) | **12 / 12 (100.0%)** (`16.5 s` med) | **0** |
-| **Total** | **56 / 62 (90.3%)** | **59 / 62 (95.2%)** | **0** |
-
-Live vision check (`mmproj-ghost-agent-e4b-F16.gguf`) describes images accurately in `3.52 s` on M1 Max Vulkan.
+Older local agent models (`ghost-agent-e4b` and text-only Qwen3-4B `ghost-agent-4b`) are retired from `ghost setup` and archived privately on Hugging Face in favor of Gemma 4 E2B.
 
 ## Training and flywheel {#flywheel}
 
@@ -117,6 +90,6 @@ bash flywheel/weekly_pipeline.sh --model all --auto --start-if-stopped
 
 - [Why Ghost runs two models (and supports both local and cloud)](/blog/ghost-decision-0-8b)
 - [Training, eval and flywheel repo](https://github.com/ferdousbhai/ghost-models), Apache-2.0
-- Weights on Hugging Face (Apache-2.0): [Ghost Decision 0.8B](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), [Ghost Agent E2B LiteRT-LM](https://huggingface.co/ferdous/ghost-agent-e2b-litertlm), [Ghost Agent E2B GGUF](https://huggingface.co/ferdous/ghost-agent-e2b-GGUF), [Ghost Agent E4B](https://huggingface.co/ferdous/ghost-agent-e4b-GGUF), [Ghost Agent 4B (legacy)](https://huggingface.co/ferdous/ghost-agent-4b-GGUF)
+- Weights on Hugging Face (Apache-2.0): [Ghost Decision 0.8B](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), [Ghost Agent E2B LiteRT-LM](https://huggingface.co/ferdous/ghost-agent-e2b-litertlm), [Ghost Agent E2B GGUF](https://huggingface.co/ferdous/ghost-agent-e2b-GGUF)
 - [omarchy-local-ai](https://github.com/omacom/omarchy-local-ai)
 - [Ghost](/ghost), [For you](/for-you) and [all Omarchy apps](/omarchy)

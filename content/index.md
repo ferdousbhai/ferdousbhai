@@ -26,7 +26,7 @@ order: Ghost, Ghost Models, For you
 
 ### Models
 
-- [Ghost Models](https://ferdousbhai.com/ghost-models): Local Apache-2.0 weights for Ghost and For you: 0.8B CPU router and tool-veto guardrail, plus multimodal Gemma 4 E2B (macOS ANE & Linux) and E4B assistants.
+- [Ghost Models](https://ferdousbhai.com/ghost-models): Local Apache-2.0 weights for Ghost and For you: 0.8B CPU router and tool-veto guardrail, plus the multimodal Gemma 4 E2B assistant (macOS ANE & Linux).
 
 ### Web
 

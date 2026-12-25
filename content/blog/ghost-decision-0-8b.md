@@ -48,7 +48,7 @@ A `0.8B` decision model cannot write an email, search your notes, debug a config
 
 Most strong local agent models today (`Inkling-2-Mini`, `Qwen3.8-27B`, `Qwen4-35B`) need 24 to 64 GB of RAM. People with ordinary 8 to 16 GB laptops are left choosing between cloud subscriptions or untuned 2B to 4B models that hallucinate CLI flags, fall for prompt injections inside emails and dump 400-word essays.
 
-[Ghost Agent 4B](/ghost-agent) ([weights on Hugging Face](https://huggingface.co/ferdous/ghost-agent-4b-GGUF)) applies the same frontier-distillation playbook to `Qwen/Qwen3-4B-Instruct-2507` (`2.33 GiB` `Q4_K_M` via `llama.cpp` and [omarchy-local-ai](https://github.com/omacom/omarchy-local-ai)):
+[Ghost Agent 4B](/ghost-agent) (later superseded by multimodal [Ghost Agent E2B](/ghost-models#agent)) applies the same frontier-distillation playbook to `Qwen/Qwen3-4B-Instruct-2507` (`2.33 GiB` `Q4_K_M` via `llama.cpp` and [omarchy-local-ai](https://github.com/omacom/omarchy-local-ai)):
 
 - **Exact 3-tool wire contract**: trained directly on Ghost's three token-efficient local tools (`bash`, `edit_file`, `ask_question`, `716` JSON bytes) using native chat templates so `llama-server --jinja` parses every tool call reliably. Dropping `read_file` and `write_file` saves ~240 schema tokens per turn and removes bash-vs-file-tool routing friction on small models (`bash` handles bounded reads and heredoc writes; `edit_file` keeps in-place patches atomic and symlink-safe). Cloud harnesses (`agy`, Claude Code, Codex) keep their native tool sets unchanged.
 - **Real everyday utility + Ghost CLIs**: `1,250` zero-PII multi-turn synthetic trajectories (`1,125` train / `125` val across 13 tracks) authored exclusively by our highest-quality frontier teacher (`60%` Ghost/Omarchy CLI workflows, safety confirmations, prompt-injection defense, 3-tool file editing and error recovery; `40%` everyday writing, math, SQL/coding and grounded Q&A so it works as a genuine local alternative to ChatGPT, Claude and Gemini).
@@ -82,5 +82,5 @@ omarchy models use ghost-agent-4b
 
 - [Ghost](/ghost) and [For you](/for-you)
 - [Ghost Decision 0.8B overview](/ghost-decision) and [weights on Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF)
-- [Ghost Agent 4B overview](/ghost-agent) and [weights on Hugging Face](https://huggingface.co/ferdous/ghost-agent-4b-GGUF)
+- [Ghost Agent overview](/ghost-agent) (superseded by [Ghost Agent E2B LiteRT-LM](https://huggingface.co/ferdous/ghost-agent-e2b-litertlm) and [GGUF](https://huggingface.co/ferdous/ghost-agent-e2b-GGUF))
 - [ghost-models: unified training, eval & weekly flywheel repo](https://github.com/ferdousbhai/ghost-models) ([`decision/`](https://github.com/ferdousbhai/ghost-models/tree/main/decision), [`agent/`](https://github.com/ferdousbhai/ghost-models/tree/main/agent))

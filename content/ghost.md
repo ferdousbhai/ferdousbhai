@@ -26,7 +26,7 @@ On Apple Silicon macOS (macOS 15+), download `ghost-macos-arm64.tar.gz` (verifie
 ## How it works
 
 - Pairs with [For you](/for-you) in the bar and shares [Ghost Decision 0.8B](/ghost-models#decision) (`774 MiB` on CPU via `omarchy models use ghost-decision-0.8b`, or cloud Gemini Decision 2) for triage, thread routing, local/cloud privacy checks and runtime prompt-injection tool veto; 1-click actions, undo, and a "Handle all" button that walks you through items one by one before acting.
-- Runs on local [Ghost Models](/ghost-models) (data stays on your machine: multimodal [Ghost Agent E2B](/ghost-models#agent) at `3.11 GiB` LiteRT-LM for Apple Silicon ANE or `3.17 GiB` GGUF for 8-16 GB laptops, multimodal [Ghost Agent E4B](/ghost-models#agent-e4b) with vision on 16+ GB / GPU machines, or Inkling 2 Mini / Qwen on 32 GB+ machines) or your installed CLIs (`agy`, Claude Code, Codex), failing over automatically when one hits its limit.
+- Runs on local [Ghost Models](/ghost-models) (data stays on your machine: multimodal [Ghost Agent E2B](/ghost-models#agent) at `3.11 GiB` LiteRT-LM for Apple Silicon ANE or `3.17 GiB` GGUF + `940 MiB` `mmproj` for Linux and macOS, or your GPU's best `omarchy-local-ai` model like Inkling 2 Mini on 32 GB+ machines) or your installed CLIs (`agy`, Claude Code, Codex), failing over automatically when one hits its limit.
 - One continuous conversation across the bar, terminal (`ghost`) and phone ([summonghost.com](https://summonghost.com) over Tailscale); questions route to the right thread automatically, and the bar takes pasted/dropped screenshots (`Alt+S` captures the active window) and sees what window is open.
 - Memory is plain Markdown in `~/Documents/Notes` and `~/Documents/Reminders` (syncs with [iCloud for Omarchy](/icloud)), backed by searchable conversation logs (`ghost show --search`). `ghost instructions learn` mines your recent conversations and overrides when enough signal accumulates so each user's Ghost tunes its own `instructions.md` locally.
 - Asks before sending to anyone, spending money or deleting for good, with clickable and inline-editable drafts right inside the prompt.
@@ -35,6 +35,6 @@ On Apple Silicon macOS (macOS 15+), download `ghost-macos-arm64.tar.gz` (verifie
 
 - [Source and issues](https://github.com/ferdousbhai/ghost), Apache-2.0
 - [For you](/for-you)
-- [Ghost Models](/ghost-models) ([Decision 0.8B](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), [Agent E2B LiteRT-LM](https://huggingface.co/ferdous/ghost-agent-e2b-litertlm), [Agent E2B GGUF](https://huggingface.co/ferdous/ghost-agent-e2b-GGUF), [Agent E4B](https://huggingface.co/ferdous/ghost-agent-e4b-GGUF), [training repo](https://github.com/ferdousbhai/ghost-models))
+- [Ghost Models](/ghost-models) ([Decision 0.8B](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), [Agent E2B LiteRT-LM](https://huggingface.co/ferdous/ghost-agent-e2b-litertlm), [Agent E2B GGUF](https://huggingface.co/ferdous/ghost-agent-e2b-GGUF), [training repo](https://github.com/ferdousbhai/ghost-models))
 - [Releases](https://github.com/ferdousbhai/ghost/releases)
 - Connects to [iCloud for Omarchy](/icloud), [Messages](/messages), [Cloudmail](/cloudmail), [Recall](/recall) and [Omacloud](https://omacloud.computer); see [all Omarchy apps](/omarchy).
