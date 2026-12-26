@@ -1,0 +1,892 @@
+<!doctype html>
+<!-- omashop: curated animal-free gallery with studio inspector, clipboard visual
+     search across Shopify stores, price-drop alert and native Shop checkout.
+     Invented sample products and merchants only. -->
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Geist Mono"; src: url("../public/fonts/GeistMono-Variable.woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist"; src: url("../public/fonts/Geist-Variable.woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; background: #000; }
+.stage {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 0%, #1d2030 0%, #11131c 72%);
+  font-family: "Geist", sans-serif;
+  color: #c0caf5;
+}
+
+.win {
+  position: absolute;
+  left: 26px;
+  top: 24px;
+  width: 1228px;
+  height: 752px;
+  border-radius: 18px;
+  background: #131520;
+  border: 1.5px solid #2c314a;
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.58);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Top bar */
+.bar {
+  height: 62px;
+  padding: 0 20px;
+  border-bottom: 1px solid #24283c;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #161825;
+  flex: none;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Geist Mono", monospace;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #e6ebff;
+  flex: none;
+}
+.brand i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7aa2f7;
+  box-shadow: 0 0 10px rgba(122, 162, 247, 0.7);
+}
+.search {
+  flex: 1;
+  height: 38px;
+  border-radius: 9px;
+  background: #10121c;
+  border: 1px solid #303754;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  font-family: "Geist Mono", monospace;
+  font-size: 14.5px;
+  color: #8891b8;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.search.active {
+  border-color: #7aa2f7;
+  color: #e2e7ff;
+}
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #10121c;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid #262b40;
+  flex: none;
+}
+.tab {
+  padding: 6px 13px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #8c95bc;
+}
+.tab.on {
+  background: #7aa2f7;
+  color: #10121c;
+}
+.pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.pill {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #1c1f30;
+  border: 1px solid #2f3652;
+  font-family: "Geist Mono", monospace;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #c0caf5;
+  font-variant-numeric: tabular-nums;
+}
+.pill.lit {
+  background: rgba(122, 162, 247, 0.24);
+  border-color: #7aa2f7;
+  color: #eef2ff;
+}
+.pill.green {
+  background: rgba(158, 206, 106, 0.16);
+  border-color: rgba(158, 206, 106, 0.55);
+  color: #9ece6a;
+}
+
+/* Body split */
+.body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.left {
+  flex: 1;
+  padding: 16px 18px 14px 20px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  position: relative;
+}
+.cats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex: none;
+}
+.cat-row {
+  display: flex;
+  gap: 7px;
+}
+.cat {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #1a1d2c;
+  border: 1px solid #2a3048;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #8f98be;
+}
+.cat.on {
+  background: #7aa2f7;
+  border-color: #7aa2f7;
+  color: #10121c;
+}
+.vegan-pill {
+  font-family: "Geist Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(158, 206, 106, 0.14);
+  border: 1px solid rgba(158, 206, 106, 0.42);
+  color: #9ece6a;
+}
+
+.views {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.view {
+  position: absolute;
+  inset: 0;
+}
+
+/* Curated 2x2 gallery */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 14px;
+  height: 100%;
+}
+.pcard {
+  border-radius: 14px;
+  background: #181b28;
+  border: 1.5px solid #282e45;
+  padding: 12px 14px 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.pcard.sel {
+  border-color: #7aa2f7;
+  background: #1c2032;
+  box-shadow: 0 0 0 1px rgba(122, 162, 247, 0.25);
+}
+.ptop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grade {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(158, 206, 106, 0.6);
+  color: #9ece6a;
+  font-family: "Geist Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.grade.b {
+  border-color: rgba(122, 162, 247, 0.6);
+  color: #7aa2f7;
+}
+.status {
+  font-family: "Geist Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(158, 206, 106, 0.45);
+  color: #9ece6a;
+  background: rgba(158, 206, 106, 0.1);
+}
+.status.watch {
+  border-color: rgba(122, 162, 247, 0.55);
+  color: #8cb2ff;
+  background: rgba(122, 162, 247, 0.16);
+}
+.thumb {
+  flex: 1;
+  margin: 8px 0 10px;
+  border-radius: 10px;
+  background: radial-gradient(85% 85% at 50% 42%, #262b40 0%, #141724 100%);
+  border: 1px solid #262c42;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.thumb svg {
+  width: 98px;
+  height: 98px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pname {
+  font-size: 17px;
+  font-weight: 650;
+  color: #e8ecff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pmaker {
+  font-size: 13.5px;
+  color: #7d85ac;
+  margin-top: 2px;
+}
+.pfoot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-family: "Geist Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.price {
+  font-size: 18px;
+  font-weight: 750;
+  color: #9ece6a;
+}
+.peryr {
+  font-size: 13px;
+  color: #7c84aa;
+}
+
+/* Visual search view */
+.vhead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #181b28;
+  border: 1.5px solid #35416b;
+  margin-bottom: 14px;
+}
+.vsnip {
+  width: 82px;
+  height: 64px;
+  border-radius: 10px;
+  background: radial-gradient(85% 85% at 50% 42%, #29314d 0%, #141724 100%);
+  border: 1.5px solid #7aa2f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.vsnip svg { width: 46px; height: 46px; fill: none; }
+.vmeta { flex: 1; min-width: 0; }
+.vkicker {
+  font-family: "Geist Mono", monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #7aa2f7;
+}
+.vtitle {
+  font-size: 19px;
+  font-weight: 650;
+  color: #eef2ff;
+  margin-top: 3px;
+}
+.vsub {
+  font-family: "Geist Mono", monospace;
+  font-size: 13px;
+  color: #8992b8;
+  margin-top: 3px;
+}
+.vlist {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.vrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #181b28;
+  border: 1.5px solid #282e45;
+}
+.vrow.best {
+  border-color: #9ece6a;
+  background: rgba(158, 206, 106, 0.08);
+}
+.vinfo { min-width: 0; flex: 1; }
+.vrname {
+  font-size: 18px;
+  font-weight: 650;
+  color: #eef2ff;
+}
+.vrmeta {
+  font-family: "Geist Mono", monospace;
+  font-size: 13.5px;
+  color: #8891b8;
+  margin-top: 4px;
+}
+.vright {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  font-family: "Geist Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.vdrop {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(158, 206, 106, 0.16);
+  border: 1px solid rgba(158, 206, 106, 0.5);
+  color: #9ece6a;
+}
+.vprice {
+  font-size: 24px;
+  font-weight: 800;
+  color: #9ece6a;
+}
+.vprice.dim {
+  font-size: 20px;
+  color: #c0caf5;
+}
+.vold {
+  font-size: 14px;
+  color: #6b7398;
+  text-decoration: line-through;
+}
+
+/* Right studio inspector */
+.insp {
+  width: 454px;
+  border-left: 1px solid #24283c;
+  background: #151724;
+  padding: 16px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  position: relative;
+}
+.hero {
+  height: 210px;
+  border-radius: 14px;
+  background: radial-gradient(85% 85% at 50% 42%, #282e46 0%, #141724 100%);
+  border: 1px solid #2a3048;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.hero svg {
+  width: 134px;
+  height: 134px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hero-l {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  font-family: "Geist Mono", monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: rgba(16, 18, 28, 0.85);
+  border: 1px solid rgba(158, 206, 106, 0.5);
+  color: #9ece6a;
+}
+.hero-r {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  font-family: "Geist Mono", monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: rgba(16, 18, 28, 0.85);
+  border: 1px solid #353c5c;
+  color: #a9b1d6;
+}
+.hero-r.watching {
+  border-color: rgba(158, 206, 106, 0.6);
+  background: rgba(158, 206, 106, 0.16);
+  color: #9ece6a;
+}
+.icat {
+  font-family: "Geist Mono", monospace;
+  font-size: 13px;
+  color: #7b83a8;
+  margin-top: 14px;
+}
+.iname {
+  font-size: 24px;
+  font-weight: 700;
+  color: #eef2ff;
+  letter-spacing: -0.02em;
+  margin-top: 3px;
+}
+.iprice-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 8px;
+  font-family: "Geist Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.iprice {
+  font-size: 28px;
+  font-weight: 800;
+  color: #9ece6a;
+}
+.iold {
+  font-size: 16px;
+  color: #6b7398;
+  text-decoration: line-through;
+}
+.iperyr {
+  font-size: 14px;
+  color: #7b83a8;
+}
+.actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 14px;
+}
+.btn {
+  padding: 10px 16px;
+  border-radius: 9px;
+  font-size: 14.5px;
+  font-weight: 650;
+  border: 1px solid #323956;
+  background: #1d2133;
+  color: #dce2ff;
+}
+.btn.primary {
+  flex: 1;
+  text-align: center;
+  background: #7aa2f7;
+  border-color: #7aa2f7;
+  color: #10121c;
+}
+.btn.watching {
+  background: rgba(158, 206, 106, 0.16);
+  border-color: rgba(158, 206, 106, 0.6);
+  color: #9ece6a;
+}
+.box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #191c2b;
+  border: 1px solid #2a3048;
+}
+.box.trap {
+  border-color: rgba(224, 175, 104, 0.52);
+  background: rgba(224, 175, 104, 0.06);
+}
+.bkicker {
+  font-family: "Geist Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #7aa2f7;
+}
+.box.trap .bkicker { color: #e0af68; }
+.btext {
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: #cbd3f5;
+  margin-top: 5px;
+}
+
+/* Price drop alert toast */
+.toast {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 14px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: #14221a;
+  border: 1.5px solid #9ece6a;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: "Geist Mono", monospace;
+}
+.toast-l { font-size: 13.5px; font-weight: 700; color: #c7f09b; }
+.toast-r { font-size: 13px; color: #9ece6a; font-variant-numeric: tabular-nums; }
+
+/* Status footer */
+.foot {
+  height: 36px;
+  padding: 0 20px;
+  border-top: 1px solid #24283c;
+  background: #11131d;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "Geist Mono", monospace;
+  font-size: 13px;
+  color: #757da3;
+  flex: none;
+}
+.foot b { color: #a9b1d6; font-weight: 600; }
+
+/* Pointer & click ripple */
+.pointer { position: absolute; left: 0; top: 0; width: 28px; height: 28px; z-index: 20; transform-origin: 4px 2px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)); }
+.ripple { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid #7aa2f7; z-index: 19; opacity: 0; pointer-events: none; }
+</style>
+
+<div class="stage" id="stage">
+  <div class="win" id="win">
+    <div class="bar">
+      <div class="brand"><i></i>OMASHOP</div>
+      <div class="search" id="searchBar">Filter 100 animal-free picks...</div>
+      <div class="tabs">
+        <div class="tab on" id="tabCurated">Curated</div>
+        <div class="tab" id="tabStacks">Stacks</div>
+        <div class="tab" id="tabSearch">Search</div>
+        <div class="tab" id="tabOrders">Orders</div>
+      </div>
+      <div class="pills">
+        <div class="pill" id="btnVisual">Visual</div>
+        <div class="pill" id="pillWatch">Watch 2</div>
+        <div class="pill" id="pillBag">Bag 1</div>
+      </div>
+    </div>
+
+    <div class="body">
+      <div class="left">
+        <div class="cats">
+          <div class="cat-row">
+            <span class="cat on">All</span>
+            <span class="cat">Kitchen</span>
+            <span class="cat">Air &amp; Water</span>
+            <span class="cat">Light</span>
+            <span class="cat">Sleep</span>
+          </div>
+          <span class="vegan-pill">100% Animal-Free</span>
+        </div>
+
+        <div class="views">
+          <div class="view" id="viewCurated">
+            <div class="grid">
+              <div class="pcard sel" id="card1">
+                <div class="ptop"><span class="grade">A</span><span class="status" id="c1Stat">LIVE</span></div>
+                <div class="thumb">
+                  <svg viewBox="0 0 96 96">
+                    <path d="M24 68h44l-5-34H29l-5 34z" stroke="#e2e7ff" stroke-width="3.2" fill="rgba(122,162,247,0.12)"/>
+                    <path d="M35 34c0-7 5-12 11-12s11 5 11 12" stroke="#7aa2f7" stroke-width="3.2"/>
+                    <path d="M64 44c9 0 13 5 13 11s-5 10-11 10" stroke="#a9b1d6" stroke-width="3.2"/>
+                    <path d="M25 51l-10-6" stroke="#9ece6a" stroke-width="3.2"/>
+                    <line x1="20" y1="74" x2="72" y2="74" stroke="#444c70" stroke-width="3"/>
+                  </svg>
+                </div>
+                <div class="pname">Kestrel Titanium Kettle</div>
+                <div class="pmaker">North Ridge · Kitchen</div>
+                <div class="pfoot"><span class="price" id="c1Price">$128</span><span class="peryr">$4 / yr (30-yr)</span></div>
+              </div>
+
+              <div class="pcard" id="card2">
+                <div class="ptop"><span class="grade">A</span><span class="status watch">WATCH</span></div>
+                <div class="thumb">
+                  <svg viewBox="0 0 96 96">
+                    <rect x="28" y="18" width="40" height="58" rx="9" stroke="#e2e7ff" stroke-width="3.2" fill="rgba(158,206,106,0.1)"/>
+                    <line x1="36" y1="30" x2="60" y2="30" stroke="#7aa2f7" stroke-width="3"/>
+                    <line x1="36" y1="38" x2="60" y2="38" stroke="#7aa2f7" stroke-width="3"/>
+                    <line x1="36" y1="46" x2="60" y2="46" stroke="#7aa2f7" stroke-width="3"/>
+                    <circle cx="48" cy="62" r="5" stroke="#9ece6a" stroke-width="3"/>
+                  </svg>
+                </div>
+                <div class="pname">Breeze H13 Air Purifier</div>
+                <div class="pmaker">Kova Air · Air &amp; Water</div>
+                <div class="pfoot"><span class="price">$174</span><span class="peryr">$35 / yr (5-yr)</span></div>
+              </div>
+
+              <div class="pcard" id="card3">
+                <div class="ptop"><span class="grade b">B</span><span class="status">LIVE</span></div>
+                <div class="thumb">
+                  <svg viewBox="0 0 96 96">
+                    <rect x="28" y="16" width="40" height="62" rx="7" stroke="#e2e7ff" stroke-width="3.2" fill="rgba(247,118,142,0.12)"/>
+                    <circle cx="40" cy="30" r="3.5" fill="#f7768e"/><circle cx="48" cy="30" r="3.5" fill="#f7768e"/><circle cx="56" cy="30" r="3.5" fill="#f7768e"/>
+                    <circle cx="40" cy="44" r="3.5" fill="#f7768e"/><circle cx="48" cy="44" r="3.5" fill="#f7768e"/><circle cx="56" cy="44" r="3.5" fill="#f7768e"/>
+                    <circle cx="40" cy="58" r="3.5" fill="#f7768e"/><circle cx="48" cy="58" r="3.5" fill="#f7768e"/><circle cx="56" cy="58" r="3.5" fill="#f7768e"/>
+                  </svg>
+                </div>
+                <div class="pname">Solis 300 Red Light Panel</div>
+                <div class="pmaker">Solis Labs · Light</div>
+                <div class="pfoot"><span class="price">$289</span><span class="peryr">$58 / yr (5-yr)</span></div>
+              </div>
+
+              <div class="pcard" id="card4">
+                <div class="ptop"><span class="grade">A</span><span class="status">LIVE</span></div>
+                <div class="thumb">
+                  <svg viewBox="0 0 96 96">
+                    <path d="M26 28h44L56 54H40L26 28z" stroke="#e2e7ff" stroke-width="3.2" fill="rgba(224,175,104,0.12)"/>
+                    <rect x="34" y="54" width="28" height="20" rx="5" stroke="#a9b1d6" stroke-width="3"/>
+                    <path d="M62 60c6 0 8 3 8 6s-2 6-8 6" stroke="#e0af68" stroke-width="3"/>
+                  </svg>
+                </div>
+                <div class="pname">Velo Ceramic Pour-Over</div>
+                <div class="pmaker">Velo Studio · Kitchen</div>
+                <div class="pfoot"><span class="price">$64</span><span class="peryr">$6 / yr (10-yr)</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="view" id="viewVisual" style="opacity:0; pointer-events:none;">
+            <div class="vhead">
+              <div class="vsnip">
+                <svg viewBox="0 0 96 96">
+                  <path d="M24 68h44l-5-34H29l-5 34z" stroke="#e2e7ff" stroke-width="4" fill="rgba(122,162,247,0.16)"/>
+                  <path d="M35 34c0-7 5-12 11-12s11 5 11 12" stroke="#7aa2f7" stroke-width="4"/>
+                  <path d="M25 51l-10-6" stroke="#9ece6a" stroke-width="4"/>
+                </svg>
+              </div>
+              <div class="vmeta">
+                <div class="vkicker">VISUAL SEARCH · CLIPBOARD IMAGE (CTRL+I)</div>
+                <div class="vtitle">3 Shopify Global matches · Animal-Free verified</div>
+                <div class="vsub">resized 512 px in-process · sorted by landed price</div>
+              </div>
+            </div>
+
+            <div class="vlist">
+              <div class="vrow best" id="vrow1">
+                <div class="vinfo">
+                  <div class="vrname">Kestrel Stovetop Kettle 1.2L</div>
+                  <div class="vrmeta">North Ridge Goods · In stock · Free shipping</div>
+                </div>
+                <div class="vright">
+                  <span class="vdrop">-$30 DROP</span>
+                  <span class="vold">$149</span>
+                  <span class="vprice">$119</span>
+                </div>
+              </div>
+              <div class="vrow" id="vrow2">
+                <div class="vinfo">
+                  <div class="vrname">Peak Pour Titanium Kettle 1.0L</div>
+                  <div class="vrmeta">Alder Supply · In stock · 4.9 rating</div>
+                </div>
+                <div class="vright">
+                  <span class="vprice dim">$138</span>
+                </div>
+              </div>
+              <div class="vrow" id="vrow3">
+                <div class="vinfo">
+                  <div class="vrname">Aether Brushed Kettle 1.2L</div>
+                  <div class="vrmeta">Cinder &amp; Pine · In stock · 4.8 rating</div>
+                </div>
+                <div class="vright">
+                  <span class="vprice dim">$149</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="insp">
+        <div class="hero">
+          <span class="hero-l">GRADE A</span>
+          <span class="hero-r" id="inspStat">LIVE PRICE</span>
+          <svg viewBox="0 0 96 96">
+            <path d="M22 68h46l-5-36H27l-5 36z" stroke="#eef2ff" stroke-width="3.2" fill="rgba(122,162,247,0.14)"/>
+            <path d="M34 32c0-7.5 5-13 11-13s11 5.5 11 13" stroke="#7aa2f7" stroke-width="3.2"/>
+            <path d="M64 43c9.5 0 14 5.5 14 11.5s-5 10.5-11.5 10.5" stroke="#a9b1d6" stroke-width="3.2"/>
+            <path d="M23 50l-11-6" stroke="#9ece6a" stroke-width="3.2"/>
+            <line x1="18" y1="75" x2="74" y2="75" stroke="#454e72" stroke-width="3"/>
+          </svg>
+        </div>
+
+        <div class="icat">Kitchen · stovetop-kettle</div>
+        <div class="iname">Kestrel Titanium Kettle</div>
+        <div class="iprice-row">
+          <span class="iprice" id="inspPrice">$128</span>
+          <span class="iold" id="inspOld" style="display:none">$149</span>
+          <span class="iperyr">$4 / yr (30-yr life)</span>
+        </div>
+
+        <div class="actions">
+          <div class="btn primary">Native Shop Checkout</div>
+          <div class="btn" id="btnWatch">Watch</div>
+        </div>
+
+        <div class="box">
+          <div class="bkicker">VERDICT</div>
+          <div class="btext">Grade 1 unlined titanium, zero PTFE or plastic in the water path, third-party heavy-metal tested.</div>
+        </div>
+
+        <div class="box trap">
+          <div class="bkicker">OVERPRICED TRAP AVOIDED</div>
+          <div class="btext">App-connected kettles with glued plastic level windows and non-serviceable bases ($260+).</div>
+        </div>
+
+        <div class="toast" id="toast" style="opacity:0">
+          <span class="toast-l">Price target met · $119 (-20%)</span>
+          <span class="toast-r">Watch saved</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span><b>100 vetted picks</b> · Linux Vulkan &amp; macOS Metal</span>
+      <span><b>Ctrl+I</b> visual · <b>Ctrl+D</b> watch · <b>Ctrl+B</b> checkout</span>
+    </div>
+  </div>
+
+  <div class="ripple" id="ripple"></div>
+  <svg class="pointer" id="pointer" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9.5 19z" fill="#e0e4f7" stroke="#12131b" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div>
+
+<script src="lib.js"></script>
+<script>
+window.CYCLE = 12.0;
+window.POSTER = 2.6;
+
+const $ = (id) => document.getElementById(id);
+
+const CLICK_VISUAL = 4.2;
+const CLICK_WATCH = 6.9;
+const RETURN_CURATED = 9.5;
+
+window.render = (t) => {
+  cycleFade($("stage"), t, CYCLE, 0.5);
+  appear($("win"), progress(t, 0.08, 0.45), 10);
+
+  const cards = [$("card1"), $("card2"), $("card3"), $("card4")];
+  cards.forEach((el, i) => {
+    const k = progress(t, 0.18 + i * 0.08, 0.4);
+    el.style.opacity = k;
+    el.style.transform = `translateY(${(1 - k) * 8}px)`;
+  });
+
+  const inVisual = t >= CLICK_VISUAL + 0.08 && t < RETURN_CURATED;
+  const watched = t >= CLICK_WATCH + 0.12;
+
+  const visIn = progress(t, CLICK_VISUAL + 0.08, 0.35);
+  const visOut = progress(t, RETURN_CURATED - 0.1, 0.35);
+  const visK = clamp(visIn * (1 - visOut));
+
+  $("viewCurated").style.opacity = 1 - visK;
+  $("viewVisual").style.opacity = visK;
+
+  if (visK > 0.01) {
+    [$("vrow1"), $("vrow2"), $("vrow3")].forEach((el, i) => {
+      const rk = progress(t, CLICK_VISUAL + 0.2 + i * 0.12, 0.38);
+      el.style.opacity = rk * visK;
+      el.style.transform = `translateY(${(1 - rk) * 10}px)`;
+    });
+  }
+
+  $("tabCurated").className = "tab" + (!inVisual ? " on" : "");
+  $("tabSearch").className = "tab" + (inVisual ? " on" : "");
+  $("btnVisual").className = "pill" + (inVisual || (t >= 3.6 && t < CLICK_VISUAL + 0.2) ? " lit" : "");
+  $("searchBar").className = "search" + (inVisual ? " active" : "");
+  $("searchBar").textContent = inVisual
+    ? "Visual search: clipboard snip (Animal-Free)"
+    : "Filter 100 animal-free picks...";
+
+  $("inspPrice").textContent = inVisual || watched ? "$119" : "$128";
+  $("inspOld").style.display = inVisual || watched ? "inline" : "none";
+  $("c1Price").textContent = watched ? "$119" : "$128";
+  $("c1Stat").textContent = watched ? "WATCH" : "LIVE";
+  $("c1Stat").className = "status" + (watched ? " watch" : "");
+
+  $("pillWatch").textContent = watched ? "Watch 3" : "Watch 2";
+  $("pillWatch").className = "pill" + (watched ? " green" : "");
+  $("btnWatch").textContent = watched ? "Watching" : "Watch";
+  $("btnWatch").className = "btn" + (watched ? " watching" : "");
+  $("inspStat").textContent = watched ? "WATCHING" : "LIVE PRICE";
+  $("inspStat").className = "hero-r" + (watched ? " watching" : "");
+
+  const toastIn = progress(t, CLICK_WATCH + 0.16, 0.35);
+  const toastOut = progress(t, RETURN_CURATED + 0.4, 0.4);
+  const toastK = clamp(toastIn * (1 - toastOut));
+  $("toast").style.opacity = toastK;
+  $("toast").style.transform = `translateY(${(1 - toastIn) * 14}px)`;
+
+  // Pointer track
+  const pts = [
+    [2.9, [690, 440]],
+    [3.8, [1016, 54]],
+    [CLICK_VISUAL + 0.4, [1016, 54]],
+    [5.8, [430, 325]],
+    [6.5, [1174, 470]],
+    [CLICK_WATCH + 0.5, [1174, 470]],
+    [8.8, [1174, 470]],
+    [9.4, [728, 54]],
+  ];
+  const at = track(pts, t);
+  const click1 = progress(t, CLICK_VISUAL - 0.05, 0.08) - progress(t, CLICK_VISUAL + 0.05, 0.12);
+  const click2 = progress(t, CLICK_WATCH - 0.05, 0.08) - progress(t, CLICK_WATCH + 0.05, 0.12);
+  const clickK = Math.max(click1, click2);
+  $("pointer").style.transform = `translate(${at[0]}px, ${at[1]}px) scale(${1 - 0.18 * clickK})`;
+  const ptrVis = Math.min(progress(t, 2.9, 0.35), 1 - progress(t, 9.8, 0.35));
+  $("pointer").style.opacity = clamp(ptrVis);
+
+  let rip = 0, rx = 0, ry = 0;
+  if (t >= CLICK_VISUAL && t < CLICK_VISUAL + 0.45) {
+    rip = (t - CLICK_VISUAL) / 0.45;
+    rx = 1020; ry = 56;
+  } else if (t >= CLICK_WATCH && t < CLICK_WATCH + 0.45) {
+    rip = (t - CLICK_WATCH) / 0.45;
+    rx = 1178; ry = 472;
+  }
+  $("ripple").style.opacity = rip > 0 ? (1 - rip) * 0.78 : 0;
+  $("ripple").style.transform = `translate(${rx}px, ${ry}px) scale(${0.35 + rip * 1.15})`;
+};
+
+render(window.POSTER);
+</script>

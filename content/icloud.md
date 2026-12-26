@@ -88,7 +88,7 @@ Apple's web API has no access to iMessage, Passwords or Safari sync.
 
 Once iCloud is running, the rest of the [Omarchy apps](/omarchy) cover the other gaps after leaving a Mac:
 
-- [Omacloud](https://omacloud.computer): encrypted backup, folder/settings sync and machine migration on plain `restic` (plus 24/7 remote MCP access to your files).
+- [Omacloud](https://omacloud.computer): encrypted backup, folder/settings sync and machine migration on plain `restic`, plus 24/7 remote MCP access to your files ([how it works](/blog/omacloud-for-the-agentic-era)).
 - [Messages](/messages): WhatsApp, Telegram and Signal in one window, saved as plain folders on disk with a Screener for strangers.
 - [Recall](/recall): offline Spotlight-style semantic and OCR search across your Notes, Photos, PDFs, screenshots, recordings and code.
 - [Cloudmail](/cloudmail): self-hosted email on your own domains in your own Cloudflare account, with a Screener and web client.
@@ -97,7 +97,9 @@ Once iCloud is running, the rest of the [Omarchy apps](/omarchy) cover the other
 
 ## Links
 
+- [Building apps for an assistant that approximates you](/blog/apps-for-an-assistant)
 - [Source and issues](https://github.com/ferdousbhai/icloud-for-omarchy), MIT (Notes sync derived from [icloud-md](https://github.com/coddingtonbear/icloud-md))
 - [Releases](https://github.com/ferdousbhai/icloud-for-omarchy/releases)
 - [CLI reference](https://github.com/ferdousbhai/icloud-for-omarchy/blob/main/docs/CLI.md)
 - Install scripts: [suite](https://github.com/ferdousbhai/icloud-for-omarchy/blob/main/install-everything.sh), [apps](https://github.com/ferdousbhai/icloud-for-omarchy/blob/main/install.sh)
+- Staying on a Mac for now? See [Mac apps](/mac).

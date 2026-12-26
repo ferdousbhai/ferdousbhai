@@ -6,6 +6,8 @@ description: Native Linux and Arch/Omarchy apps with one-line installs: iCloud, 
 
 # Omarchy apps
 
-Native apps and local models for Omarchy and Arch Linux. Install anything below; `omarchy update` keeps installed packages current.
+Native apps and local models for Omarchy and Arch Linux. Install anything below; `omarchy update` keeps installed packages current. On Apple Silicon macOS, see [Mac apps](/mac).
+
+Read how the stack fits together in [Building apps for an assistant that approximates you](/blog/apps-for-an-assistant) and [Omacloud: encrypted sync for humans and AI agents](/blog/omacloud-for-the-agentic-era).
 
 {omarchy-apps}

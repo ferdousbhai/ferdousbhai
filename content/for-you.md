@@ -6,7 +6,7 @@ description: Cross-app attention hub for Omarchy, Linux and Apple Silicon macOS:
 
 # For you
 
-Cross-app attention and decision hub for [Omarchy](https://omarchy.org), Linux and Apple Silicon macOS. Harness-agnostic by design: ships with its own CLI (`for-you`), minimalist bar widget, macOS LaunchAgent and agent skill, usable standalone or directly with `agy`, Claude Code, Codex, [Ghost](/ghost), or any custom script. Batches incoming firehose bursts (`20 s` settle / `10 min` max wait by default) before waking the decision model, with reversible 1-click actions and an undo ledger.
+One inbox for what actually needs your attention across mail, chats, calendar, GitHub and reminders, on [Omarchy](/omarchy), Linux and [Apple Silicon macOS](/mac). It filters noise in the background with a tiny local model (or cloud Gemini), gives you reversible 1-click actions with an undo ledger, and works standalone or with [Ghost](/ghost), `agy`, Claude Code, Codex or any script.
 
 ![For you: cross-app triage in the Omarchy bar with local ghost-decision-0.8b, 1-click archive and Undo ledger](/img/work/for-you.mp4)
 
@@ -14,19 +14,21 @@ Cross-app attention and decision hub for [Omarchy](https://omarchy.org), Linux a
 
 {install:for-you}
 
-Builds `for-you` and `for-youd` into `~/.local/bin`, enables `for-youd.service` on Linux (or `com.ferdousbhai.for-youd.plist` LaunchAgent on macOS), installs the Omarchy bar plugin (`ferdousbhai.for-you`) and agent skill (`~/.agents/skills/for-you/SKILL.md`, symlinked into `~/.claude/skills/for-you` and `~/.codex/skills/for-you` when present), and launches `for-you setup`. Prebuilt Apple Silicon macOS and Linux archives, `SHA256SUMS`, and the `for-you.rb` Homebrew formula are published on [Releases](https://github.com/ferdousbhai/for-you/releases).
+Works on Omarchy, Arch Linux and Apple Silicon macOS. Installs `for-you`, `for-youd`, the background service (`for-youd.service` on Linux or LaunchAgent on macOS), the Omarchy bar plugin (`ferdousbhai.for-you`) and the agent skill (`~/.agents/skills/for-you/SKILL.md`), then launches `for-you setup`. Prebuilt macOS and Linux archives, `SHA256SUMS` and `for-you.rb` are also on [Releases](https://github.com/ferdousbhai/for-you/releases).
 
-Already using [Ghost](/ghost)? `for-you setup` detects `~/.config/ghost/config.json` automatically (or run `for-you setup --import-ghost`).
+Already using [Ghost](/ghost)? `for-you setup` imports `~/.config/ghost/config.json` automatically (or run `for-you setup --import-ghost`).
 
 ## Decision model
 
-- Local [Ghost Decision 0.8B](/ghost-models#decision): `774 MiB` on CPU via `omarchy models use ghost-decision-0.8b` (or any local `llama-server` via `LLAMA_DECISION_BASE_URL` / `127.0.0.1:9932`). Private and offline.
-- Cloud Google decision models (`google/gemini-decision-2`, or any newer `google/gemini-decision-*`): zero download, zero local RAM, frontier accuracy (~$0.10/1M input tokens, free AI Studio tier). Opt-in only (local mode won't switch to cloud on its own).
+Incoming bursts batch together (`20 s` settle, `10 min` max wait) before waking the classifier:
+
+- Local [Ghost Decision 0.8B](/ghost-models#decision): `774 MiB` on CPU via `omarchy models use ghost-decision-0.8b` (or any local `llama-server` on `127.0.0.1:9932`). Private and offline.
+- Cloud Google decision models (`google/gemini-decision-2`, or any newer `google/gemini-decision-*`): zero download, zero local RAM, ~$0.10/1M input tokens (free AI Studio tier). Opt-in only; local mode never switches to cloud on its own.
 - Skip: works unfiltered if you just want one feed across apps.
 
 ## Optional apps
 
-Every source is optional. `for-you setup` connects already signed-in tools in one Enter and batches installs for anything else you pick:
+Every source is optional. `for-you setup` connects already signed-in tools in one Enter and installs anything else you pick:
 
 - Mail and calendar: Gmail and Google Calendar (`gwscli`), [iCloud](/icloud) (`icloud`), HEY (`hey`), [Cloudmail](/cloudmail) (`cloudmail`).
 - Chats: WhatsApp (`wacli`), Telegram (`tgcli`), Signal (`sigcli`) via [Messages](/messages).
@@ -47,8 +49,9 @@ Scripted and agent setups run non-interactively with JSON (`for-you setup --stat
 
 ## Links
 
+- [Why Ghost runs two models](/blog/ghost-decision-0-8b)
+- [Building apps for an assistant that approximates you](/blog/apps-for-an-assistant)
 - [Source and issues](https://github.com/ferdousbhai/for-you), Apache-2.0
 - [Releases](https://github.com/ferdousbhai/for-you/releases)
 - [Install script](https://github.com/ferdousbhai/for-you/releases/latest/download/install.sh)
-- [Ghost Models](/ghost-models)
-- [All Omarchy apps](/omarchy)
+- [Ghost Models](/ghost-models), [Mac apps](/mac) and [Omarchy apps](/omarchy)

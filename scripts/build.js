@@ -35,45 +35,65 @@ const readContent = (file) => {
   return { meta, markdown: markdownBody.trim() + "\n" };
 };
 
-// content/products.json is the one catalog of the Omarchy products: what each is for and how to
-// install it (Ghost's packages/daemon/src/products.json, shown by `ghost help products`, is a copy
-// for agents; see AGENTS.md). On a page, a line `{install:<id>}` becomes that product's install
-// command, and `{omarchy-apps}` the whole list (in the catalog's order; third-party ones are for
-// agents only), in the html and the markdown twin alike. `{install:<id> <package>}` is the
-// product's `alone` command with `{package}` in it replaced by that package: one iCloud app's own
-// installer, or one Messages package (iCloud for Omarchy's `install` is the one for every iCloud
-// app, the other projects' too).
-const products = JSON.parse(readFileSync(contentDir + "products.json", "utf8")).products;
+// content/products.json is the one catalog of the Omarchy and macOS products: what each is for and
+// how to install it (Ghost's packages/daemon/src/products.json, shown by `ghost help products`, is
+// a copy for agents; see AGENTS.md). On a page, `{install:<id>}` becomes that product's Omarchy
+// install command, `{install-macos:<id>}` its macOS command, `{omarchy-apps}` the Omarchy list, and
+// `{mac-apps}` the macOS list (in the catalog's order; third-party ones are for agents only), in
+// the html and the markdown twin alike. `{install:<id> <package>}` is the product's `alone` command
+// with `{package}` replaced by that package.
+const productsJsonRaw = readFileSync(contentDir + "products.json", "utf8");
+const products = JSON.parse(productsJsonRaw).products;
 const installBlock = (id, packages) => {
   const entry = products.find((entry) => entry.id === id);
   const install = packages ? entry?.alone?.includes("{package}") && entry.alone.replace("{package}", packages) : entry?.install;
   if (!install) throw new Error(`content/products.json has no ${packages ? "`alone`" : "install"} command for "${id}"`);
   return "```sh\n" + install + "\n```";
 };
+const macInstallBlock = (id) => {
+  const entry = products.find((entry) => entry.id === id);
+  if (!entry?.install_macos) throw new Error(`content/products.json has no install_macos command for "${id}"`);
+  return "```sh\n" + entry.install_macos + "\n```";
+};
 // A note starts lowercase, to follow the command in Ghost's table; here it is its own sentence.
-const sentence = (text) => text[0].toUpperCase() + text.slice(1) + ".";
+const sentence = (text) => text[0].toUpperCase() + text.slice(1) + (text.endsWith(".") ? "" : ".");
 const appsMarkdown = products
-  .filter((entry) => !entry.third_party)
+  .filter((entry) => !entry.third_party && (!entry.platforms || entry.platforms.includes("omarchy")))
   .map((entry) => {
     const name = entry.site ? `[${entry.name}](${entry.site})` : entry.name;
     const note = entry.note ? `\n\n${sentence(entry.note)}` : "";
     return `## ${name} {#${entry.id}}\n\n${entry.need}. [Source](${entry.source})\n\n${installBlock(entry.id)}${note}`;
   })
   .join("\n\n");
+const macAppsMarkdown = products
+  .filter((entry) => !entry.third_party && entry.platforms?.includes("macos"))
+  .map((entry) => {
+    const name = entry.site ? `[${entry.name}](${entry.site})` : entry.name;
+    const noteText = entry.mac_note ?? entry.note;
+    const note = noteText ? `\n\n${sentence(noteText)}` : "";
+    return `## ${name} {#${entry.id}}\n\n${entry.need}. [Source](${entry.source})\n\n${macInstallBlock(entry.id)}${note}`;
+  })
+  .join("\n\n");
 const expandProducts = (markdownText) =>
   markdownText
     .replace(/^\{install:([a-z0-9-]+)(?: ([a-z0-9- ]+))?\}$/gm, (_, id, packages) => installBlock(id, packages))
-    .replace(/^\{omarchy-apps\}$/gm, () => appsMarkdown);
+    .replace(/^\{install-macos:([a-z0-9-]+)\}$/gm, (_, id) => macInstallBlock(id))
+    .replace(/^\{omarchy-apps\}$/gm, () => appsMarkdown)
+    .replace(/^\{mac-apps\}$/gm, () => macAppsMarkdown);
 
 // A product of ours with an installer gives one command that always installs the latest release: its
 // address on this site, which public/_redirects sends to the script attached to the project's latest
 // release (checked below), piped into a shell. So a release never needs an edit here.
-const OWN_INSTALL = /^curl -fsSL https:\/\/ferdousbhai\.com\/([a-z0-9-]+|\{package\})\/install\.sh \| (sudo )?bash( -s -- \{package\})?$/;
-for (const { id, install = "", alone, third_party } of products) {
-  for (const command of [install, alone ?? ""]) {
-    if (third_party || !command.includes("install.sh")) continue;
+const OWN_INSTALL = /^curl -fsSL https:\/\/ferdousbhai\.com\/([a-z0-9-]+|\{package\})\/install(?:-macos)?\.sh \| (sudo )?bash( -s -- \{package\})?$/;
+for (const { id, install = "", alone, install_macos = "", platforms = [], third_party } of products) {
+  if (!third_party && platforms.includes("macos")) {
+    if (!install_macos) throw new Error(`${id} lists "macos" in platforms but has no install_macos command`);
+    if (/\bsudo\b/.test(install_macos)) throw new Error(`${id}'s install_macos command must not use sudo`);
+  }
+  for (const command of [install, alone ?? "", install_macos]) {
+    if (third_party || !/install(?:-macos)?\.sh/.test(command)) continue;
     if (!OWN_INSTALL.test(command))
-      throw new Error(`${id}'s install command is not \`curl -fsSL https://ferdousbhai.com/<slug>/install.sh | [sudo ]bash\``);
+      throw new Error(`${id}'s install command is not \`curl -fsSL https://ferdousbhai.com/<slug>/install[-macos].sh | [sudo ]bash\``);
   }
 }
 
@@ -118,10 +138,12 @@ const posts = existsSync(blogDir)
 // address is in posts and READMEs.
 const redirects = readFileSync(publicDir + "_redirects", "utf8");
 if (!redirects.includes("\n/icloud/install.sh ")) throw new Error("public/_redirects does not redirect /icloud/install.sh, which older pages give");
-for (const { id, install = "" } of products) {
-  const [, slug] = install.match(/https:\/\/ferdousbhai\.com\/([a-z0-9-]+)\/install\.sh/) ?? [];
-  if (slug && !redirects.includes(`\n/${slug}/install.sh `))
-    throw new Error(`${id} installs from /${slug}/install.sh, which public/_redirects does not redirect`);
+for (const { id, install = "", install_macos = "" } of products) {
+  for (const command of [install, install_macos]) {
+    const [, slug, script] = command.match(/https:\/\/ferdousbhai\.com\/([a-z0-9-]+)\/(install(?:-macos)?\.sh)/) ?? [];
+    if (slug && !redirects.includes(`\n/${slug}/${script} `))
+      throw new Error(`${id} installs from /${slug}/${script}, which public/_redirects does not redirect`);
+  }
 }
 
 // One grammar for a markdown link, in its three places: a list entry, a link
@@ -207,11 +229,17 @@ const imageSize = (src) => {
 
 const localHref = (url) => (url.startsWith(`${SITE_URL}/`) ? url.slice(SITE_URL.length) : url);
 
+const macSites = new Set(
+  products
+    .filter((entry) => !entry.third_party && entry.platforms?.includes("macos") && entry.site)
+    .map((entry) => entry.site.split("#")[0]),
+);
+
 // A project's picture is found by its name: public/img/work/<slug>.webp, and
 // beside it <slug>.mp4 when the project has a clip (recorded from the scene
-// motion/<slug>.html). The first row renders a <video poster> directly so its
-// poster anchors LCP with zero bandwidth contention; below-the-fold cards use
-// a lazy <img> under a deferred <video> so offscreen posters never block load.
+// motion/<slug>.html). The first row (3 cards) loads posters eagerly with
+// fetchpriority="high" to anchor LCP; below-the-fold cards use a lazy <img>
+// under a deferred <video data-src> so offscreen posters and clips never block load.
 const mediaHtml = (label, eager) => {
   const base = `/img/work/${slugOf(label)}`;
   const hasClip = existsSync(`${publicDir}${base.slice(1)}.mp4`);
@@ -230,9 +258,11 @@ const mediaHtml = (label, eager) => {
 
 let projectIndex = 0;
 const projectHtml = ({ label, url, blurb, group }) => {
-  const eager = projectIndex++ < 6;
+  const eager = projectIndex++ < 3;
+  const href = localHref(url);
+  const macTag = macSites.has(href) ? '<span class="work__tag">macOS</span>' : "";
   const blurbHtml = blurb ? `<span class="work__blurb">${escapeHtml(blurb)}</span>` : "";
-  return `<li data-group="${escapeHtml(group)}"><a class="work__link" href="${escapeHtml(localHref(url))}">${mediaHtml(label, eager)}<span class="work__text"><span class="work__name">${escapeHtml(label)}</span>${blurbHtml}</span></a></li>`;
+  return `<li data-group="${escapeHtml(group)}"><a class="work__link" href="${escapeHtml(href)}">${mediaHtml(label, eager)}<span class="work__text"><span class="work__head"><span class="work__name">${escapeHtml(label)}</span>${macTag}</span>${blurbHtml}</span></a></li>`;
 };
 
 // The headline, a row of chips that filter the gallery to one group, then the
@@ -250,14 +280,11 @@ const groupMoreHtml = work.groups
 const projectGroupsHtml = `<h1 class="headline">${escapeHtml(work.heading)}</h1>
 <div class="chips" role="radiogroup" aria-label="Show">${[chipHtml("all", "All", true), ...work.groups.map(({ heading, slug }) => chipHtml(slug, heading))].join("")}</div>
 <div class="gallery">${groupMoreHtml}<ul class="work">${orderedItems.map(projectHtml).join("")}</ul></div>`;
-// A checked chip hides every card outside its group; a group's extra link
-// appears only when that group's chip is active.
-const chipStylesheet = [
-  ...work.groups.map(({ slug }) => `.stage:has(.chip input[value="${slug}"]:checked) .gallery [data-group]:not([data-group="${slug}"]) { display: none; }`),
-  ...work.groups
-    .filter(({ more }) => more)
-    .map(({ slug }) => `.stage:has(.chip input[value="${slug}"]:checked) .group__more[data-group="${slug}"] { display: inline-block; }`),
-].join("\n");
+// A checked chip hides every card and group link outside its group; in All,
+// every group's extra link stays visible too.
+const chipStylesheet = work.groups
+  .map(({ slug }) => `.stage:has(.chip input[value="${slug}"]:checked) .gallery [data-group]:not([data-group="${slug}"]) { display: none; }`)
+  .join("\n");
 
 const contactLinksHtml = contact.links
   .map(({ url, label }) => `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`)
@@ -283,7 +310,7 @@ const inlineHtml = (text) => {
   const code = [];
   const links = [];
   const withCode = text.replace(/`([^`]+)`/g, (_, body) => {
-    code.push(`<code>${escapeHtml(body)}</code>`);
+    code.push(`<code translate="no">${escapeHtml(body)}</code>`);
     return `\0C${code.length - 1}\0`;
   });
   const withLinks = escapeHtml(withCode).replace(INLINE_LINK, (_, label, url) => {
@@ -327,7 +354,7 @@ const renderMarkdown = (source) => {
       const code = [];
       for (i += 1; i < lines.length && !lines[i].startsWith("```"); i += 1) code.push(lines[i]);
       i += 1;
-      html.push(`<div class="code-wrap"><pre><code>${escapeHtml(code.join("\n"))}</code></pre></div>`);
+      html.push(`<div class="code-wrap"><pre translate="no"><code>${escapeHtml(code.join("\n"))}</code></pre></div>`);
     } else if (/^#{1,6} /.test(line)) {
       const level = line.indexOf(" ");
       if (level >= 2) seenSection = true;
@@ -339,15 +366,15 @@ const renderMarkdown = (source) => {
       const [, alt, src] = line.match(IMAGE);
       const hero = !seenSection && !seenHeroImage;
       if (hero) seenHeroImage = true;
+      const loading = hero ? 'fetchpriority="high"' : 'loading="lazy"';
       if (src.endsWith(".mp4")) {
         const poster = src.replace(/\.mp4$/, ".webp");
         const { width, height } = imageSize(poster);
         html.push(
-          `<video src="${escapeHtml(src)}" poster="${escapeHtml(poster)}" width="${width}" height="${height}" autoplay muted loop playsinline preload="metadata" aria-label="${escapeHtml(alt)}"></video>`,
+          `<div class="doc-media"><img src="${escapeHtml(poster)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" ${loading} decoding="async"><video data-src="${escapeHtml(src)}" width="${width}" height="${height}" muted loop playsinline preload="none" aria-hidden="true"></video></div>`,
         );
       } else {
         const { width, height } = imageSize(src);
-        const loading = hero ? 'fetchpriority="high"' : 'loading="lazy"';
         html.push(`<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" ${loading} decoding="async">`);
       }
       i += 1;
@@ -671,7 +698,7 @@ const docStylesheet = minifyCss(`
   font-family: var(--mono);
   font-size: 0.875em;
 }
-.doc pre, .doc img, .doc video {
+.doc pre, .doc img {
   border: 1px solid var(--line);
   border-radius: 12px;
 }
@@ -705,22 +732,46 @@ const docStylesheet = minifyCss(`
 .doc .copy-btn:hover { color: var(--ink); border-color: var(--dim); }
 .doc .copy-btn.is-copied { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 .doc pre code { padding: 0; background: none; font-size: inherit; }
-.doc img, .doc video {
+.doc img, .doc .doc-media {
   display: block;
   max-width: 100%;
-  height: auto;
   margin: 8px 0 24px;
 }
-.doc video {
-  width: 100%;
+.doc img { height: auto; }
+.doc .doc-media {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
   background: var(--surface);
 }
+.doc .doc-media img, .doc .doc-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.doc .doc-media video {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+.doc .doc-media video.is-ready { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .doc a { transition: text-decoration-color 300ms var(--ease); }
   .doc .copy-btn { transition: color 200ms var(--ease), border-color 200ms var(--ease); }
+  .doc .doc-media video { transition: opacity 200ms var(--ease); }
   .post-list__title, .post-list__title::after, .blog-rss, .post-foot a {
     transition: color 300ms var(--ease), opacity 300ms var(--ease), transform 300ms var(--ease);
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .doc .doc-media video { display: none; }
 }
 @media (min-width: 40rem) {
   .doc h1 { font-size: 2.25rem; line-height: 2.5rem; }
@@ -740,9 +791,8 @@ const galleryStylesheet = minifyCss(`
   letter-spacing: -0.025em;
 }
 .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
-/* The group's own link: shown only when that group's chip is selected. */
 .group__more {
-  display: none;
+  display: inline-block;
   margin: 0 0 12px 12px;
   color: var(--dim);
   font-size: 0.875rem;
@@ -788,11 +838,28 @@ const galleryStylesheet = minifyCss(`
   display: block;
   padding: 0 12px;
 }
+.work__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
 .work__name {
+  min-width: 0;
   font-size: 1.125rem;
   line-height: 1.75rem;
   font-weight: 600;
   letter-spacing: -0.01em;
+}
+.work__tag {
+  flex: none;
+  padding: 2px 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--dim);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
 }
 /* On hover the name turns gold and an internal arrow slides in; external
    links keep a quiet ↗ visible at rest so visitors know before clicking. */
@@ -890,6 +957,7 @@ ${chipStylesheet}
     border-radius: 0;
   }
   .work__text { padding: 7px 9px 9px; }
+  .work__head { gap: 4px; }
   .work__name {
     display: block;
     font-size: 0.875rem;
@@ -897,6 +965,11 @@ ${chipStylesheet}
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .work__tag {
+    padding: 0 4px;
+    font-size: 0.75rem;
+    line-height: 1rem;
   }
   .work__link[href^="/"] .work__name::after { content: none; }
   .work__blurb {
@@ -933,7 +1006,7 @@ ${chipStylesheet}
 }
 `);
 
-// Lazy-load and play homepage clips only while their card is visible, after
+// Lazy-load and play homepage and page clips only while visible, after
 // critical posters and fonts have finished loading. Respects reduced motion
 // and pauses when scrolled away, filtered out by a chip, or tab-hidden.
 const galleryScript = `(()=>{const m=matchMedia("(prefers-reduced-motion: reduce)"),vs=document.querySelectorAll("video[data-src]");if(!vs.length)return;const vis=new Set();let io;const play=v=>{if(m.matches||document.hidden)return;if(!v.src){const show=()=>{if(v.currentTime>=0.45){v.classList.add("is-ready");v.removeEventListener("timeupdate",show);}};v.addEventListener("timeupdate",show);v.src=v.dataset.src;}v.play().catch(()=>{});};const start=()=>{if(io||m.matches)return;io=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting){vis.add(v);play(v);}else{vis.delete(v);v.pause();}}},{threshold:0.5});for(const v of vs)io.observe(v);};document.addEventListener("visibilitychange",()=>{for(const v of vis)document.hidden?v.pause():play(v);});m.addEventListener("change",()=>{if(m.matches){for(const v of vis)v.pause();}else if(!io)start();else{for(const v of vis)play(v);}});if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});})();\n`;
@@ -948,13 +1021,12 @@ const navStylesheet = minifyCss(`
 .bar__nav { display: inline-flex; align-items: center; gap: 16px; color: var(--dim); white-space: nowrap; }
 .bar__link { color: var(--dim); }
 .bar__link:hover { color: var(--accent); }
-.bar__sep { color: var(--line); }
+.bar__nav .bar__page { color: var(--ink); font-weight: 500; }
 @media (prefers-reduced-motion: no-preference) {
   .bar__link { transition: color 300ms var(--ease); }
 }
 @media (width < 40rem) {
   .bar__nav { gap: 12px; }
-  .bar__nav--sub .bar__ext { display: none; }
 }
 `);
 
@@ -968,29 +1040,21 @@ const stem = (path) => (path === "/" ? "index" : path.slice(1));
 const cardStem = (path) => stem(path).replaceAll("/", "-");
 const markdownPath = (path) => `/${stem(path)}.md`;
 
-const githubLink = contact.links.find(({ url }) => url.includes("github.com/") && !url.includes("/sponsors/"));
-const xLink = contact.links.find(({ url }) => url.includes("x.com/"));
-const socialNavHtml = [
-  githubLink ? `<a class="bar__link bar__ext" href="${escapeHtml(githubLink.url)}">GitHub</a>` : "",
-  xLink ? `<a class="bar__link bar__ext" href="${escapeHtml(xLink.url)}">X</a>` : "",
-].join("");
+const navItemHtml = (href, label, currentPath) =>
+  currentPath === href
+    ? `<span class="bar__page" aria-current="page">${label}</span>`
+    : `<a class="bar__link" href="${href}">${label}</a>`;
 
 const headerNavHtml = (path, pageTitle) => {
-  if (posts.length === 0) {
-    return pageTitle
-      ? `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><span class="bar__page">${escapeHtml(pageTitle)}</span>`
-      : `<span class="bar__name">${escapeHtml(meta.title)}</span>${socialNavHtml ? `<nav class="bar__nav" aria-label="Primary">${socialNavHtml}</nav>` : ""}`;
-  }
-  if (!pageTitle) {
-    return `<span class="bar__name">${escapeHtml(meta.title)}</span><nav class="bar__nav" aria-label="Primary"><a class="bar__link" href="/blog">Blog</a>${socialNavHtml}</nav>`;
-  }
-  if (path === "/blog") {
-    return `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><nav class="bar__nav" aria-label="Primary"><span class="bar__page" aria-current="page">Blog</span>${socialNavHtml}</nav>`;
-  }
-  if (path.startsWith("/blog/")) {
-    return `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><nav class="bar__nav" aria-label="Primary"><a class="bar__link" href="/blog">Blog</a>${socialNavHtml}</nav>`;
-  }
-  return `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a><nav class="bar__nav bar__nav--sub" aria-label="Primary"><a class="bar__link" href="/blog">Blog</a>${socialNavHtml}<span class="bar__sep" aria-hidden="true">·</span><span class="bar__page" aria-current="page">${escapeHtml(pageTitle)}</span></nav>`;
+  const brand = pageTitle
+    ? `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a>`
+    : `<span class="bar__name">${escapeHtml(meta.title)}</span>`;
+  const items = [
+    ...(posts.length > 0 ? [navItemHtml("/blog", "Blog", path)] : []),
+    navItemHtml("/mac", "Mac", path),
+    navItemHtml("/omarchy", "Omarchy", path),
+  ].join("");
+  return `${brand}<nav class="bar__nav" aria-label="Primary">${items}</nav>`;
 };
 
 // One shell for every page: the same head, frame, bar and footer, so a page
@@ -1001,7 +1065,7 @@ const shell = ({ pageTitle, seoTitle, description, path, stageHtml, jsonLd, card
   const headTitle = seoTitle ?? (pageTitle ? `${pageTitle} · ${meta.title}` : meta.title);
   const title = seoTitle ?? pageTitle ?? meta.title;
   const needsMono =
-    stageHtml.includes("<code>") ||
+    stageHtml.includes("<code") ||
     stageHtml.includes("post-date") ||
     stageHtml.includes("post-list__date") ||
     stageHtml.includes("blog-rss");
@@ -1014,11 +1078,11 @@ const shell = ({ pageTitle, seoTitle, description, path, stageHtml, jsonLd, card
       : "";
   const publishedMeta = publishedAt ? `\n<meta property="article:published_time" content="${escapeHtml(publishedAt)}">` : "";
   const pageScripts = [
-    !pageTitle ? `\n<script src="/${galleryScriptFile}" defer></script>` : "",
+    stageHtml.includes('data-src="') ? `\n<script src="/${galleryScriptFile}" defer></script>` : "",
     stageHtml.includes('class="code-wrap"') ? `\n<script src="/${copyScriptFile}" defer></script>` : "",
   ].join("");
   return `<!doctype html>
-<html lang="en" translate="no">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1059,7 +1123,7 @@ ${stageHtml}
 `;
 };
 
-const blogDescription = "Notes on Omarchy apps, local-first personal data, tiny CPU models and building one good assistant.";
+const blogDescription = "Notes on Omarchy and macOS apps, local-first personal data, tiny CPU models and building one good assistant.";
 const blogIndexMarkdown =
   `# Blog\n\n${blogDescription}\n\nRSS: ${SITE_URL}/blog/rss.xml\n\n` +
   posts.map((post) => `- ${post.meta.date} [${post.meta.title}](${SITE_URL}${post.path}): ${post.meta.description}`).join("\n") +
@@ -1129,6 +1193,12 @@ const appCategory = {
   lastbook: "ReferenceApplication",
   algorave: "MultimediaApplication",
 };
+const operatingSystemOf = (platforms = ["omarchy"]) => {
+  const systems = [];
+  if (platforms.includes("omarchy")) systems.push("Linux");
+  if (platforms.includes("macos")) systems.push("macOS");
+  return systems.join(", ") || "Linux";
+};
 const productJsonLd = (path, pageMeta) => {
   const product = productByPath.get(path);
   if (!product || product.id === "ghost-decision" || product.id === "ghost-agent") return undefined;
@@ -1138,7 +1208,7 @@ const productJsonLd = (path, pageMeta) => {
     name: product.name,
     description: pageMeta.description,
     url: `${SITE_URL}${path}`,
-    operatingSystem: "Linux",
+    operatingSystem: operatingSystemOf(product.platforms),
     applicationCategory: appCategory[product.id] ?? "UtilitiesApplication",
     sameAs: product.source,
     author: { "@type": "Person", name: meta.name, url: SITE_URL },
@@ -1288,6 +1358,17 @@ if (staleCards.length > 0) {
   );
 }
 
+const oneLineCommand = (command) => command.replace(/\\\n\s*/g, " ").replace(/\s+/g, " ").trim();
+const productInstallLines = products
+  .filter((entry) => !entry.third_party)
+  .map((entry) => {
+    const pageUrl = entry.site ? (entry.site.startsWith("/") ? `${SITE_URL}${entry.site}` : entry.site) : entry.source;
+    const cmds = [];
+    if (entry.install) cmds.push(`Omarchy: \`${oneLineCommand(entry.install)}\``);
+    if (entry.install_macos) cmds.push(`macOS: \`${oneLineCommand(entry.install_macos)}\``);
+    return `- [${entry.name}](${pageUrl}): ${cmds.join(" · ")}`;
+  })
+  .join("\n");
 const pageLinks = pages
   .map(({ path, meta: pageMeta }) => `- [${pageMeta.title}](${SITE_URL}${markdownPath(path)}): ${pageMeta.description}`)
   .join("\n");
@@ -1300,12 +1381,12 @@ const blogLinks =
       "\n"
     : "";
 // llms.txt is the homepage markdown with the summary and a pointer slipped in
-// after its heading line, and the pages and blog posts listed at the end.
+// after its heading line, followed by per-product install commands, pages and blog posts.
 const llmsIndex =
   markdown.replace(
     "\n",
-    `\n\n> ${meta.summary}\n\nFull version in markdown: [index.md](${SITE_URL}${markdownPath("/")}); every page in one file: [llms-full.txt](${SITE_URL}/llms-full.txt).\n`,
-  ) + `\n## Pages\n\n${pageLinks}\n${blogLinks}`;
+    `\n\n> ${meta.summary}\n\nFull version in markdown: [index.md](${SITE_URL}${markdownPath("/")}); every page in one file: [llms-full.txt](${SITE_URL}/llms-full.txt); machine-readable catalog: [products.json](${SITE_URL}/products.json).\n`,
+  ) + `\n## Install\n\n${productInstallLines}\n\n## Pages\n\n${pageLinks}\n${blogLinks}`;
 
 const rssXml =
   posts.length > 0
@@ -1360,7 +1441,7 @@ const generatedFiles = {
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' ${styleHash(homeStyleCss)} ${styleHash(docStyleCss)}; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
-  Referrer-Policy: no-referrer
+  Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000
 
 ${routeHeaders}
@@ -1378,6 +1459,9 @@ ${routeHeaders}
   Cache-Control: public, max-age=0, stale-while-revalidate=86400
 
 /llms-full.txt
+  Cache-Control: public, max-age=0, stale-while-revalidate=86400
+
+/products.json
   Cache-Control: public, max-age=0, stale-while-revalidate=86400
 
 /robots.txt
@@ -1422,19 +1506,21 @@ ${sitemapUrls}
 `,
   "llms-full.txt": routes.map((route) => route.markdown).join("\n---\n\n"),
   "llms.txt": llmsIndex,
+  "products.json": productsJsonRaw,
 };
 if (rssXml) generatedFiles["blog/rss.xml"] = rssXml;
-
-for (const file of readdirSync(publicDir)) {
-  if (/^gallery-[0-9a-f]+\.js$/.test(file) && file !== galleryScriptFile) rmSync(publicDir + file);
-  if (/^copy-[0-9a-f]+\.js$/.test(file) && file !== copyScriptFile) rmSync(publicDir + file);
-}
-rmSync(publicDir + "blog", { recursive: true, force: true });
 
 for (const route of routes) {
   generatedFiles[`${stem(route.path)}.html`] = shell(route);
   generatedFiles[`${stem(route.path)}.md`] = route.markdown;
 }
+
+for (const file of readdirSync(publicDir)) {
+  if (/^gallery-[0-9a-f]+\.js$/.test(file) && file !== galleryScriptFile) rmSync(publicDir + file);
+  if (/^copy-[0-9a-f]+\.js$/.test(file) && file !== copyScriptFile) rmSync(publicDir + file);
+  if (/^[^/]+\.(html|md)$/.test(file) && !Object.hasOwn(generatedFiles, file)) rmSync(publicDir + file);
+}
+rmSync(publicDir + "blog", { recursive: true, force: true });
 
 for (const [name, content] of Object.entries(generatedFiles)) {
   const outPath = publicDir + name;

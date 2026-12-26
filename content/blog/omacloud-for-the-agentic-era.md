@@ -1,10 +1,10 @@
 ---
-title: Omacloud: encrypted sync built for the agentic era
+title: Omacloud: encrypted sync for humans and AI agents
 description: Encrypted Omarchy backup & sync (one machine or many), 24/7 hosted remote MCP (14-day free trial), plain restic, and $0 forever on your own storage + local MCP.
 date: 2026-12-18
 ---
 
-# Omacloud: encrypted sync built for the agentic era
+# Omacloud: encrypted sync for humans and AI agents
 
 Apple's iCloud is still the cleanest consumer sync layer on macOS and iOS. Sign into a new Mac, wait a few minutes, and your folders, Desktop, Keychain and settings are mostly there.
 

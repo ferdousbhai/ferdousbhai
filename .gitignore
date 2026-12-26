@@ -11,6 +11,7 @@ public/copy-*.js
 public/gallery-*.js
 public/llms.txt
 public/llms-full.txt
+public/products.json
 public/robots.txt
 public/sitemap.xml
 public/_headers

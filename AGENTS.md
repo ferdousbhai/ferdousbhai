@@ -24,20 +24,24 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   with the project names. A missing section fails the build. Each entry is a card in a gallery,
   showing `public/img/work/<slug>.webp` (slug: the label lowercased, runs of other characters as
   `-`) and, when present, the looping clip `<slug>.mp4` with that picture as its poster.
-- `content/products.json`: the one catalog of the Omarchy products (id, what it's for, source,
-  page, install command). A page line `{install:<id>}` becomes that product's install command,
-  `{install:<id> <package>}` expands its `alone` command with `{package}` replaced (one iCloud app
-  or one Messages package), and `{omarchy-apps}` renders the list on `/omarchy` (third-party entries
-  are for agents only). `replaces` names the Mac apps a product stands in for. Our own `install.sh`
-  commands are one line that always installs the latest release:
-  `curl -fsSL https://ferdousbhai.com/<slug>/install.sh | sudo bash` (or `| bash` for user-space
-  installers like For you; with `{package}` in the slug or `-s -- {package}` for `alone`; Ghost
-  uses `omarchy pkg add ghost`, Ghost Decision 0.8B uses `omarchy models use ghost-decision-0.8b`,
-  and third-party entries keep their own commands). The build fails when a `/<slug>/install.sh`
-  command has no line in `public/_redirects`. Each project's own README may pin a version and
-  SHA-256 (for the Omarchy listing); this site does not. Ghost's `packages/daemon/src/products.json`
-  (shown by `ghost help products`) is a copy for agents: change this one, then copy it there. Its
-  `host` entry is Ghost itself, which that guide's table skips.
+- `content/products.json`: the one catalog of the Omarchy and macOS products (id, what it's for,
+  source, page, `platforms`, `install`, optional `install_macos`, `note`, `mac_note`). A page line
+  `{install:<id>}` becomes that product's Omarchy install command, `{install-macos:<id>}` becomes
+  its macOS install command, `{install:<id> <package>}` expands its `alone` command with `{package}`
+  replaced (one iCloud app or one Messages package), `{omarchy-apps}` renders the list on `/omarchy`,
+  and `{mac-apps}` renders the macOS list on `/mac` (third-party entries are for agents only).
+  Cards on the homepage automatically render a quiet `macOS` tag when their product lists `"macos"`
+  in `platforms`, and the build publishes `public/products.json` at `/products.json`. `replaces`
+  names the Mac apps a product stands in for. Our own `install.sh` commands are one line that always
+  installs the latest release: `curl -fsSL https://ferdousbhai.com/<slug>/install.sh | sudo bash`
+  (or `| bash` for user-space and macOS installers; with `{package}` in the slug or `-s -- {package}`
+  for `alone`; Ghost uses `omarchy pkg add ghost` on Omarchy and `install.sh | bash` on macOS, Ghost
+  Decision 0.8B uses `omarchy models use ghost-decision-0.8b`, and third-party entries keep their own
+  commands). The build fails when a `/<slug>/install.sh` command has no line in `public/_redirects`.
+  Each project's own README may pin a version and SHA-256 (for the Omarchy listing); this site does
+  not. Ghost's `packages/daemon/src/products.json` (shown by `ghost help products`) is a copy for
+  agents: change this one, then copy it there. Its `host` entry is Ghost itself, which that guide's
+  table skips.
 - `motion/<slug>.html`: a project's clip as a 1280×800 scene whose `render(t)` sets everything from
   the time alone (helpers in `motion/lib.js`, model in `motion/ghostbuild.html`). The recorded clips
   and posters in `public/img/work/` are tracked; this repo has no recorder, so record a changed
@@ -86,8 +90,8 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   `scripts/build.js`, then copies `public/` whole into the Worker's assets.
 
 Generated and gitignored outputs are every `public/*.html` and `public/*.md`, `public/blog/`,
-`public/copy-*.js`, `public/gallery-*.js`, `public/llms.txt`, `public/llms-full.txt`, `public/robots.txt`,
-`public/sitemap.xml`, and `public/_headers`. Do not edit them directly.
+`public/copy-*.js`, `public/gallery-*.js`, `public/llms.txt`, `public/llms-full.txt`,
+`public/products.json`, `public/robots.txt`, `public/sitemap.xml`, and `public/_headers`. Do not edit them directly.
 
 ## Commands
 

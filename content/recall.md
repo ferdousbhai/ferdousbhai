@@ -39,4 +39,4 @@ Outputs JSON. Coding-agent skill registration is opt-in (`recall skill install`,
 
 [Source and releases](https://github.com/ferdousbhai/recall-for-omarchy), MIT. Based on [Recall by pdstn12](https://github.com/pdstn12/Recall), inspired by [DigUp by Abdur Rahim](https://github.com/ARahim3/DigUp).
 
-Pairs with [Ghost](/ghost), [Cloudmail](/cloudmail) and local [Omacloud](https://omacloud.computer) MCP. See [all Omarchy apps](/omarchy).
+Read [Building apps for an assistant that approximates you](/blog/apps-for-an-assistant). Pairs with [Ghost](/ghost), [Cloudmail](/cloudmail) and local [Omacloud](https://omacloud.computer) MCP; see [all Omarchy apps](/omarchy).

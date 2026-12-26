@@ -61,6 +61,7 @@ View-once media (photos, video, voice notes) is never saved. Disappearing messag
 
 ## Links
 
+- [Building apps for an assistant that approximates you](/blog/apps-for-an-assistant)
 - [Source and issues](https://github.com/ferdousbhai/messages-for-omarchy)
 - [Releases](https://github.com/ferdousbhai/messages-for-omarchy/releases)
 - [Install script](https://github.com/ferdousbhai/messages-for-omarchy/blob/main/packaging/repo/install.sh)

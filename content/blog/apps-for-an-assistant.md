@@ -35,7 +35,7 @@ Local caches are fine when they stay private on disk, are disposable, invalidate
 
 Giving an assistant access to eight inboxes and chat apps creates a noise problem. Running a frontier cloud model on every newsletter, receipt and bot ping wastes tokens nonstop and sends private inbox previews to third-party servers.
 
-[For you](/for-you) sits in the middle as its own daemon and bar widget. It watches only the optional apps you connect and runs [Ghost Decision 0.8B](/ghost-decision) (`774 MiB` on CPU via `omarchy-local-ai`, `493 ms` lane routing, `1.42 s` 6-question triage) to score each item locally and surface only the few things that actually need attention. Every action (`done`, `snooze`, `archive`, `block`) is logged and undoable, and every override feeds back into the zero-PII retraining flywheel so the tiny model keeps learning your real edge cases. If you don't want a local model, you can opt into cloud Gemini Decision 2 (`~$0.10/1M` input tokens) instead.
+[For you](/for-you) sits in the middle as its own daemon and bar widget. It watches only the optional apps you connect and runs [Ghost Decision 0.8B](/ghost-models#decision) (`774 MiB` on CPU via `omarchy-local-ai`, `493 ms` lane routing, `1.42 s` 6-question triage) to score each item locally and surface only the few things that actually need attention. Every action (`done`, `snooze`, `archive`, `block`) is logged and undoable, and every override feeds back into the zero-PII retraining flywheel so the tiny model keeps learning your real edge cases. If you don't want a local model, you can opt into cloud Gemini Decision 2 (`~$0.10/1M` input tokens) instead.
 
 ## 4. Approximating the owner is a file architecture problem
 
@@ -53,4 +53,4 @@ Half of maintaining a personal software stack is pruning projects once newer mod
 
 Keep only the pieces that buy you local ownership, real speed or major token savings; retire the rest cleanly.
 
-If you want to browse the individual apps, they are all on [the Omarchy page](/omarchy). For why Ghost splits into two models and supports both local and cloud backends, read [Why Ghost runs two models (and supports both local and cloud)](/blog/ghost-decision-0-8b).
+If you want to browse the individual apps, they are all on [the Omarchy page](/omarchy) and [the Mac page](/mac). For why Ghost splits into two models and supports both local and cloud backends, read [Why Ghost runs two models](/blog/ghost-decision-0-8b).

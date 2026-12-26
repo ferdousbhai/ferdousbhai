@@ -1,26 +1,32 @@
 ---
 title: Algorave
-seo_title: Algorave · Strudel live-coding music studio for Linux
-description: Native Linux and Omarchy live-coding music studio with Strudel Web Audio, a time-aware local AI DJ and agent CLI.
+seo_title: Algorave · Strudel live-coding music studio for Omarchy & macOS
+description: Native Omarchy and Apple Silicon macOS live-coding music studio with Strudel Web Audio, a time-aware local AI DJ and agent CLI.
 ---
 
 # Algorave
 
-Native live-coding music studio for Omarchy. Runs Strudel and Superdough locally in a plain GTK 4 window that follows your Omarchy theme and language, with a time-aware AI DJ that plays patterns, lets them breathe and evolves sets continuously.
+Native live-coding music studio for [Omarchy](/omarchy) and [Apple Silicon macOS](/mac). Runs Strudel and Superdough locally in a native GTK 4 (Linux) or SwiftUI (macOS) studio that follows your system theme, with a time-aware AI DJ that plays patterns, lets them breathe and evolves sets continuously.
 
 ![Algorave: local AI DJ composing a 132 BPM Berlin techno groove in Strudel, pacing with sleep, then blending in a 303 acid line on steer](/img/work/algorave.mp4)
 
 ## Install
 
+On [Omarchy](/omarchy):
+
 {install:algorave}
 
-Omarchy (`aarch64` prebuilt binary, or builds cleanly from the verified release source on `x86_64`). Launches as `algorave` or from the Omarchy app launcher.
+On [Apple Silicon macOS](/mac) (macOS 15+, no `sudo`):
+
+{install-macos:algorave}
+
+Installs native `Algorave.app` and the `algorave` CLI on macOS (or `algorave.rb` on [Releases](https://github.com/ferdousbhai/algorave/releases)), and the GTK 4 app on Omarchy (`aarch64` prebuilt binary, or builds from the verified release source on `x86_64`). Launch from your app launcher or `algorave open`.
 
 ## Time-aware AI DJ
 
-Uses your local model first (`omarchy models`, `http://127.0.0.1:9931/v1` Inkling 2 Mini or `:8080/v1`) with six lean tools (`read_skill`, `get_state`, `play_pattern`, `sleep`, `queue_set`, `stop`) and four built-in Strudel guides (`genres`, `vocabulary`, `composition`, `transitions`). Every pattern is validated against the bundled sound registry before it plays.
+Uses your local model first (`omarchy models` on Linux, LiteRT-LM `:9379` or `llama-server` on macOS) with six lean tools (`read_skill`, `get_state`, `play_pattern`, `sleep`, `queue_set`, `stop`) and four built-in Strudel guides (`genres`, `vocabulary`, `composition`, `transitions`). Every pattern is validated against the bundled sound registry before it plays.
 
-When no local model is running, Algorave automatically falls back to your default Omarchy agent (`omarchy default agent`: Antigravity, Claude Code, Codex, OpenCode or Pi), driving the studio live through its CLI. With neither configured, prompts and vibes match and play built-in curated presets offline.
+When no local model is running, Algorave falls back to your installed coding agent (`omarchy default agent` on Linux, or `agy`, Claude Code, Codex, OpenCode or Pi on `PATH` on macOS), driving the studio live through its CLI. With neither configured, prompts match built-in presets offline.
 
 ## For agents
 
@@ -39,4 +45,4 @@ Outputs JSON over a private Unix socket (`$XDG_RUNTIME_DIR/algorave/control.sock
 
 [Source and releases](https://github.com/ferdousbhai/algorave), MIT (embedded Strudel and Superdough components are AGPL-3.0-or-later).
 
-See [all Omarchy apps](/omarchy).
+See [Mac apps](/mac) and [Omarchy apps](/omarchy).

@@ -1,10 +1,10 @@
 ---
-title: Why Ghost runs two models (and supports both local and cloud)
-description: Why an always-on personal assistant needs a tiny reflex model for triage and privacy plus a conversational model for acting, and why both layers support local-first and cloud frontier options.
+title: Why Ghost runs two models
+description: Why an always-on personal assistant needs a tiny reflex model for triage and privacy plus a conversational model for acting, with both local-first and cloud options.
 date: 2026-12-19
 ---
 
-# Why Ghost runs two models (and supports both local and cloud)
+# Why Ghost runs two models
 
 A personal assistant does two completely different jobs every day, and forcing one model to handle both makes it slow, expensive or leaky.
 
@@ -81,6 +81,6 @@ omarchy models use ghost-agent-4b
 ```
 
 - [Ghost](/ghost) and [For you](/for-you)
-- [Ghost Decision 0.8B overview](/ghost-decision) and [weights on Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF)
-- [Ghost Agent overview](/ghost-agent) (superseded by [Ghost Agent E2B LiteRT-LM](https://huggingface.co/ferdous/ghost-agent-e2b-litertlm) and [GGUF](https://huggingface.co/ferdous/ghost-agent-e2b-GGUF))
+- [Ghost Decision 0.8B overview](/ghost-models#decision) and [weights on Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF)
+- [Ghost Agent overview](/ghost-models#agent) ([Ghost Agent E2B LiteRT-LM](https://huggingface.co/ferdous/ghost-agent-e2b-litertlm) and [GGUF](https://huggingface.co/ferdous/ghost-agent-e2b-GGUF))
 - [ghost-models: unified training, eval & weekly flywheel repo](https://github.com/ferdousbhai/ghost-models) ([`decision/`](https://github.com/ferdousbhai/ghost-models/tree/main/decision), [`agent/`](https://github.com/ferdousbhai/ghost-models/tree/main/agent))
