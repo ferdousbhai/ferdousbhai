@@ -33,7 +33,7 @@ order: Ghost, For you, Ghost Models
 
 ### Web
 
-- [Upgraded Living](https://upgraded.living): 100 daily objects and supplements ranked by evidence, third-party testing and cost per use, with live prices and an MCP server.
+- [Upgraded Living](https://upgraded.living): Daily objects and supplements ranked by evidence, third-party testing and cost per use, with live prices and an MCP server.
 - [spicytrade](https://spicy.trade): An options-trading web app and MCP server for tastytrade.
 - [BitGames](https://bitgames.store): 15 free, ad-free browser games for kids on iPad.
 - [Slop Detector](https://chromewebstore.google.com/detail/slop-detector/ifigliidkcoojgohcbmmaonifoppnmoh): Detects AI-style writing.

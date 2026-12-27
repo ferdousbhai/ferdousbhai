@@ -70,6 +70,6 @@ With the web client enabled, `https://mail.<your domain>/mcp` also works as a re
 - [Building apps for an assistant that approximates you](/blog/apps-for-an-assistant)
 - [Source and issues](https://github.com/ferdousbhai/cloudmail)
 - [Releases](https://github.com/ferdousbhai/cloudmail/releases)
-- [Privacy policy](https://ferdousbhai.com/cloudmail-privacy)
+- [Privacy policy](/cloudmail-privacy)
 - [Install script](https://github.com/ferdousbhai/cloudmail/releases/latest/download/install.sh)
 - Pairs with [For you](/for-you) (inbox triage), [Ghost](/ghost) and [Recall](/recall) (offline mail search); see [Mac apps](/mac) and [Omarchy apps](/omarchy).

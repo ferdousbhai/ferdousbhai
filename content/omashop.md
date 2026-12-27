@@ -1,7 +1,7 @@
 ---
 title: Omashop
 seo_title: Omashop · Native Linux, Omarchy & macOS shopping app
-description: Third-party tested animal-free picks from upgraded.living, screenshot visual search across Shopify stores, price-drop and delivery alerts, and native Shop checkout on Omarchy and macOS.
+description: Third-party tested animal-free picks, screenshot visual search across Shopify, price-drop and delivery alerts, and Shop checkout on Omarchy and macOS.
 ---
 
 # Omashop

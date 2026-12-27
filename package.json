@@ -7,6 +7,7 @@
     "dev": "cf dev",
     "lint": "oxlint --deny-warnings",
     "lint:prose": "slop-detector --max-warnings=0",
+    "test": "node --test",
     "build": "pnpm run lint && node scripts/build.js",
     "cards": "node scripts/build.js --cards",
     "deploy": "cf deploy"

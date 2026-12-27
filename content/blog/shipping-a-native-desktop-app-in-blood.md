@@ -72,9 +72,9 @@ Blood's README is clear that its pre-alpha cryptography and TLS are unaudited an
 - A 6-worker thread pool fetches remote thumbnails (`?width=400`, resized to `320 px` Lanczos3) and JSON endpoints asynchronously with `CURLOPT_HAPPY_EYEBALLS_TIMEOUT_MS = 150` so dual-stack IPv4/IPv6 networks fail over without stalls.
 - Native Shop sign-in, bags, order tracking, and checkout delegate to Shopify's official `@shopify/shop` CLI (`shop`), while direct browser checkout URLs stay verbatim.
 
-## Small `pkg/ui` layout details worth knowing
+## Small Blood and `pkg/ui` details worth knowing
 
-Two layout details caught us during visual QA:
+Three details caught us during visual QA:
 
 - **`v.text` draws glyphs only**: it ignores box background fills and borders. Badges, pills, and tags need a wrapping `v.row(..., ui.Box { w: .Hug, style: pill_style })` around `v.text`.
 - **`ui.Box` defaults width to `.Fill`**: horizontal containers like segmented tab bars will stretch across the top bar unless `w: .Hug` is set explicitly.

@@ -99,15 +99,23 @@ Generated and gitignored outputs are every `public/*.html` and `public/*.md`, `p
 pnpm build
 pnpm lint
 pnpm lint:prose
+pnpm test
 pnpm cards   # redraw share cards, then build
 pnpm dev
+pnpm run deploy
 ```
 
 `pnpm build` runs `oxlint --deny-warnings` (extending `@ferdousbhai/oxlint-anti-slop`) and
 `scripts/build.js` runs `slop-detector --max-warnings=0` against `content/**` (configured in
 `.slopdetector.json`, including `no-em-dash: "error"`), so code and prose slop fail before deploy.
 
-Production deploys from `main` through Workers Builds; do not run the manual deploy script unless explicitly requested.
+## Audit, UI & Ship Rules
+
+- **Subtractive UI & clean copy**: cut redundant sections, controls, and filler; never repeat a CTA, link, or logo already visible on the same screen; drop restating subtitles, defensive hedges, and stale counts.
+- **Accurate media & comparisons**: keep `motion/*.html`, recorded clips/posters in `public/img/work/`, `content/products.json`, and tables aligned with live releases; never mix incomparable tiers or units on one scale.
+- **Security & SEO**: never trust raw `X-Forwarded-Host`/`Proto` on cached responses; ship `Content-Security-Policy` (with `frame-ancestors 'none'` and exact style hashes), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security` across static assets and Worker responses (`405`/`416`), keep immutable `Cache-Control` on `/img/og/*` and hashed scripts, and keep per-page `canonical`, OG tags, `sitemap.xml`, and `robots.txt` valid.
+- **Verify locally**: run `pnpm lint`, `pnpm lint:prose`, `pnpm test`, `pnpm build`, and headless desktop (`1440x900`) + mobile (`390x844`) visual checks via an isolated `agent-browser --session ferdousbhai` (always closed in a `trap`; never `close --all`).
+- **Ship means live**: push `main`, watch any triggered CI green, deploy production via `pnpm run deploy` (`cf deploy`; never `pnpm deploy`) when Workers Builds does not auto-deploy, and verify `https://ferdousbhai.com` live (HTTP 200, security headers, redirects, Range 206, and OG cards).
 
 ## Cloudflare CLI
 

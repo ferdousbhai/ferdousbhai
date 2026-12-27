@@ -697,6 +697,7 @@ const docStylesheet = minifyCss(`
   color: var(--ink);
   font-family: var(--mono);
   font-size: 0.875em;
+  overflow-wrap: anywhere;
 }
 .doc pre, .doc img {
   border: 1px solid var(--line);
@@ -731,6 +732,7 @@ const docStylesheet = minifyCss(`
 }
 .doc .copy-btn:hover { color: var(--ink); border-color: var(--dim); }
 .doc .copy-btn.is-copied { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.doc pre code, .doc table code { overflow-wrap: normal; }
 .doc pre code { padding: 0; background: none; font-size: inherit; }
 .doc img, .doc .doc-media {
   display: block;
@@ -1442,6 +1444,7 @@ const generatedFiles = {
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000
 
 ${routeHeaders}
