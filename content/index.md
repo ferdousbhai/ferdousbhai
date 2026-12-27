@@ -27,7 +27,7 @@ order: Ghost, For you, Ghost Models
 
 ### Apps
 
-- [Omashop](https://ferdousbhai.com/omashop): 100 third-party tested animal-free picks, screenshot visual search across Shopify stores, price-drop and delivery alerts, and native Shop checkout.
+- [Omashop](https://ferdousbhai.com/omashop): Third-party tested animal-free picks, screenshot visual search across Shopify stores, price-drop and delivery alerts, and native Shop checkout.
 - [Lastbook](https://ferdousbhai.com/lastbook): An offline survival library: manuals, videos, encyclopedias and a world map, with a local assistant and agent CLI.
 - [Algorave](https://ferdousbhai.com/algorave): Live-coding music studio with Strudel Web Audio, a time-aware AI DJ and an agent CLI.
 

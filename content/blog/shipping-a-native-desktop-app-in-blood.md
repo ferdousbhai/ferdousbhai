@@ -10,7 +10,7 @@ When [Blood](https://github.com/anomalyco/blood) launched earlier this month, mo
 
 The test case was [Omashop](/omashop): a native shopping app and JSON CLI for Linux/Omarchy (`Vulkan` + `Wayland`) and macOS Apple Silicon (`Metal` + `AppKit`), built over [Upgraded Living](https://upgraded.living), Shopify Global Catalog, and Shopify's official `@shopify/shop` CLI.
 
-![Omashop running on Omarchy Linux with Vulkan: responsive multi-column photo grid, studio detail inspector, and live dark/light theme parity](/img/work/omashop-app.webp)
+![Omashop running on Omarchy Linux with Vulkan: a full-width photo grid that follows the live theme](/img/work/omashop-app.webp)
 
 ## By the numbers
 

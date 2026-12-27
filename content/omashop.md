@@ -1,14 +1,14 @@
 ---
 title: Omashop
 seo_title: Omashop · Native Linux, Omarchy & macOS shopping app
-description: 100 third-party tested animal-free picks from upgraded.living, screenshot visual search across Shopify stores, price-drop and delivery alerts, and native Shop checkout on Omarchy and macOS.
+description: Third-party tested animal-free picks from upgraded.living, screenshot visual search across Shopify stores, price-drop and delivery alerts, and native Shop checkout on Omarchy and macOS.
 ---
 
 # Omashop
 
-A fast desktop shopping app and JSON CLI for [Omarchy](/omarchy), Arch Linux and [Apple Silicon macOS](/mac). Opens immediately from local cache into 100 third-party tested, 100% animal-free picks from [Upgraded Living](https://upgraded.living), searches millions of Shopify merchants by text, pasted image or screen snip, watches prices and deliveries, and checks out through Shop.
+A fast desktop shopping app and JSON CLI for [Omarchy](/omarchy), Arch Linux and [Apple Silicon macOS](/mac). Opens immediately from local cache into third-party tested, 100% animal-free picks from [Upgraded Living](https://upgraded.living), searches millions of Shopify merchants by text, pasted image or screen snip, watches prices and deliveries, and checks out through Shop.
 
-![Omashop: responsive visual gallery of vetted animal-free picks, studio detail inspector, and live Shopify Global Catalog search](/img/work/omashop-app.webp)
+![Omashop: a full-width photo gallery of vetted animal-free picks with live prices](/img/work/omashop-app.webp)
 
 ## Install
 
@@ -24,8 +24,8 @@ Installs `Omashop.app` (native Metal) and the `omashop` CLI on macOS, or the Vul
 
 ## Gallery, visual search and alerts
 
-- **Curated gallery (`Ctrl+1`)**: responsive 2 to 5 column photo grid across 100 animal-free, third-party tested picks with live Shopify prices, lab verdicts, overpriced traps avoided, and a studio inspector.
-- **Stacks (`Ctrl+2`)**: multi-item protocols with live totals and savings vs overpriced equivalents.
+- **Curated gallery (`Ctrl+1`)**: a photo grid as wide as the window, with live Shopify prices. Open a pick for a large photo, its verdict, evidence and specs.
+- **Stacks (`Ctrl+2`)**: multi-item setups with live totals and savings vs overpriced equivalents.
 - **Search All + Visual Search (`Ctrl+3`, `Ctrl+I`, `Ctrl+Shift+S`)**: live search across Shopify Global Catalog via `upgraded.living/api/v1/search` with max-price, region/currency, Animal-Free filtering, `Find Similar`, clipboard image paste (`Ctrl+I`), screen region snip (`Ctrl+Shift+S`), and live size/option switching via `shop catalog get`.
 - **Watchlist and delivery alerts (`Ctrl+D`, `Ctrl+L`)**: track any curated or global product locally for price drops, target prices and restocks, plus desktop notifications when Shop orders ship or deliver (optional 15-minute timer via `omashop alerts enable`).
 - **Native Shop checkout and orders (`Ctrl+4`, `Ctrl+B`)**: connect your Shop account in-app via the official `shop` CLI for saved addresses, active shipment tracking, per-merchant bags and native checkout, with direct browser checkout one click away.
