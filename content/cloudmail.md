@@ -1,14 +1,18 @@
 ---
 title: Cloudmail
-seo_title: Cloudmail · Self-hosted Cloudflare email for Omarchy & macOS
-description: Self-hosted email on your own domains in your own Cloudflare account. Native Omarchy and Apple Silicon macOS apps, web client, Screener, CLI and remote MCP server.
+seo_title: Cloudmail · Unlimited Cloudflare custom-domain email (*@domain)
+description: Unlimited custom-domain email (*@domain) in your own Cloudflare account: 1-click deploy, HEY-style Screener, web PWA, CLI, remote MCP, and native Linux + Apple Silicon macOS apps.
 ---
 
 # Cloudmail
 
-Email on your own domains, run from your own [Cloudflare](https://www.cloudflare.com) account. Native [Omarchy](/omarchy) and [Apple Silicon macOS](/mac) apps, web client, CLI and remote MCP server for agents; one install handles multiple domains.
+Unlimited custom-domain email (`*@domain.com`) in your own [Cloudflare](https://www.cloudflare.com) account with no mail server, IMAP, or third-party mail provider ($0/mo to receive, ~$5/mo Cloudflare Workers Paid to send). Web PWA, CLI, remote MCP server, and native [Omarchy](/omarchy) + [Apple Silicon macOS](/mac) apps; one install handles multiple domains.
 
 ![Cloudmail: screening new senders across your own domains on Cloudflare, blocking forged DMARC mail](/img/work/cloudmail.mp4)
+
+## Without the command line {#deploy}
+
+[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/ferdousbhai/cloudmail/tree/main/worker) forks and deploys the Worker to your Cloudflare account, then opens setup for your domains, `*@domain` catch-all rules, web PWA at `mail.<your domain>`, and remote MCP ([guide](https://github.com/ferdousbhai/cloudmail/blob/main/docs/deploy.md)).
 
 ## Install
 
@@ -16,21 +20,17 @@ On [Omarchy](/omarchy) and Arch Linux (`x86_64`, `aarch64`):
 
 {install:cloudmail}
 
-On [Apple Silicon macOS](/mac) (macOS 15+, no `sudo`):
+On [Apple Silicon macOS](/mac) (macOS 15+, CI-built beta, no `sudo`):
 
 {install-macos:cloudmail}
 
-Installs Cloudmail (`omarchy update` keeps Linux current; macOS installs native SwiftUI `Cloudmail.app` + `cloudmail` / `cmail` CLI; pass `--with-skill` or run `cloudmail skill install` for the agent skill). Then start `cloudmail init`, or set up a domain directly:
+Installs Cloudmail (`omarchy update` keeps Linux current; macOS installs native SwiftUI `Cloudmail.app` + `cloudmail` / `cmail` CLI; pass `--with-skill` or run `cloudmail skill install` for the agent skill). Then start `cloudmail init`, or set up a domain with unlimited catch-all aliases directly:
 
 ```sh
-cloudmail setup you@yourdomain.com
+cloudmail setup you@yourdomain.com '*@yourdomain.com'
 ```
 
-`setup` signs in to Cloudflare, deploys your Worker, turns on sending and receiving, and asks before replacing existing MX records (`--forward-to` mirrors mail to your old inbox during migration).
-
-## Without the command line {#deploy}
-
-[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/ferdousbhai/cloudmail/tree/main/worker) forks and deploys the Worker to your Cloudflare account, then opens setup for your domain and a web client at `mail.<your domain>` ([guide](https://github.com/ferdousbhai/cloudmail/blob/main/docs/deploy.md)).
+`setup` signs in to Cloudflare, deploys your Worker, turns on sending and receiving, and asks before replacing existing MX records (`--forward-to` mirrors mail to your old inbox during migration). Add catch-all to an existing domain anytime with `cloudmail mailbox add '*@yourdomain.com' --route`: replies send from the exact alias that received the thread, and exact mailboxes always take precedence over `*@domain`.
 
 ## The Screener {#screener}
 
@@ -69,6 +69,7 @@ With the web client enabled, `https://mail.<your domain>/mcp` also works as a re
 
 - [Building apps for an assistant that approximates you](/blog/apps-for-an-assistant)
 - [Source and issues](https://github.com/ferdousbhai/cloudmail)
+- [Hosted control plane interest check](https://github.com/ferdousbhai/cloudmail/issues/15)
 - [Releases](https://github.com/ferdousbhai/cloudmail/releases)
 - [Privacy policy](/cloudmail-privacy)
 - [Install script](https://github.com/ferdousbhai/cloudmail/releases/latest/download/install.sh)
