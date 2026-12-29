@@ -8,6 +8,8 @@ description: Unlimited custom-domain email (*@domain) in your own Cloudflare acc
 
 Unlimited custom-domain email (`*@domain.com`) in your own [Cloudflare](https://www.cloudflare.com) account with no mail server, IMAP, or third-party mail provider ($0/mo to receive, ~$5/mo Cloudflare Workers Paid to send). Web PWA, CLI, remote MCP server, and native [Omarchy](/omarchy) + [Apple Silicon macOS](/mac) apps; one install handles multiple domains.
 
+**[Try the live demo](https://cloudmail-demo.ferdousbhai.com)** (interactive web PWA, no account needed).
+
 ![Cloudmail: screening new senders across your own domains on Cloudflare, blocking forged DMARC mail](/img/work/cloudmail.mp4)
 
 ## Without the command line {#deploy}
@@ -20,11 +22,11 @@ On [Omarchy](/omarchy) and Arch Linux (`x86_64`, `aarch64`):
 
 {install:cloudmail}
 
-On [Apple Silicon macOS](/mac) (macOS 15+, CI-built beta, no `sudo`):
+On [Apple Silicon macOS](/mac) (macOS 15+, Homebrew):
 
 {install-macos:cloudmail}
 
-Installs Cloudmail (`omarchy update` keeps Linux current; macOS installs native SwiftUI `Cloudmail.app` + `cloudmail` / `cmail` CLI; pass `--with-skill` or run `cloudmail skill install` for the agent skill). Then start `cloudmail init`, or set up a domain with unlimited catch-all aliases directly:
+Installs Cloudmail (`omarchy update` keeps Linux current; Homebrew installs native SwiftUI `Cloudmail.app` + `cloudmail` / `cmail` CLI; pass `--with-skill` on Linux or run `cloudmail skill install` for the agent skill). Then start `cloudmail init`, or set up a domain with unlimited catch-all aliases directly:
 
 ```sh
 cloudmail setup you@yourdomain.com '*@yourdomain.com'
@@ -67,6 +69,7 @@ With the web client enabled, `https://mail.<your domain>/mcp` also works as a re
 
 ## Links
 
+- [Cloudmail: custom-domain email on one Cloudflare Worker](/blog/cloudmail-email-on-cloudflare)
 - [Building apps for an assistant that approximates you](/blog/apps-for-an-assistant)
 - [Source and issues](https://github.com/ferdousbhai/cloudmail)
 - [Hosted control plane interest check](https://github.com/ferdousbhai/cloudmail/issues/15)
