@@ -42,13 +42,13 @@ People you email are auto-approved, `:direct` addresses like `support@` skip the
 
 ## Share it {#share}
 
-Invite others without giving them a Cloudflare account. Everyone sees only their own mail, and you can share mailboxes like `support@`:
+Invite family or teammates without giving them a Cloudflare account. Everyone sees only their own mail, and you can share mailboxes like `support@` with assignee claiming, internal notes, and live drafting warnings:
 
 ```sh
 cloudmail user invite sam --mailbox sam@theirdomain.com
 ```
 
-They join with `cloudmail connect '<invite link>'`.
+For browser access (no CLI or Google account needed), they open `https://mail.<your domain>/invite/inv_…` to create a Passkey and sign straight into the Web PWA (with opt-in Web Push, `.ics` calendar RSVP, and 2-step Gmail Takeout `.zip`/`.tgz`/folder import). For the CLI or desktop app, they join with `cloudmail connect '<invite link>'`.
 
 ## From the terminal and MCP
 
@@ -58,6 +58,7 @@ They join with `cloudmail connect '<invite link>'`.
 cloudmail screener
 cloudmail inbox --unread
 cloudmail reply <thread-id> -m "Sounds good."
+cloudmail import ~/Takeout/Mail/*.mbox --dry-run
 ```
 
 With the web client enabled, `https://mail.<your domain>/mcp` also works as a remote MCP server for claude.ai and other agents.
