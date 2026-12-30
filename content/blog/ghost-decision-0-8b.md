@@ -1,6 +1,7 @@
 ---
 title: Why Ghost runs two models
-description: Why an always-on personal assistant needs a tiny reflex model for triage and privacy plus a conversational model for acting, with both local-first and cloud options.
+seo_title: Why Ghost runs two models · Local CPU triage & Ghost Agent
+description: Why Ghost and For you split a 774 MiB CPU triage and tool-veto model from a local or cloud coding agent, with benchmarks on Linux and Apple Silicon macOS.
 date: 2026-12-19
 ---
 
@@ -81,6 +82,7 @@ ghost setup --local
 ```
 
 - [Ghost](/ghost) and [For you](/for-you)
+- [Building apps for an assistant that approximates you](/blog/apps-for-an-assistant)
 - [Ghost Decision 0.8B overview](/ghost-models#decision) and [weights on Hugging Face](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF)
 - [Ghost Agent overview](/ghost-models#agent) ([Ghost Agent E2B LiteRT-LM](https://huggingface.co/ferdous/ghost-agent-e2b-litertlm) and [GGUF](https://huggingface.co/ferdous/ghost-agent-e2b-GGUF))
 - [ghost-models: unified training, eval & weekly flywheel repo](https://github.com/ferdousbhai/ghost-models) ([`decision/`](https://github.com/ferdousbhai/ghost-models/tree/main/decision), [`agent/`](https://github.com/ferdousbhai/ghost-models/tree/main/agent))

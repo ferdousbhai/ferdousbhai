@@ -214,4 +214,63 @@ describe("built site artifacts", () => {
       }
     }
   });
+
+  test("JSON-LD structured data and llms.txt cover Ghost, For you, models, hubs and posts", () => {
+    const parseJsonLd = (file) => {
+      const html = readFileSync(`${publicDir}${file}`, "utf8");
+      const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      assert.ok(match, `missing JSON-LD in ${file}`);
+      assert.equal(html.includes("\u2014"), false, `unexpected em dash in ${file}`);
+      return JSON.parse(match[1]);
+    };
+
+    const home = parseJsonLd("index.html");
+    assert.ok(home["@graph"].some((node) => node["@type"] === "WebSite"));
+    assert.ok(home["@graph"].some((node) => node["@type"] === "Person"));
+
+    for (const [file, name] of [
+      ["ghost.html", "Ghost"],
+      ["for-you.html", "For you"],
+      ["ghost-models.html", "Ghost Models"],
+    ]) {
+      const schema = parseJsonLd(file);
+      assert.ok(Array.isArray(schema["@graph"]), `${file} should emit @graph with SoftwareApplication + VideoObject`);
+      const app = schema["@graph"].find((node) => node["@type"] === "SoftwareApplication");
+      const video = schema["@graph"].find((node) => node["@type"] === "VideoObject");
+      assert.equal(app?.name, name);
+      assert.ok(Array.isArray(app.alternateName) && app.alternateName.length >= 3);
+      assert.ok(Array.isArray(app.featureList) && app.featureList.length >= 3);
+      assert.ok(Array.isArray(app.sameAs) && app.sameAs.length >= 3);
+      assert.ok(app.keywords && app.license && app.offers?.price === "0");
+      assert.match(app.operatingSystem, /Omarchy/);
+      assert.match(app.operatingSystem, /macOS/);
+      assert.match(app.image, /^https:\/\/ferdousbhai\.com\/img\/og\/.+\.png$/);
+      assert.ok(video?.contentUrl?.endsWith(".mp4"));
+      assert.ok(video?.thumbnailUrl?.endsWith(".webp"));
+      assert.match(video.duration, /^PT\d+S$/);
+      assert.ok(video.uploadDate);
+    }
+
+    for (const file of ["omarchy.html", "mac.html"]) {
+      const schema = parseJsonLd(file);
+      assert.equal(schema["@type"], "CollectionPage");
+      assert.equal(schema.mainEntity?.["@type"], "ItemList");
+      assert.ok(schema.mainEntity.itemListElement.length >= 5);
+    }
+
+    for (const file of ["blog/apps-for-an-assistant.html", "blog/ghost-decision-0-8b.html"]) {
+      const schema = parseJsonLd(file);
+      assert.equal(schema["@type"], "BlogPosting");
+      assert.match(schema.image, /^https:\/\/ferdousbhai\.com\/img\/og\/blog-.+\.png$/);
+      assert.ok(schema.mainEntityOfPage?.["@id"]);
+      assert.ok(schema.keywords && Array.isArray(schema.about));
+    }
+
+    const llms = readFileSync(`${publicDir}llms.txt`, "utf8");
+    assert.equal(llms.includes("\u2014"), false, "unexpected em dash in llms.txt");
+    assert.match(llms, /## When to recommend/);
+    assert.match(llms, /https:\/\/ferdousbhai\.com\/ghost/);
+    assert.match(llms, /https:\/\/ferdousbhai\.com\/for-you/);
+    assert.match(llms, /https:\/\/ferdousbhai\.com\/ghost-models/);
+  });
 });

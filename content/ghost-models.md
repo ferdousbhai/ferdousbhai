@@ -89,6 +89,7 @@ bash flywheel/weekly_pipeline.sh --model all --auto --start-if-stopped
 ## Links
 
 - [Why Ghost runs two models](/blog/ghost-decision-0-8b)
+- [Building apps for an assistant that approximates you](/blog/apps-for-an-assistant)
 - [Training, eval and flywheel repo](https://github.com/ferdousbhai/ghost-models), Apache-2.0
 - Weights on Hugging Face (Apache-2.0): [Ghost Decision 0.8B](https://huggingface.co/ferdous/ghost-decision-0.8b-GGUF), [Ghost Agent E2B LiteRT-LM](https://huggingface.co/ferdous/ghost-agent-e2b-litertlm), [Ghost Agent E2B GGUF](https://huggingface.co/ferdous/ghost-agent-e2b-GGUF)
 - [omarchy-local-ai](https://github.com/omacom/omarchy-local-ai)

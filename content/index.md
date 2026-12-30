@@ -1,6 +1,6 @@
 ---
 title: Ferdous Bhai's kitchen
-seo_title: Ferdous Bhai's kitchen · Native Omarchy & macOS apps
+seo_title: Ferdous Bhai's kitchen · Ghost, For you, Omarchy & macOS apps
 name: Ferdous Bhai
 description: Native Omarchy and macOS apps, local AI models and web tools: Ghost, For you, iCloud, Omacloud, Messages, Recall, Cloudmail, Lastbook, Algorave and Omashop.
 summary: Personal site of Ferdous Bhai. Native Omarchy and macOS apps, local AI models, web apps and Chrome extensions: {projects}.

@@ -1,12 +1,12 @@
 ---
 title: Ghost
-seo_title: Ghost · Local-first personal AI for Omarchy, Linux & macOS
-description: Local-first AI assistant for Omarchy, Linux and Apple Silicon macOS over your mail, chats, calendar, notes and photos. Runs on local models or your existing AI subscriptions.
+seo_title: Ghost · Local personal AI assistant for Omarchy, Linux & Mac
+description: Open-source local personal AI assistant for Omarchy, Linux and Apple Silicon macOS over mail, chats, calendar, notes and photos. Local models or your AI subscriptions.
 ---
 
 # Ghost
 
-One assistant over your mail, chats, calendar, notes and photos on [Omarchy](/omarchy) and [Apple Silicon macOS](/mac). It sits in your bar, one key away from any window, and runs on local models or the AI subscriptions you already pay for.
+Open-source personal AI assistant over your local mail, chats, calendar, reminders, notes, photos, files and GitHub on [Omarchy](/omarchy), Arch Linux and [Apple Silicon macOS](/mac). Built as a native Rust daemon (`ghostd`) with a GTK4 prompt bar on Linux and SwiftUI `Ghost.app` on macOS, it sits one key away from any window and runs on local models or the AI subscriptions you already pay for.
 
 ![Ghost: For you hover triage, 1-click archive, and ghost-bar answer with clickable sources](/img/work/ghost.mp4)
 
@@ -33,10 +33,10 @@ Installs `Ghost.app`, `ghostd`, `ghost`, the unified `icloud` helper (sharing th
 ## How it works
 
 - **Inbox triage with undo**: pairs with [For you](/for-you) in the bar for 1-click actions, an undo ledger, and a "Handle all" walkthrough.
-- **One continuous thread**: talk from the bar, terminal (`ghost`) or phone ([summonghost.com](https://summonghost.com) over Tailscale); questions route to the right thread automatically, and `Alt+S` attaches the active window.
+- **One continuous thread with parallel lanes**: talk from the bar, terminal (`ghost`) or phone ([summonghost.com](https://summonghost.com) over Tailscale); up to 3 parallel lanes keep quick side checks from interrupting active tasks, and `Alt+S` attaches the active window.
+- **Your real mail, chats, calendar, notes and photos**: connects to whichever Gmail, iCloud, Cloudmail, HEY, WhatsApp, Telegram, Signal, Android SMS, iMessage, reminders, files or GitHub tools you use, with clickable source cards for every item read.
 - **Plain Markdown memory**: notes and reminders live in `~/Documents/Notes` and `~/Documents/Reminders` (synced with [iCloud for Omarchy](/icloud)), searchable alongside your conversation logs (`ghost show --search`).
-- **Safe by default**: asks before sending to anyone, spending money or deleting for good, with editable drafts right inside the prompt.
-- **Learns your rules locally**: `ghost instructions learn` mines recent overrides so your Ghost tunes its own `instructions.md` on disk.
+- **Safe by default, learns locally**: asks before sending to anyone, spending money or deleting for good, with editable drafts right inside the prompt; `ghost instructions learn` mines recent overrides so your Ghost tunes its own `instructions.md` on disk.
 
 ## Local models and cloud subscriptions
 

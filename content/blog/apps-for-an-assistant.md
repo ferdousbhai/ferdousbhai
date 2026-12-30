@@ -1,6 +1,7 @@
 ---
 title: Building apps for an assistant that approximates you
-description: Concrete lessons from building a local-first app stack around Ghost: token efficiency, disposable caches, cheap local filtering, plain-file owner state and deleting what models absorb.
+seo_title: Building local-first apps for a personal AI assistant · Ghost
+description: Lessons from building Ghost and For you on Linux and macOS: token-efficient CLIs, disposable caches, local CPU inbox triage, and plain-file owner memory.
 date: 2026-12-18
 ---
 
