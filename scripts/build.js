@@ -1175,6 +1175,7 @@ const blogRoutes =
         ...posts.map((post) => ({
           path: post.path,
           pageTitle: post.meta.title,
+          seoTitle: post.meta.seo_title,
           description: post.meta.description,
           publishedAt: post.meta.date,
           jsonLd: postJsonLd(post),

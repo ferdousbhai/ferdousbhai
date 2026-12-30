@@ -1,6 +1,7 @@
 ---
 title: Omacloud: encrypted sync for humans and AI agents
-description: Encrypted Omarchy backup & sync (one machine or many), 24/7 hosted remote MCP (14-day free trial), plain restic, and $0 forever on your own storage + local MCP.
+seo_title: Omacloud · Encrypted iCloud Alternative for Omarchy (Sync & Backup)
+description: Encrypted iCloud alternative for Omarchy Linux: sync files, dotfiles, settings, and keys on plain restic with 30-day Time Machine versions and 24/7 remote MCP.
 date: 2026-12-18
 ---
 

@@ -8,6 +8,8 @@ description: Native Linux and Arch/Omarchy apps for Apple Mail, Calendar, Contac
 
 Native [Omarchy](https://omarchy.org) apps for Apple Mail, Calendar, Contacts, Notes, Reminders, Photos and Find My, `~/iCloud Drive` synced two-way, and one `icloud` CLI for you and your agents.
 
+Want an encrypted, open-source iCloud alternative for Omarchy instead of Apple's servers (home folders, dotfiles, settings, 30-day Time Machine versions, machine migration, and your own storage)? Use [Omacloud](https://omacloud.computer) ([GitHub](https://github.com/ferdousbhai/omacloud)).
+
 ![iCloud for Omarchy: Notes, Photos and Find My](/img/work/icloud-for-omarchy.mp4)
 
 ## Install

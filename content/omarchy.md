@@ -1,6 +1,6 @@
 ---
 title: Omarchy apps
-seo_title: Omarchy & Arch Linux apps · iCloud, Messages, Recall, Ghost
+seo_title: Omarchy & Arch Linux apps · iCloud, Omacloud, Messages, Ghost
 description: Native Linux and Arch/Omarchy apps with one-line installs: iCloud, Omacloud, Messages, Recall, Cloudmail, Ghost, For you, Lastbook, Algorave, Omashop and local models.
 ---
 
