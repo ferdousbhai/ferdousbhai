@@ -14,7 +14,7 @@ order: Ghost, For you, Ghost Models
 ### Ghost
 
 - [Ghost](https://ferdousbhai.com/ghost): Personal AI assistant over your own mail, chats, calendar, notes and photos. Runs on local models or your existing AI subscriptions.
-- [For you](https://ferdousbhai.com/for-you): One inbox for what actually needs you across mail, chats, calendar, GitHub and reminders, with 1-click actions and undo.
+- [For you](https://ferdousbhai.com/for-you): Your local AI chief of staff across mail, chats, calendar, and GitHub. Mutes the noise, queues 1-click actions with undo, and wakes your coding agents when real events hit.
 - [Ghost Models](https://ferdousbhai.com/ghost-models): Open-weight local models for Ghost and For you: a 0.8B CPU router and tool guardrail, plus a multimodal Gemma 4 E2B assistant.
 
 ### Your data

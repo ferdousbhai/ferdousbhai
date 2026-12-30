@@ -1,12 +1,12 @@
 ---
 title: For you
-seo_title: For you · Cross-app inbox triage hub for Omarchy, Linux & macOS
-description: Cross-app attention hub for Omarchy, Linux and Apple Silicon macOS: triages mail, chats, calendar, GitHub and reminders with 1-click actions and undo.
+seo_title: For you · Local AI chief of staff for Omarchy, Linux & macOS
+description: Your local AI chief of staff across mail, chats, calendar, and GitHub. Mutes the noise, queues 1-click actions with undo, and wakes your coding agents when real events hit.
 ---
 
 # For you
 
-One inbox for what actually needs your attention across mail, chats, calendar, GitHub and reminders, on [Omarchy](/omarchy), Linux and [Apple Silicon macOS](/mac). It filters noise in the background with a tiny local model (or cloud Gemini), gives you reversible 1-click actions with an undo ledger, and works standalone or with [Ghost](/ghost), `agy`, Claude Code, Codex or any script.
+Your local AI chief of staff across mail, chats, calendar, GitHub and reminders, on [Omarchy](/omarchy), Linux and [Apple Silicon macOS](/mac). It mutes the noise in the background with a tiny local model (or cloud Gemini), queues reversible 1-click actions with an undo ledger, and wakes [Ghost](/ghost), `agy`, Claude Code, Codex or any script when real events hit.
 
 ![For you: cross-app triage in the Omarchy bar with local ghost-decision-0.8b, 1-click archive and Undo ledger](/img/work/for-you.mp4)
 
