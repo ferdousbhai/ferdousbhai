@@ -6,7 +6,7 @@ description: Give your AI agent your WhatsApp, Telegram and Signal. Chats save a
 
 # Messages for Omarchy
 
-Give your AI agent your WhatsApp, Telegram and Signal. Every chat is saved as plain files on your computer. You read and answer in one window on [Omarchy](https://omarchy.org) and Arch Linux.
+Give your AI agent your WhatsApp, Telegram and Signal. Every chat is saved as plain files on your computer. You read and answer in one window on [Omarchy](https://omarchy.org) and Arch Linux. Link multiple accounts on each messenger, like a personal and a work WhatsApp.
 
 ![Messages: WhatsApp, Telegram and Signal in one Inbox, plus a stranger let in from the Screener](/img/work/messages.mp4)
 
