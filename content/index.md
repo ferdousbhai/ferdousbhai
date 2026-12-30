@@ -20,7 +20,7 @@ order: Ghost, For you, Ghost Models
 ### Your data
 
 - [iCloud for Omarchy](https://ferdousbhai.com/icloud): Mail, calendar, contacts, reminders, notes, photos, Find My and iCloud Drive, with one sign-in.
-- [Messages](https://ferdousbhai.com/messages): WhatsApp, Telegram and Signal in one window. Every chat is saved as a plain folder on your computer.
+- [Messages](https://ferdousbhai.com/messages): WhatsApp, Telegram, Signal and Android SMS in one window. Every chat is saved as a plain folder on your computer.
 - [Cloudmail](https://ferdousbhai.com/cloudmail): Email on your own domains, run from your own Cloudflare account.
 - [Omacloud](https://omacloud.computer): End-to-end encrypted backup, sync and remote MCP access to your files on Omarchy. Free 1 GB or your own storage.
 - [Recall](https://ferdousbhai.com/recall): Search your files, photos, recordings and code by meaning, on your computer. Your agents can search it too.
