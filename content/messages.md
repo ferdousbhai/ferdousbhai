@@ -1,12 +1,12 @@
 ---
 title: Messages for Omarchy
-seo_title: Messages for Linux & Omarchy · WhatsApp, Telegram & Signal
-description: Native Linux and Arch/Omarchy app for WhatsApp, Telegram and Signal in one window. Chats save as plain folders on disk, with a Screener for unknown senders.
+seo_title: WhatsApp, Telegram & Signal for AI agents · Messages for Omarchy
+description: Give your AI agent your WhatsApp, Telegram and Signal. Chats save as plain files on Omarchy and Arch Linux. Agents draft, you send.
 ---
 
 # Messages for Omarchy
 
-WhatsApp, Telegram and Signal in one [Omarchy](https://omarchy.org) window. Every chat saves on disk as a plain folder in its messenger's own export format, ready for you or your agents.
+Give your AI agent your WhatsApp, Telegram and Signal. Every chat is saved as plain files on your computer. You read and answer in one window on [Omarchy](https://omarchy.org) and Arch Linux.
 
 ![Messages: WhatsApp, Telegram and Signal in one Inbox, plus a stranger let in from the Screener](/img/work/messages.mp4)
 
@@ -25,6 +25,14 @@ tgcli auth                                  # login code or QR (WhatsApp, Signal
 systemctl --user enable --now tgcli-sync
 loginctl enable-linger "$USER"              # once: keep syncing while logged out
 ```
+
+## Use it with your agent {#agents}
+
+```sh
+wacli skill install    # also tgcli, sigcli
+```
+
+Then ask Claude Code, Codex or any agent that runs shell commands: "What did I miss on WhatsApp today?" or "Draft a reply to Sam on Telegram". The skills tell agents to draft by default and send only when you confirm.
 
 ## The app and Screener {#app}
 
@@ -48,7 +56,7 @@ omarchy plugin add https://github.com/ferdousbhai/messages-for-omarchy.git --ena
 - Telegram: `~/Telegram/<account>/<chat>/result.json` + media (Telegram Desktop JSON)
 - Signal: `~/Signal/<account>/main.jsonl` + `files/` (Signal plaintext export)
 
-No database; uninstalling leaves these folders intact. Each tool writes `.nosync` so [Omacloud](https://omacloud.computer) skips them; opt-in agent skills install with `--with-skill` or `<tool> skill install`.
+No database; uninstalling leaves these folders intact. Each tool writes `.nosync` so [Omacloud](https://omacloud.computer) skips them.
 
 View-once media (photos, video, voice notes) is never saved. Disappearing messages expire on WhatsApp and Telegram, and are never written on Signal.
 
