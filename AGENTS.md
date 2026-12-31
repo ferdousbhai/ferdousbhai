@@ -15,11 +15,12 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   order (first is the project list, second is contact); each project entry must be a
   `- [label](url): blurb` line (contact entries may carry a `Label: ` prefix and omit the blurb).
   The project list's `### ` headings group it in the markdown only; the page shows every entry in list
-  order in one even grid (2 columns on a phone, 3 on a tablet, 5 on a laptop) under the page's `title`.
+  order in one even grid (2 columns, 5 on a laptop) under the page's `title`.
   `{projects}` in any frontmatter value is replaced
   with the project names. A missing section fails the build. Each entry shows
-  `public/img/work/<slug>.webp` (slug: the label lowercased, runs of other characters as
-  `-`), its name and one short sentence; the homepage has no motion.
+  `public/img/cover/<slug>.webp` (slug: the label lowercased, runs of other characters as
+  `-`), its name and one short sentence; a missing picture fails the build, and the homepage has no
+  motion. The list is a selection: projects left off it keep their pages.
 - `content/products.json`: the one catalog of the Omarchy and macOS products (id, what it's for,
   source, page, `platforms`, `install`, optional `install_macos`, `note`, `mac_note`). A page line
   `{install:<id>}` becomes that product's Omarchy install command, `{install-macos:<id>}` becomes
@@ -41,6 +42,9 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   and posters in `public/img/work/` are tracked; this repo has no recorder, so record a changed
   scene outside it (step `render(t)` at 30 fps, encode with ffmpeg). Scenes hold invented sample
   content only: never a real person, address, file, message or location.
+- `motion/covers.html?<slug>`: draws a project's homepage picture, one softly lit 3D object in its own
+  colour. For a new project add a scene there, screenshot it at 1000x1000 with a headless
+  Chromium and save it as a 640x640 WebP in `public/img/cover/`.
 - `content/<slug>.md`: any other file is a page served at `/<slug>` (and `/<slug>.md`), with
   `title`, `description` and optional `seo_title` frontmatter and a body in plain markdown: headings, paragraphs,
   bullet lists, fenced code, images or `.mp4` clips on their own line (PNG, WebP, or `.mp4` with a

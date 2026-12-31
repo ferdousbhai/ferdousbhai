@@ -1,0 +1,170 @@
+<!doctype html>
+<!-- The homepage pictures: one softly lit object per project, each in its own
+     colour. Open covers.html?<slug> in a 1000x1000 window; it draws one still
+     frame (public/img/cover/<slug>.webp is that frame at 640x640). -->
+<meta charset="utf-8">
+<style>html, body { margin: 0; background: #000; overflow: hidden } canvas { display: block; width: 1000px; height: 1000px }</style>
+<canvas width="1000" height="1000"></canvas>
+<script>
+// Each scene: backdrop, three material colours, camera height and distance, and
+// a map() that returns the nearest distance and sets the material (1 to 4).
+const SCENES = {
+  "ghost": { back: "#7a5cf0", a: "#fbf6ff", b: "#17102e", c: "#ff8fb1", cam: [1.5, 6.3], map: `
+    p.y -= .12; p.xz *= rot(-.22);
+    float ang = atan(p.x, p.z), low = clamp((1.25 - p.y) / 1.1, 0., 1.);
+    float rad = .88 + .10 * low + .05 * low * cos(ang * 7.);
+    float body = length(vec3(p.x, max(p.y - 1.25, 0.), p.z)) - rad;
+    body = smax(body, .2 + .11 * cos(ang * 7.) - p.y, .12);
+    body = smin(body, length(p - vec3(-.98, .98, .22)) - .17, .22);
+    body = smin(body, length(p - vec3(.98, 1.08, .22)) - .17, .22);
+    add(body * .75, 1.);
+    vec3 e = vec3(abs(p.x) - .29, p.y - 1.42, p.z - .83);
+    add((length(e / vec3(.11, .17, .08)) - 1.) * .08, 2.);
+    vec3 k = vec3(abs(p.x) - .54, p.y - 1.17, p.z - .73);
+    add((length(k / vec3(.12, .07, .06)) - 1.) * .06, 3.);` },
+  "for-you": { back: "#1b3fd6", a: "#3d63f2", b: "#ffc23d", c: "#ffffff", cam: [4.2, 6.6], map: `
+    vec2 id = clamp(round(p.xz / .92), vec2(-3., -4.), vec2(3., 2.));
+    vec3 q = vec3(p.x - id.x * .92, p.y - .34, p.z - id.y * .92);
+    float s = length(q) - .34;
+    if (id == vec2(0.)) s = .45;
+    add(s, 1.);
+    add(length(p - vec3(0., .78, 0.)) - .62, 2.);` },
+  "icloud-for-omarchy": { back: "#2f9bf5", a: "#ffffff", b: "#ffd35c", c: "#ffffff", cam: [1.5, 6.4], map: `
+    add(length(p - vec3(.78, 1.98, -.75)) - .62, 2.);
+    float d = length(p - vec3(-.05, 1.28, 0.)) - .76;
+    d = smin(d, length(p - vec3(-.82, 1.02, .05)) - .54, .16);
+    d = smin(d, length(p - vec3(.78, 1.05, .1)) - .58, .16);
+    d = smin(d, length(p - vec3(.2, .95, .4)) - .52, .16);
+    d = smax(d, .55 - p.y, .22);
+    add(d, 1.);` },
+  "messages": { back: "#12a866", a: "#ffffff", b: "#c9f45a", c: "#0c7a4a", cam: [1.5, 6.5], map: `
+    vec3 q = p - vec3(-.3, 1.62, -.25); q.xz *= rot(.2);
+    float d = box(q, vec3(.98, .56, .2), .19);
+    d = smin(d, cone(q, vec3(-.55, -.4, 0.), vec3(-.86, -.86, 0.), .2, .05), .1);
+    add(d, 1.);
+    vec3 o = q - vec3(clamp(round(q.x / .42), -1., 1.) * .42, 0., .2);
+    add(length(o * vec3(1., 1., 1.6)) / 1.6 - .075, 3.);
+    vec3 r = p - vec3(.5, .74, .55); r.xz *= rot(-.2);
+    float e = box(r, vec3(.78, .43, .18), .17);
+    e = smin(e, cone(r, vec3(.45, -.28, 0.), vec3(.76, -.64, 0.), .17, .04), .1);
+    add(e, 2.);` },
+  "cloudmail": { back: "#f2641c", a: "#fff4e6", b: "#ffd9b0", c: "#e0301e", cam: [1.5, 6.2], map: `
+    vec3 q = p - vec3(0., 1.18, 0.); q.xz *= rot(.32); q.xy *= rot(-.12);
+    add(box(q, vec3(1.22, .82, .13), .1), 1.);
+    vec3 f = q - vec3(0., 0., .17);
+    float t = max(dot(vec2(abs(f.x), -f.y), normalize(vec2(.86, 1.16))) - .02, f.y - .74);
+    add(smax(t, abs(f.z) - .05, .05), 2.);
+    add((length((q - vec3(0., -.06, .24)) / vec3(.23, .23, .09)) - 1.) * .08, 3.);` },
+  "omacloud": { back: "#4a2bd0", a: "#a78bff", b: "#f1ecff", c: "#1c0d5c", cam: [1.5, 6.3], map: `
+    p.xz *= rot(.36);
+    add(box(p - vec3(0., .78, 0.), vec3(.88, .7, .42), .22), 1.);
+    vec3 s = p - vec3(0., 1.72, 0.); s.y -= clamp(s.y, -.5, 0.);
+    add(length(vec2(length(s.xy) - .54, s.z)) - .145, 2.);
+    vec3 h = p - vec3(0., .9, .42);
+    float key = min(length(h.xy) - .16, box(vec3(h.xy + vec2(0., .24), 0.), vec3(.065, .2, .1), .04));
+    add(max(key, abs(h.z) - .02), 3.);` },
+  "recall": { back: "#0a8f94", a: "#fff1d8", b: "#ff7d4d", c: "#8df0e4", cam: [1.5, 6.3], map: `
+    vec3 q = p - vec3(-.25, 1.5, 0.); q.xz *= rot(.3);
+    add(length(vec2(length(q.xy) - .8, q.z)) - .15, 1.);
+    add(max(length(q.xy) - .78, abs(q.z) - .03 - .06 * (1. - dot(q.xy, q.xy))), 3.);
+    vec2 n = vec2(.72, -.694);
+    add(cone(q, vec3(n * .95, 0.), vec3(n * 1.14, 0.), .1, .1), 1.);
+    add(cone(q, vec3(n * 1.28, 0.), vec3(n * 1.86, 0.), .19, .21), 2.);` },
+  "omashop": { back: "#f0457f", a: "#ffe3ec", b: "#ffffff", c: "#f0457f", cam: [1.5, 6.4], map: `
+    p.xz *= rot(-.42);
+    vec3 q = p - vec3(0., .92, 0.); q.xz /= 1. - .1 * q.y;
+    float d = box(q, vec3(.86, .9, .42), .07);
+    d = smax(d, -box(q - vec3(0., .75, 0.), vec3(.79, .5, .35), .04), .04);
+    add(d * .85, 1.);
+    vec3 s = vec3(p.x, p.y - 1.86, abs(p.z) - .36); s.y -= clamp(s.y, -.3, .1);
+    add(length(vec2(length(s.xy) - .36, s.z)) - .05, 2.);
+    vec3 h = q - vec3(0., -.05, .42); h.x = abs(h.x); h.y -= h.x * .72 - .06;
+    add(max(length(h.xy) - .3, abs(h.z) - .03) * .7, 3.);` },
+  "algorave": { back: "#d99a06", a: "#ff4d6d", b: "#5b2bd9", c: "#ffffff", cam: [3.4, 9.2], map: `
+    p.xz *= rot(.5);
+    vec2 id = clamp(round(p.xz / .56), vec2(-3., -2.), vec2(3., 2.));
+    for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
+      vec2 c = clamp(id + vec2(i, j), vec2(-3., -2.), vec2(3., 2.));
+      float h = .2 + .62 * (.5 + .5 * sin(c.x * 1.15 + c.y * .9 + .6)) + .3 * (.5 + .5 * sin(c.x * 2.3 - c.y * 1.7));
+      vec3 q = p - vec3(c.x * .56, h, c.y * .56);
+      add(box(q, vec3(.22, h, .22), .1), mod(c.x + c.y, 2.) == 0. ? 1. : 2.);
+    }` },
+  "spicytrade": { back: "#f7a08a", a: "#e3140f", b: "#2f9e3f", c: "#ffffff", cam: [1.5, 6.3], map: `
+    vec3 A = vec3(-.78, 2.02, 0.), B = vec3(-.35, .55, .25), C = vec3(1.25, .62, 0.);
+    float d = 9.; vec3 l = A;
+    for (int i = 1; i <= 14; i++) {
+      float t = float(i) / 14., u = 1. - t;
+      vec3 n = u * u * A + 2. * u * t * B + t * t * C;
+      float r0 = .43 * pow(1. - (t - 1. / 14.) * .97, .75), r1 = .43 * pow(1. - t * .97, .75);
+      d = smin(d, cone(p, l, n, r0, r1), .04); l = n;
+    }
+    add(d * .9, 1.);
+    float s = (length((p - vec3(-.84, 2.26, -.03)) / vec3(.4, .2, .4)) - 1.) * .2;
+    s = smin(s, cone(p, vec3(-.86, 2.35, 0.), vec3(-.72, 2.82, 0.), .1, .075), .14);
+    add(s, 2.);` },
+};
+const scene = SCENES[location.search.slice(1)];
+const vec = (hex) => `vec3(${[1, 3, 5].map((i) => ((parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2).toFixed(4))})`;
+const fragment = `#version 300 es
+precision highp float;
+out vec4 color;
+float best, mat;
+void add(float d, float m) { if (d < best) { best = d; mat = m; } }
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+float smin(float a, float b, float k) { float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
+float smax(float a, float b, float k) { return -smin(-a, -b, k); }
+float box(vec3 p, vec3 b, float r) { vec3 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - r; }
+float cone(vec3 p, vec3 a, vec3 b, float r0, float r1) { vec3 d = b - a; float h = clamp(dot(p - a, d) / dot(d, d), 0., 1.); return length(p - a - d * h) - mix(r0, r1, h); }
+void object(vec3 p) { ${scene.map} }
+float map(vec3 p) { best = 1e3; mat = 0.; object(p); add(smin(p.y, p.z + 5., 4.), 0.); return best; }
+vec3 normal(vec3 p) { vec2 e = vec2(.0012, -.0012);
+  return normalize(e.xyy * map(p + e.xyy) + e.yyx * map(p + e.yyx) + e.yxy * map(p + e.yxy) + e.xxx * map(p + e.xxx)); }
+float shadow(vec3 p, vec3 l) { float r = 1., t = .03;
+  for (int i = 0; i < 48; i++) { float h = map(p + l * t); r = min(r, .5 + .5 * h / (.13 * t)); if (r < 0. || t > 8.) break; t += clamp(h, .02, .3); }
+  r = max(r, 0.); return r * r * (3. - 2. * r); }
+float occlusion(vec3 p, vec3 n) { float o = 0., w = 1.;
+  for (int i = 1; i <= 6; i++) { float h = .09 * float(i); o += (h - map(p + n * h)) * w; w *= .72; } return clamp(1. - 1.15 * o, 0., 1.); }
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+const vec3 BACK = ${vec(scene.back)};
+vec3 shade(vec2 uv) {
+  vec3 eye = vec3(0., ${scene.cam[0].toFixed(2)}, ${scene.cam[1].toFixed(2)}), at = vec3(0., ${scene.cam[0] > 2 ? ".45" : "1.2"}, 0.);
+  vec3 f = normalize(at - eye), r = normalize(cross(f, vec3(0, 1, 0))), u = cross(r, f);
+  vec3 ray = normalize(f * 3.5 + uv.x * r * 1. + uv.y * u);
+  float t = 2.; for (int i = 0; i < 400; i++) { float d = map(eye + ray * t); if (d < .0008 || t > 30.) break; t += d * .8; }
+  vec3 p = eye + ray * t; map(p); float m = mat;
+  vec3 n = normal(p), key = normalize(vec3(-.55, .85, .6)), fill = normalize(vec3(.8, .25, .5));
+  vec3 base = m < .5 ? BACK : m < 1.5 ? ${vec(scene.a)} : m < 2.5 ? ${vec(scene.b)} : ${vec(scene.c)};
+  float sh = shadow(p + n * .01, key), ao = occlusion(p, n), nl = max(dot(n, key), 0.);
+  vec3 light = vec3(1., .96, .9) * 2.3 * nl * sh + mix(BACK, vec3(1.), .45) * (.42 + .3 * n.y) * ao + BACK * .7 * max(-n.y * .6 + .4, 0.) * ao + vec3(.75, .85, 1.) * .3 * max(dot(n, fill), 0.) * ao;
+  vec3 c = base * light;
+  if (m > .5) {
+    vec3 h = normalize(key - ray), k = reflect(ray, n); float fr = pow(1. - max(dot(n, -ray), 0.), 4.);
+    c += vec3(1.) * (.55 * pow(max(dot(n, h), 0.), 90.) * sh + .1 * smoothstep(.55, .9, dot(k, key)) * sh);
+    c += mix(BACK, vec3(1.), .5) * fr * .55 * ao;
+  }
+  return c;
+}
+void main() {
+  vec3 c = vec3(0.);
+  for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) c += shade(((gl_FragCoord.xy + (vec2(i, j) - .5) * .5) * 2. - 1000.) / 1000. * 1.02);
+  c *= .25; c = c * .66; c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14);
+  c = pow(clamp(c, 0., 1.), vec3(1. / 2.2)) + (hash(gl_FragCoord.xy) - .5) * .028;
+  color = vec4(c, 1.);
+}`;
+const gl = document.querySelector("canvas").getContext("webgl2", { preserveDrawingBuffer: true });
+const program = gl.createProgram();
+for (const [type, source] of [[gl.VERTEX_SHADER, "#version 300 es\nin vec2 at; void main() { gl_Position = vec4(at, 0, 1); }"], [gl.FRAGMENT_SHADER, fragment]]) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source); gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+  gl.attachShader(program, shader);
+}
+gl.linkProgram(program); gl.useProgram(program);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+// Drawn in strips, so a slow GPU driver never times out on one long call.
+gl.enable(gl.SCISSOR_TEST);
+for (let y = 0; y < 1000; y += 50) { gl.scissor(0, y, 1000, 50); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish(); }
+document.title = "done";
+</script>

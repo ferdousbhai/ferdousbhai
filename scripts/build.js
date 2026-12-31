@@ -185,11 +185,10 @@ const mp4DurationSeconds = (src) => {
 
 const localHref = (url) => (url.startsWith(`${SITE_URL}/`) ? url.slice(SITE_URL.length) : url);
 
-// A project's picture is found by its name: public/img/work/<slug>.webp. The
+// A project's picture is found by its name: public/img/cover/<slug>.webp. The
 // first row (5 cards on a laptop) loads eagerly to anchor LCP, the rest lazily.
 const mediaHtml = (label, eager) => {
-  const src = `/img/work/${slugOf(label)}.webp`;
-  if (!existsSync(publicDir + src.slice(1))) return "";
+  const src = `/img/cover/${slugOf(label)}.webp`;
   const { width, height } = imageSize(src);
   const imgAttrs = eager ? 'fetchpriority="high"' : 'loading="lazy"';
   return `<img class="work__media" src="${src}" alt="" width="${width}" height="${height}" ${imgAttrs} decoding="async">`;
@@ -725,10 +724,7 @@ h1.bar__name {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: 8px;
-  background: var(--surface);
+  border-radius: 16px;
 }
 .work__name { margin: 12px 0 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
 /* External links keep a quiet arrow, so visitors know before clicking. */
@@ -745,11 +741,8 @@ h1.bar__name {
   h1.bar__name { font-size: 1.5rem; line-height: 2rem; }
   .stage { row-gap: 8px; padding-top: 0; }
 }
-@media (min-width: 40rem) {
-  .work { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 16px; }
-}
-@media (min-width: 68rem) {
-  .work { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (min-width: 60rem) {
+  .work { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 16px; }
 }
 `);
 
