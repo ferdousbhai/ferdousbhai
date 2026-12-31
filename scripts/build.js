@@ -158,47 +158,15 @@ const IMAGE = new RegExp(String.raw`^!${LINK}$`);
 const parseLinks = (text) => [...text.matchAll(ENTRY)].map(([, label, url, blurb = ""]) => ({ label, url, blurb }));
 
 // Sections are positional, the first being the projects and the second the
-// contact, so their headings are free text; the projects' heading is the
-// homepage's headline. Links are grouped under `### ` headings; links above the
-// first one form a group labelled with the section's own heading. A group
-// heading may end in a link, shown beside the label (`### Omarchy [All apps](https://ferdousbhai.com/omarchy)`).
+// contact, so their headings are free text. `### ` headings inside the projects
+// group the list for readers of the markdown; the homepage shows one grid.
 // Too few sections throws at the first use of the missing one.
-const firstLine = (text) => text.slice(0, text.indexOf("\n")).trim();
 const slugOf = (label) => label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const GROUP_HEADING = new RegExp(String.raw`^(.*?)(?:\s+${LINK})?$`);
-const parseGroup = (text) => {
-  const [, heading, moreLabel, moreUrl] = firstLine(text).match(GROUP_HEADING);
-  return { heading, slug: slugOf(heading), more: moreUrl && { label: moreLabel, url: moreUrl }, links: parseLinks(text) };
-};
-const sections = markdown
-  .split(/^## /m)
-  .slice(1)
-  .map((section) => {
-    const groups = section
-      .split(/^### /m)
-      .map(parseGroup)
-      .filter((group) => group.links.length > 0);
-    return { heading: firstLine(section), groups, links: groups.flatMap((group) => group.links) };
-  });
-
-const [work, contact] = sections;
-
-// Optional `order` frontmatter lists project labels to pin first in the All grid
-// while preserving each item's group for chip filtering.
-const pinnedOrder = (meta.order ?? "")
-  .split(",")
-  .map((name) => name.trim())
-  .filter(Boolean);
-const pinnedRank = new Map(pinnedOrder.map((name, index) => [name, index]));
-const orderedItems = work.groups
-  .flatMap(({ slug, links }) => links.map((link) => ({ ...link, group: slug })))
-  .map((item, index) => ({ item, index, rank: pinnedRank.get(item.label) ?? Infinity }))
-  .sort((a, b) => a.rank - b.rank || a.index - b.index)
-  .map(({ item }) => item);
+const [projects, contactLinks] = markdown.split(/^## /m).slice(1).map(parseLinks);
 
 // The description and summary named the same projects the list does, so a rename
 // meant three edits in one file. They write {projects} and get it filled in here.
-const projectList = new Intl.ListFormat("en").format(orderedItems.map(({ label }) => label));
+const projectList = new Intl.ListFormat("en").format(projects.map(({ label }) => label));
 for (const [key, value] of Object.entries(meta)) {
   meta[key] = value.replaceAll("{projects}", projectList);
 }
@@ -239,64 +207,27 @@ const mp4DurationSeconds = (src) => {
 
 const localHref = (url) => (url.startsWith(`${SITE_URL}/`) ? url.slice(SITE_URL.length) : url);
 
-const macSites = new Set(
-  products
-    .filter((entry) => !entry.third_party && entry.platforms?.includes("macos") && entry.site)
-    .map((entry) => entry.site.split("#")[0]),
-);
-
-// A project's picture is found by its name: public/img/work/<slug>.webp, and
-// beside it <slug>.mp4 when the project has a clip (recorded from the scene
-// motion/<slug>.html). The first row (3 cards) loads posters eagerly with
-// fetchpriority="high" to anchor LCP; below-the-fold cards use a lazy <img>
-// under a deferred <video data-src> so offscreen posters and clips never block load.
+// A project's picture is found by its name: public/img/work/<slug>.webp. The
+// first row (5 cards on a laptop) loads eagerly to anchor LCP, the rest lazily.
 const mediaHtml = (label, eager) => {
-  const base = `/img/work/${slugOf(label)}`;
-  const hasClip = existsSync(`${publicDir}${base.slice(1)}.mp4`);
-  if (!existsSync(`${publicDir}${base.slice(1)}.webp`)) {
-    if (hasClip) throw new Error(`${base}.mp4 has no poster: add ${base}.webp`);
-    return "";
-  }
-  const { width, height } = imageSize(`${base}.webp`);
-  const size = `width="${width}" height="${height}"`;
-  const imgAttrs = eager ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"';
-  if (!hasClip) {
-    return `<span class="work__media"><img src="${base}.webp" alt="" ${size} ${imgAttrs}></span>`;
-  }
-  return `<span class="work__media work__media--lazy"><img src="${base}.webp" alt="" ${size} ${imgAttrs}><video data-src="${base}.mp4" ${size} muted loop playsinline preload="none" aria-hidden="true"></video></span>`;
+  const src = `/img/work/${slugOf(label)}.webp`;
+  if (!existsSync(publicDir + src.slice(1))) return "";
+  const { width, height } = imageSize(src);
+  const imgAttrs = eager ? 'fetchpriority="high"' : 'loading="lazy"';
+  return `<img class="work__media" src="${src}" alt="" width="${width}" height="${height}" ${imgAttrs} decoding="async">`;
 };
 
 let projectIndex = 0;
-const projectHtml = ({ label, url, blurb, group }) => {
-  const eager = projectIndex++ < 3;
+const projectHtml = ({ label, url, blurb }) => {
+  const eager = projectIndex++ < 5;
   const href = localHref(url);
-  const macTag = macSites.has(href) ? '<span class="work__tag">macOS</span>' : "";
-  const blurbHtml = blurb ? `<span class="work__blurb">${escapeHtml(blurb)}</span>` : "";
-  return `<li data-group="${escapeHtml(group)}"><a class="work__link" href="${escapeHtml(href)}">${mediaHtml(label, eager)}<span class="work__text"><span class="work__head"><span class="work__name">${escapeHtml(label)}</span>${macTag}</span>${blurbHtml}</span></a></li>`;
+  const blurbHtml = blurb ? `<p class="work__blurb">${escapeHtml(blurb)}</p>` : "";
+  return `<li><a class="work__link" href="${escapeHtml(href)}">${mediaHtml(label, eager)}<h2 class="work__name">${escapeHtml(label)}</h2>${blurbHtml}</a></li>`;
 };
 
-// The headline, a row of chips that filter the gallery to one group, then the
-// group links and cards in display order; each card carries its group so radio
-// chips filter cleanly without JavaScript.
-const chipHtml = (value, label, checked = false) =>
-  `<label class="chip"><input type="radio" name="group" value="${value}"${checked ? " checked" : ""}><span>${escapeHtml(label)}</span></label>`;
-const groupMoreHtml = work.groups
-  .filter(({ more }) => more)
-  .map(
-    ({ slug, more }) =>
-      `<a class="group__more" data-group="${slug}" href="${escapeHtml(localHref(more.url))}">${escapeHtml(more.label)}&nbsp;→</a>`,
-  )
-  .join("");
-const projectGroupsHtml = `<h1 class="headline">${escapeHtml(work.heading)}</h1>
-<div class="chips" role="radiogroup" aria-label="Show">${[chipHtml("all", "All", true), ...work.groups.map(({ heading, slug }) => chipHtml(slug, heading))].join("")}</div>
-<div class="gallery">${groupMoreHtml}<ul class="work">${orderedItems.map(projectHtml).join("")}</ul></div>`;
-// A checked chip hides every card and group link outside its group; in All,
-// every group's extra link stays visible too.
-const chipStylesheet = work.groups
-  .map(({ slug }) => `.stage:has(.chip input[value="${slug}"]:checked) .gallery [data-group]:not([data-group="${slug}"]) { display: none; }`)
-  .join("\n");
+const projectsHtml = `<ul class="work">${projects.map(projectHtml).join("")}</ul>`;
 
-const contactLinksHtml = contact.links
+const contactLinksHtml = contactLinks
   .map(({ url, label }) => `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`)
   .join("");
 
@@ -317,8 +248,8 @@ const siteJsonLd = JSON.stringify({
       "@id": `${SITE_URL}/#person`,
       name: meta.name,
       url: SITE_URL,
-      email: contact.links.find(({ url }) => url.startsWith("mailto:"))?.url.slice("mailto:".length),
-      sameAs: contact.links.filter(({ url }) => !url.startsWith("mailto:")).map(({ url }) => url),
+      email: contactLinks.find(({ url }) => url.startsWith("mailto:"))?.url.slice("mailto:".length),
+      sameAs: contactLinks.filter(({ url }) => !url.startsWith("mailto:")).map(({ url }) => url),
     },
   ],
 }).replace(/</g, "\\u003c");
@@ -460,7 +391,7 @@ const stylesheet = minifyCss(`
 }
 /* Flat black, one raised surface for panels and code, one hairline. Two levels
    of text: --ink for names and prose, --dim for everything quieter. Gold is the
-   one accent: the sun, hovers and links. Sizes come from Tailwind's type
+   one accent: hovers and links. Sizes come from Tailwind's type
    scale and spacing from 2, 4, 8, 12, 16, 24, 32, 40, 48, 64px. */
 :root {
   color-scheme: dark;
@@ -513,21 +444,8 @@ p { text-wrap: pretty; }
   justify-content: space-between;
   gap: 16px;
 }
-/* The name follows a small sun like the favicon's. */
 .bar__name {
   font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-.bar__name::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 a.bar__name:hover { color: var(--accent); }
 .bar__page {
@@ -806,233 +724,60 @@ const docStylesheet = minifyCss(`
 // share cards never show it, so its styles stay out of their bytes and out of
 // the cards' hashes.
 const galleryStylesheet = minifyCss(`
-.headline {
-  margin: 0 0 16px;
-  max-width: 680px;
-  font-size: 2.25rem;
-  line-height: 2.5rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+.frame { max-width: 90rem; }
+.bar { padding-block: 24px 16px; }
+h1.bar__name {
+  margin: 0;
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
-.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
-.group__more {
-  display: inline-block;
-  margin: 0 0 12px 12px;
-  color: var(--dim);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+.stage { padding-top: 8px; }
+/* One even grid: every project has the same picture, name and sentence. */
+.work {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 12px;
 }
-.group__more:hover { color: var(--accent); }
-.work { list-style: none; margin: 0; padding: 0; }
-/* Each card is a shade, no border, with its picture or clip inset 8px; the
-   picture's corners are the card's less that gap. */
-.work__link {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 8px 8px 24px;
-  border-radius: 16px;
-  background: var(--surface);
-}
-.work__link:hover, .chip:hover span { background: var(--line); }
-.work__link:active { transform: scale(0.99); }
+.work__link { display: block; }
 .work__media {
-  display: block;
-  margin-bottom: 16px;
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--bg);
-}
-.work__media video, .work__media img {
   display: block;
   width: 100%;
   height: auto;
-}
-.work__media--lazy { position: relative; }
-.work__media--lazy video {
-  position: absolute;
-  inset: 0;
-  height: 100%;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
-  opacity: 0;
-  pointer-events: none;
+  border-radius: 8px;
+  background: var(--surface);
 }
-.work__media--lazy video.is-ready { opacity: 1; }
-.work__text {
-  display: block;
-  padding: 0 12px;
-}
-.work__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-.work__name {
-  min-width: 0;
-  font-size: 1.125rem;
-  line-height: 1.75rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.work__tag {
-  flex: none;
-  padding: 2px 4px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--dim);
-  font-size: 0.75rem;
-  line-height: 1rem;
-  font-weight: 500;
-}
-/* On hover the name turns gold and an internal arrow slides in; external
-   links keep a quiet ↗ visible at rest so visitors know before clicking. */
-.work__name::after {
-  content: "→";
-  display: inline-block;
-  margin-left: 0.25em;
-  opacity: 0;
-  transform: translateX(-4px);
-}
-.work__link:not([href^="/"]) .work__name::after {
-  content: "↗";
-  margin-left: 0.22em;
-  opacity: 0.45;
-  transform: none;
-  font-size: 0.85em;
-}
-.work__link:hover .work__name,
-.work__link:focus-visible .work__name { color: var(--accent); }
-.work__link:hover .work__name::after,
-.work__link:focus-visible .work__name::after { opacity: 1; transform: none; }
-.work__blurb {
-  display: block;
-  margin-top: 4px;
-  color: var(--dim);
-  text-wrap: pretty;
-}
+.work__name { margin: 12px 0 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+/* External links keep a quiet arrow, so visitors know before clicking. */
+.work__link:not([href^="/"]) .work__name::after { content: "↗"; margin-left: 4px; color: var(--dim); font-size: 0.875rem; }
+.work__blurb { margin: 0; color: var(--dim); font-size: 0.875rem; line-height: 1.25rem; }
+.work__link:hover .work__name { color: var(--accent); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .work__link, .work__name, .work__name::after, .group__more, .chip span {
-    transition: color 300ms var(--ease), background-color 300ms var(--ease), opacity 300ms var(--ease), transform 300ms var(--ease);
-  }
-  .work__media--lazy video { transition: opacity 200ms var(--ease); }
+  .work__name { transition: color 300ms var(--ease); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .work__media--lazy video { display: none; }
-}
-
-.chips {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin: 0 calc(-1 * var(--gutter)) 2px;
-  padding-inline: var(--gutter);
-}
-.chips::-webkit-scrollbar { display: none; }
-.chip input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.chip span {
-  display: block;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.chip input:checked + span { background: var(--ink); color: var(--bg); }
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.work { display: contents; }
-.group__more { grid-column: 1 / -1; margin: 2px 0 0; font-size: 0.8125rem; }
-${chipStylesheet}
-
-/* Compact, Instagram-like high-density tiles on a phone: flush edge-to-edge
-   media, tight 2-column grid, 2-line clamped blurbs so 6+ projects sit above
-   the fold. */
 @media (width < 40rem) {
   body { padding: 0; }
-  .frame { --gutter: 8px; }
-  .bar { padding-block: 12px 6px; }
-  .stage { row-gap: 8px; padding-block: 4px 24px; }
-  .headline { margin: 0; font-size: 1.375rem; line-height: 1.75rem; }
-  .work__link {
-    padding: 0;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    overflow: hidden;
-  }
-  .work__media {
-    margin-bottom: 0;
-    border-radius: 0;
-  }
-  .work__text { padding: 7px 9px 9px; }
-  .work__head { gap: 4px; }
-  .work__name {
-    display: block;
-    font-size: 0.875rem;
-    line-height: 1.15rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .work__tag {
-    padding: 0 4px;
-    font-size: 0.75rem;
-    line-height: 1rem;
-  }
-  .work__link[href^="/"] .work__name::after { content: none; }
-  .work__blurb {
-    margin-top: 2px;
-    font-size: 0.75rem;
-    line-height: 1.05rem;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-  }
+  .bar { padding-block: 16px 8px; }
+  h1.bar__name { font-size: 1.5rem; line-height: 2rem; }
+  .stage { row-gap: 8px; padding-top: 0; }
 }
-
-/* Tablet and laptop: roomy 3-column grid with inset cards and full blurbs. */
 @media (min-width: 40rem) {
-  .headline { font-size: 3rem; line-height: 1; }
-  .chips {
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0 0 16px;
-    padding-inline: 0;
-  }
-  .chip span {
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 1rem;
-    line-height: 1.5rem;
-  }
-  .gallery {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px 16px;
-  }
-  .group__more { margin: 0; font-size: 0.875rem; }
+  .work { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 16px; }
+}
+@media (min-width: 68rem) {
+  .work { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 `);
 
-// Lazy-load and play homepage and page clips only while visible, after
+// Lazy-load and play page clips only while visible, after
 // critical posters and fonts have finished loading. Respects reduced motion
-// and pauses when scrolled away, filtered out by a chip, or tab-hidden.
+// and pauses when scrolled away, or tab-hidden.
 const galleryScript = `(()=>{const m=matchMedia("(prefers-reduced-motion: reduce)"),vs=document.querySelectorAll("video[data-src]");if(!vs.length)return;const vis=new Set();let io;const play=v=>{if(m.matches||document.hidden)return;if(!v.src){const show=()=>{if(v.currentTime>=0.45){v.classList.add("is-ready");v.removeEventListener("timeupdate",show);}};v.addEventListener("timeupdate",show);v.src=v.dataset.src;}v.play().catch(()=>{});};const start=()=>{if(io||m.matches)return;io=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting){vis.add(v);play(v);}else{vis.delete(v);v.pause();}}},{threshold:0.5});for(const v of vs)io.observe(v);};document.addEventListener("visibilitychange",()=>{for(const v of vis)document.hidden?v.pause():play(v);});m.addEventListener("change",()=>{if(m.matches){for(const v of vis)v.pause();}else if(!io)start();else{for(const v of vis)play(v);}});if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});})();\n`;
 const galleryScriptFile = `gallery-${createHash("sha256").update(galleryScript).digest("hex").slice(0, 10)}.js`;
 
@@ -1072,7 +817,7 @@ const navItemHtml = (href, label, currentPath) =>
 const headerNavHtml = (path, pageTitle) => {
   const brand = pageTitle
     ? `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a>`
-    : `<span class="bar__name">${escapeHtml(meta.title)}</span>`;
+    : `<h1 class="bar__name">${escapeHtml(meta.title)}</h1>`;
   const items = [
     ...(posts.length > 0 ? [navItemHtml("/blog", "Blog", path)] : []),
     navItemHtml("/mac", "Mac", path),
@@ -1083,8 +828,7 @@ const headerNavHtml = (path, pageTitle) => {
 
 // One shell for every page: the same head, frame, bar and footer, so a page
 // and the homepage differ only in what the stage holds. On the homepage the
-// bar name is a span and the section heading is the h1; on a page the bar name
-// links home and the page's own title is the h1.
+// bar name is the h1; on a page it links home and the page's own title is the h1.
 const shell = ({ pageTitle, seoTitle, description, path, stageHtml, jsonLd, card, publishedAt }) => {
   const headTitle = seoTitle ?? (pageTitle ? `${pageTitle} · ${meta.title}` : meta.title);
   const title = seoTitle ?? pageTitle ?? meta.title;
@@ -1445,7 +1189,7 @@ const routes = [
     kind: "home",
     seoTitle: meta.seo_title,
     description: meta.description,
-    stageHtml: projectGroupsHtml,
+    stageHtml: projectsHtml,
     markdown,
   },
   ...pages.map(({ path, meta: pageMeta, markdown: pageMarkdown }) => ({

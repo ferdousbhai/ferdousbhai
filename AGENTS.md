@@ -14,24 +14,19 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
 - `content/index.md`: canonical content and frontmatter. The build reads the `## ` sections in
   order (first is the project list, second is contact); each project entry must be a
   `- [label](url): blurb` line (contact entries may carry a `Label: ` prefix and omit the blurb).
-  Entries in the project list sit under `### ` group headings, which become the labels on the page
-  (filter chips over a dense 2-column grid on a phone and a 3-column grid on a laptop); entries above
-  any group heading are labelled with the section's own heading; a group heading may end in a link,
-  shown beside its label (`### Omarchy [All Omarchy apps](https://ferdousbhai.com/omarchy)`); the
-  section's heading is the homepage's headline. Optional `order` frontmatter lists comma-separated
-  project labels to show first in the All gallery while keeping each card in its `### ` group for
-  chip filtering. `{projects}` in any frontmatter value is replaced
-  with the project names. A missing section fails the build. Each entry is a card in a gallery,
-  showing `public/img/work/<slug>.webp` (slug: the label lowercased, runs of other characters as
-  `-`) and, when present, the looping clip `<slug>.mp4` with that picture as its poster.
+  The project list's `### ` headings group it in the markdown only; the page shows every entry in list
+  order in one even grid (2 columns on a phone, 3 on a tablet, 5 on a laptop) under the page's `title`.
+  `{projects}` in any frontmatter value is replaced
+  with the project names. A missing section fails the build. Each entry shows
+  `public/img/work/<slug>.webp` (slug: the label lowercased, runs of other characters as
+  `-`), its name and one short sentence; the homepage has no motion.
 - `content/products.json`: the one catalog of the Omarchy and macOS products (id, what it's for,
   source, page, `platforms`, `install`, optional `install_macos`, `note`, `mac_note`). A page line
   `{install:<id>}` becomes that product's Omarchy install command, `{install-macos:<id>}` becomes
   its macOS install command, `{install:<id> <package>}` expands its `alone` command with `{package}`
   replaced (one iCloud app or one Messages package), `{omarchy-apps}` renders the list on `/omarchy`,
   and `{mac-apps}` renders the macOS list on `/mac` (third-party entries are for agents only).
-  Cards on the homepage automatically render a quiet `macOS` tag when their product lists `"macos"`
-  in `platforms`, and the build publishes `public/products.json` at `/products.json`. `replaces`
+  The build publishes `public/products.json` at `/products.json`. `replaces`
   names the Mac apps a product stands in for. Our own `install.sh` commands are one line that always
   installs the latest release: `curl -fsSL https://ferdousbhai.com/<slug>/install.sh | sudo bash`
   (or `| bash` for user-space and macOS installers; with `{package}` in the slug or `-s -- {package}`
@@ -59,7 +54,7 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   at `/blog/rss.xml` (linked via `<link rel="alternate" type="application/rss+xml">`), plus
   inclusion in `llms.txt`, `llms-full.txt`, `sitemap.xml`, and `public/img/og/blog-*.png`.
 - `scripts/build.js`: builds the generated public outputs (`public/*.html`, markdown twins,
-  `public/gallery-<hash>.js` which lazy-loads and plays visible homepage clips, `public/copy-<hash>.js`
+  `public/gallery-<hash>.js` which lazy-loads and plays visible page clips, `public/copy-<hash>.js`
   which adds copy buttons on code blocks, `llms.txt` with the
   homepage markdown and page list, `llms-full.txt` with every page, `robots.txt`, `sitemap.xml`,
   the inlined base stylesheet plus homepage-only gallery styles or subpage-only prose/mono styles,
