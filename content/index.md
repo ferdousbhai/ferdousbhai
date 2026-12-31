@@ -18,7 +18,7 @@ summary: Personal site of Ferdous Bhai. Native Omarchy and macOS apps, local AI 
 ### Your data
 
 - [iCloud for Omarchy](https://ferdousbhai.com/icloud): Apple mail, calendar, notes, photos and Drive on Linux.
-- [Messages](https://ferdousbhai.com/messages): WhatsApp, Telegram, Signal and Android SMS in one window.
+- [Messages](https://ferdousbhai.com/messages): WhatsApp, Telegram, Signal, Google Messages and iMessage as plain folders.
 - [Cloudmail](https://ferdousbhai.com/cloudmail): Email on your own domains, run from your Cloudflare account.
 - [Omacloud](https://omacloud.computer): Encrypted backup and sync for Omarchy.
 - [Recall](https://ferdousbhai.com/recall): Search your files, photos and recordings by meaning.

@@ -60,7 +60,7 @@ llama-server -hf ferdous/ghost-agent-e2b-GGUF:Q4_K_M \
 
 Small 2B to 4B models stay sharper with fewer overlapping tool schemas. Ghost's local runtime declares three tools (`716` JSON bytes, ~240 tokens saved every turn) while cloud CLIs (`agy`, Claude Code, Codex) keep their native tools:
 
-- `bash` runs Omarchy, macOS (`icloud`, `mdfind`, `shortcuts`) and Ghost CLIs (`for-you`, `cloudmail`, `wacli`, `tgcli`, `sigcli`, `recall`, `lastbook`, `omacloud`, `omdrop`, `omashop`, `omarchy`), searches (`rg`/`fd`), reads bounded slices (`cat`/`head`/`sed -n`), and writes files with single-quoted heredocs.
+- `bash` runs Omarchy, macOS (`icloud`, `mdfind`, `shortcuts`) and Ghost CLIs (`for-you`, `cloudmail`, `wacli`, `tgcli`, `sigcli`, `gmsgcli`, `imsgcli`, `recall`, `lastbook`, `omacloud`, `omdrop`, `omashop`, `omarchy`), searches (`rg`/`fd`), reads bounded slices (`cat`/`head`/`sed -n`), and writes files with single-quoted heredocs.
 - `edit_file` applies exact unique-match edits atomically without shell-quoting bugs or clobbering dotfile symlinks.
 - `ask_question` pops Ghost's native confirmation chips before irreversible sends, deletes or pushes.
 

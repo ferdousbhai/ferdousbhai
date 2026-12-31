@@ -31,7 +31,7 @@ Incoming bursts batch together (`20 s` settle, `10 min` max wait) before waking 
 Every source is optional. `for-you setup` connects already signed-in tools in one Enter and installs anything else you pick:
 
 - Mail and calendar: Gmail and Google Calendar (`gwscli`), [iCloud](/icloud) (`icloud`), HEY (`hey`), [Cloudmail](/cloudmail) (`cloudmail`).
-- Chats on Linux: WhatsApp (`wacli`), Telegram (`tgcli`), Signal (`sigcli`), Android SMS (`smscli`) via [Messages](/messages).
+- Chats: WhatsApp (`wacli`), Telegram (`tgcli`), Signal (`sigcli`), Google Messages (`gmsgcli`) and iMessage (`imsgcli`) via [Messages](/messages).
 - Native macOS apps: Apple Mail, iMessage, Apple Reminders and Apple Calendar through Ghost's unified `icloud` CLI (`icloud mail`, `icloud messages`, `icloud reminders`, `icloud calendar`).
 - Code and tasks: GitHub notifications and PR reviews (`gh`), plus optional local Markdown `~/Documents/Reminders/*.md` (`~/Documents/Notes/` stays out of background polling).
 

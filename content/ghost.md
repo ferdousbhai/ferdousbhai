@@ -34,7 +34,7 @@ Installs `Ghost.app`, `ghostd`, `ghost`, the unified `icloud` helper (sharing th
 
 - **Inbox triage with undo**: pairs with [For you](/for-you) in the bar for 1-click actions, an undo ledger, and a "Handle all" walkthrough.
 - **One continuous thread with parallel lanes**: talk from the bar, terminal (`ghost`) or phone ([summonghost.com](https://summonghost.com) over Tailscale); up to 3 parallel lanes keep quick side checks from interrupting active tasks, and `Alt+S` attaches the active window.
-- **Your real mail, chats, calendar, notes and photos**: connects to whichever Gmail, iCloud, Cloudmail, HEY, WhatsApp, Telegram, Signal, Android SMS, iMessage, reminders, files or GitHub tools you use, with clickable source cards for every item read.
+- **Your real mail, chats, calendar, notes and photos**: connects to whichever Gmail, iCloud, Cloudmail, HEY, WhatsApp, Telegram, Signal, Google Messages, iMessage, reminders, files or GitHub tools you use, with clickable source cards for every item read.
 - **Plain Markdown memory**: notes and reminders live in `~/Documents/Notes` and `~/Documents/Reminders` (synced with [iCloud for Omarchy](/icloud)), searchable alongside your conversation logs (`ghost show --search`).
 - **Safe by default, learns locally**: asks before sending to anyone, spending money or deleting for good, with editable drafts right inside the prompt; `ghost instructions learn` mines recent overrides so your Ghost tunes its own `instructions.md` on disk.
 

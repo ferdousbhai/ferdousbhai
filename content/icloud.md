@@ -91,7 +91,7 @@ Apple's web API has no access to iMessage, Passwords or Safari sync.
 Once iCloud is running, these apps cover the other gaps after leaving a Mac:
 
 - [Omacloud](https://omacloud.computer): encrypted backup, folder/settings sync and machine migration on plain `restic`, plus 24/7 remote MCP access to your files ([how it works](/blog/omacloud-for-the-agentic-era)).
-- [Messages](/messages): WhatsApp, Telegram, Signal and Android SMS in one window, saved as plain folders on disk with a Screener for strangers.
+- [Messages](/messages): WhatsApp, Telegram, Signal, Google Messages and iMessage in one window, saved as plain folders on disk with a Screener for strangers.
 - [Recall](/recall): offline Spotlight-style semantic and OCR search across your Notes, Photos, PDFs, screenshots, recordings and code.
 - [Cloudmail](/cloudmail): self-hosted email on your own domains in your own Cloudflare account, with a Screener and web client.
 - [Ghost](/ghost) and [For you](/for-you): local-first assistant and cross-app inbox triage over your synced iCloud mail, calendar, notes, reminders and chats.
