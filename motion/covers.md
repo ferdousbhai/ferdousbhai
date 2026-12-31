@@ -13,8 +13,8 @@ a still from one quiet, dreamlike film, all scenes sharing the same world. Cinem
 - `icloud-for-omarchy`: A luminous white cumulus cloud floats inside an immense empty concrete hall, lit from a high opening, casting soft light on the floor.
 - `messages`: Two small figures stand on opposite cliff edges of a misty canyon, each holding a bright lantern, their beams of light meeting in the middle.
 - `cloudmail`: A single large white bird in flight carries a glowing light low over a black sea at dusk, its reflection trailing on the water.
-- `omacloud`: A cross section of a dark mountain at night; inside it a large smooth hollow chamber holds one radiant amber seed, its light tracing the layers of rock.
+- `omacloud`: A massive round steel and stone vault door set into a dark mountainside at night stands slightly ajar, brilliant amber light escaping through the gap across wet rock and mist. Photographed on location.
 - `recall`: An endless towering archive of dark wooden drawers receding into haze; one drawer stands open, brilliant golden light pouring out of it.
-- `omashop`: One perfect plain ceramic vessel on a rough stone table at dawn, warm sunlight raking across it from a tall window, dust in the air.
+- `omashop`: A lone small shop on an empty street at blue dusk in fog, its single large window glowing amber, displaying just one simple object on a plinth. Photographed on location, no signage.
 - `algorave`: A crowd of dark silhouettes, seen from behind, stands before a colossal glowing wave made of fine threads of light, like sound made visible.
 - `spicytrade`: A small wooden boat with one lantern climbs a huge ember-red ocean swell under a dark sky, spray glowing.

@@ -37,4 +37,3 @@ summary: Personal site of Ferdous Bhai. Native Omarchy and macOS apps, local AI 
 - Email: [hi@ferdousbhai.com](mailto:hi@ferdousbhai.com)
 - GitHub: [github.com/ferdousbhai](https://github.com/ferdousbhai)
 - X: [x.com/ferdousbhai](https://x.com/ferdousbhai)
-- Sponsor: [github.com/sponsors/ferdousbhai](https://github.com/sponsors/ferdousbhai)

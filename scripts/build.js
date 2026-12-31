@@ -388,8 +388,6 @@ body {
   margin: 0;
   min-height: 100svh;
   display: flex;
-  justify-content: center;
-  padding: 8px;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
@@ -406,7 +404,7 @@ p { text-wrap: pretty; }
 .frame {
   --gutter: 16px;
   flex: 1;
-  max-width: 64rem;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -415,7 +413,7 @@ p { text-wrap: pretty; }
 .bar, .foot {
   display: flex;
   align-items: center;
-  padding-block: 24px;
+  padding-block: 16px;
   font-size: 0.875rem;
   line-height: 1.25rem;
 }
@@ -423,9 +421,7 @@ p { text-wrap: pretty; }
   justify-content: space-between;
   gap: 16px;
 }
-.bar__name {
-  font-weight: 600;
-}
+.bar__name { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
 a.bar__name:hover { color: var(--accent); }
 .bar__page {
   color: var(--dim);
@@ -452,14 +448,6 @@ a.bar__name:hover { color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
   .foot a, .bar__name { transition: color 300ms var(--ease); }
 }
-@media (min-width: 40rem) {
-  body { padding: 16px; }
-  .frame { --gutter: 40px; }
-}
-
-@media (max-width: 40rem) {
-  .foot { padding-block: 16px 24px; gap: 8px 16px; }
-}
 `);
 
 // Prose page styles and Geist Mono, inlined on subpages alone so the homepage
@@ -479,8 +467,8 @@ const docStylesheet = minifyCss(`
   line-gap-override: 0%;
 }
 :root { --mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-/* A page: one column of prose in the same frame. */
-.doc { max-width: 40rem; padding-top: 16px; }
+/* A page: one column of prose, centred under the same bar. */
+.doc { width: 100%; max-width: 42rem; margin-inline: auto; padding-top: 32px; }
 .doc h1 {
   margin: 0 0 24px;
   font-size: 1.875rem;
@@ -521,6 +509,8 @@ const docStylesheet = minifyCss(`
   text-align: left;
   vertical-align: top;
 }
+.doc :is(th, td):first-child { padding-left: 0; }
+.doc :is(th, td):last-child { padding-right: 0; }
 .doc th { color: var(--ink); font-weight: 600; border-bottom-color: var(--dim); }
 .doc th[align="right"], .doc td[align="right"] { text-align: right; }
 .doc th[align="center"], .doc td[align="center"] { text-align: center; }
@@ -607,34 +597,30 @@ const docStylesheet = minifyCss(`
   color: var(--dim);
   text-wrap: pretty;
 }
-/* Inline code wraps mid-phrase, and a border would split with it; the shade
-   alone marks it. */
+/* The typeface alone marks inline code: a shaded box would open gaps beside
+   commas and brackets. */
 .doc code {
-  padding: 2px 4px;
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--ink);
   font-family: var(--mono);
   font-size: 0.875em;
   overflow-wrap: anywhere;
 }
-.doc pre, .doc img {
+.doc .code-wrap, .doc img {
   border: 1px solid var(--line);
   border-radius: 12px;
 }
 /* A long command scrolls inside its box. Containment keeps the block's width
    out of its ancestors' minimum size, so nothing above it widens past a phone. */
-.doc .code-wrap { position: relative; margin: 8px 0 16px; }
+.doc .code-wrap { position: relative; margin: 8px 0 16px; background: var(--surface); }
 .doc pre {
   margin: 0;
   padding: 16px;
-  background: var(--surface);
   overflow-x: auto;
   contain: inline-size;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   line-height: 1.25rem;
 }
-.doc .code-wrap.has-copy pre { padding-right: 76px; }
+/* The code scrolls beside the copy button, never under it. */
+.doc .code-wrap.has-copy pre { margin-right: 76px; padding-right: 0; }
 .doc .copy-btn {
   position: absolute;
   top: 10px;
@@ -642,7 +628,7 @@ const docStylesheet = minifyCss(`
   padding: 4px 10px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  background: var(--bg);
   color: var(--dim);
   font-family: var(--mono);
   font-size: 0.75rem;
@@ -652,7 +638,7 @@ const docStylesheet = minifyCss(`
 .doc .copy-btn:hover { color: var(--ink); border-color: var(--dim); }
 .doc .copy-btn.is-copied { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 .doc pre code, .doc table code { overflow-wrap: normal; }
-.doc pre code { padding: 0; background: none; font-size: inherit; }
+.doc pre code { font-size: inherit; }
 .doc img, .doc .doc-media {
   display: block;
   max-width: 100%;
@@ -703,10 +689,6 @@ const docStylesheet = minifyCss(`
 // share cards never show it, so its styles stay out of their bytes and out of
 // the cards' hashes.
 const galleryStylesheet = minifyCss(`
-body { padding: 0; }
-.frame { --gutter: 12px; max-width: none; }
-.bar { padding-block: 16px; }
-h1.bar__name { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
 .stage { padding: 0 0 24px; }
 /* One even grid, edge to edge: every project has the same picture, name and
    sentence, and the pictures lead. */
@@ -736,7 +718,6 @@ h1.bar__name { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 500
   .work__name { transition: color 300ms var(--ease); }
 }
 @media (min-width: 60rem) {
-  .frame { --gutter: 16px; }
   .work { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 `);
