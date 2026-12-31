@@ -159,7 +159,7 @@ describe("built site artifacts", () => {
       }
     };
     walk(publicDir);
-    assert.ok(htmlFiles.length >= 19);
+    assert.ok(htmlFiles.length >= 17);
 
     for (const file of htmlFiles) {
       const html = readFileSync(file, "utf8");
@@ -174,8 +174,6 @@ describe("built site artifacts", () => {
     const sitemap = readFileSync(`${publicDir}sitemap.xml`, "utf8");
     const locs = [...sitemap.matchAll(/<loc>https:\/\/ferdousbhai\.com([^<]*)<\/loc>/g)].map((match) => match[1] || "/");
     assert.ok(locs.includes("/"));
-    assert.ok(locs.includes("/omarchy"));
-    assert.ok(locs.includes("/mac"));
     assert.ok(locs.includes("/blog"));
 
     const idsByPath = new Map();
@@ -215,7 +213,7 @@ describe("built site artifacts", () => {
     }
   });
 
-  test("JSON-LD structured data and llms.txt cover Ghost, For you, models, hubs and posts", () => {
+  test("JSON-LD structured data and llms.txt cover Ghost, For you, models and posts", () => {
     const parseJsonLd = (file) => {
       const html = readFileSync(`${publicDir}${file}`, "utf8");
       const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
@@ -249,13 +247,6 @@ describe("built site artifacts", () => {
       assert.ok(video?.thumbnailUrl?.endsWith(".webp"));
       assert.match(video.duration, /^PT\d+S$/);
       assert.ok(video.uploadDate);
-    }
-
-    for (const file of ["omarchy.html", "mac.html"]) {
-      const schema = parseJsonLd(file);
-      assert.equal(schema["@type"], "CollectionPage");
-      assert.equal(schema.mainEntity?.["@type"], "ItemList");
-      assert.ok(schema.mainEntity.itemListElement.length >= 5);
     }
 
     for (const file of ["blog/apps-for-an-assistant.html", "blog/ghost-decision-0-8b.html"]) {

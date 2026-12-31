@@ -46,5 +46,3 @@ Outputs JSON. Coding-agent skill registration is opt-in (`lastbook skill install
 ## Open source
 
 [Source and releases](https://github.com/ferdousbhai/lastbook-for-omarchy), MIT. Hard fork of [Lastbook](https://github.com/Immortal-Protocols/lastbook). Map data © OpenStreetMap contributors via Protomaps, place names from GeoNames, encyclopedias from Kiwix.
-
-See [all Omarchy apps](/omarchy).

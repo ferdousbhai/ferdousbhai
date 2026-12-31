@@ -50,3 +50,10 @@
 /ghost-agent/ /ghost-models#agent 301
 /ghost-agent.md /ghost-models.md 301
 /blog/ /blog 301
+# The Mac and Omarchy lists folded into the homepage (2026-12-31).
+/mac / 301
+/mac/ / 301
+/mac.md /index.md 301
+/omarchy / 301
+/omarchy/ / 301
+/omarchy.md /index.md 301

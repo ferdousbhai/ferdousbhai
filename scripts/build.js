@@ -38,8 +38,7 @@ const readContent = (file) => {
 // content/products.json is the one catalog of the Omarchy and macOS products: what each is for and
 // how to install it (Ghost's packages/daemon/src/products.json, shown by `ghost help products`, is
 // a copy for agents; see AGENTS.md). On a page, `{install:<id>}` becomes that product's Omarchy
-// install command, `{install-macos:<id>}` its macOS command, `{omarchy-apps}` the Omarchy list, and
-// `{mac-apps}` the macOS list (in the catalog's order; third-party ones are for agents only), in
+// install command, and `{install-macos:<id>}` its macOS command, in
 // the html and the markdown twin alike. `{install:<id> <package>}` is the product's `alone` command
 // with `{package}` replaced by that package.
 const productsJsonRaw = readFileSync(contentDir + "products.json", "utf8");
@@ -55,31 +54,10 @@ const macInstallBlock = (id) => {
   if (!entry?.install_macos) throw new Error(`content/products.json has no install_macos command for "${id}"`);
   return "```sh\n" + entry.install_macos + "\n```";
 };
-// A note starts lowercase, to follow the command in Ghost's table; here it is its own sentence.
-const sentence = (text) => text[0].toUpperCase() + text.slice(1) + (text.endsWith(".") ? "" : ".");
-const appsMarkdown = products
-  .filter((entry) => !entry.third_party && (!entry.platforms || entry.platforms.includes("omarchy")))
-  .map((entry) => {
-    const name = entry.site ? `[${entry.name}](${entry.site})` : entry.name;
-    const note = entry.note ? `\n\n${sentence(entry.note)}` : "";
-    return `## ${name} {#${entry.id}}\n\n${entry.need}. [Source](${entry.source})\n\n${installBlock(entry.id)}${note}`;
-  })
-  .join("\n\n");
-const macAppsMarkdown = products
-  .filter((entry) => !entry.third_party && entry.platforms?.includes("macos"))
-  .map((entry) => {
-    const name = entry.site ? `[${entry.name}](${entry.site})` : entry.name;
-    const noteText = entry.mac_note ?? entry.note;
-    const note = noteText ? `\n\n${sentence(noteText)}` : "";
-    return `## ${name} {#${entry.id}}\n\n${entry.need}. [Source](${entry.source})\n\n${macInstallBlock(entry.id)}${note}`;
-  })
-  .join("\n\n");
 const expandProducts = (markdownText) =>
   markdownText
     .replace(/^\{install:([a-z0-9-]+)(?: ([a-z0-9- ]+))?\}$/gm, (_, id, packages) => installBlock(id, packages))
-    .replace(/^\{install-macos:([a-z0-9-]+)\}$/gm, (_, id) => macInstallBlock(id))
-    .replace(/^\{omarchy-apps\}$/gm, () => appsMarkdown)
-    .replace(/^\{mac-apps\}$/gm, () => macAppsMarkdown);
+    .replace(/^\{install-macos:([a-z0-9-]+)\}$/gm, (_, id) => macInstallBlock(id));
 
 // A product of ours with an installer gives one command that always installs the latest release: its
 // address on this site, which public/_redirects sends to the script attached to the project's latest
@@ -818,11 +796,7 @@ const headerNavHtml = (path, pageTitle) => {
   const brand = pageTitle
     ? `<a class="bar__name" href="/">${escapeHtml(meta.title)}</a>`
     : `<h1 class="bar__name">${escapeHtml(meta.title)}</h1>`;
-  const items = [
-    ...(posts.length > 0 ? [navItemHtml("/blog", "Blog", path)] : []),
-    navItemHtml("/mac", "Mac", path),
-    navItemHtml("/omarchy", "Omarchy", path),
-  ].join("");
+  const items = posts.length > 0 ? navItemHtml("/blog", "Blog", path) : "";
   return `${brand}<nav class="bar__nav" aria-label="Primary">${items}</nav>`;
 };
 
@@ -1092,34 +1066,7 @@ const withOptionalVideo = (primary, route) => {
   if (!video) return serializeJsonLd({ "@context": "https://schema.org", ...primary });
   return serializeJsonLd({ "@context": "https://schema.org", "@graph": [primary, video] });
 };
-const collectionJsonLd = (route, platform) => {
-  const items = products
-    .filter((entry) => !entry.third_party && (!entry.platforms || entry.platforms.includes(platform)))
-    .map((entry, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: entry.name,
-      description: entry.need,
-      url: entry.site ? (entry.site.startsWith("/") ? `${SITE_URL}${entry.site}` : entry.site) : entry.source,
-    }));
-  return serializeJsonLd({
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    name: route.pageTitle,
-    description: route.description,
-    url: `${SITE_URL}${route.path}`,
-    image: `${SITE_URL}${route.card.src}`,
-    author: authorPerson,
-    mainEntity: {
-      "@type": "ItemList",
-      numberOfItems: items.length,
-      itemListElement: items,
-    },
-  });
-};
 const pageJsonLd = (route) => {
-  if (route.path === "/omarchy") return collectionJsonLd(route, "omarchy");
-  if (route.path === "/mac") return collectionJsonLd(route, "macos");
   if (route.path === "/ghost-models") {
     return withOptionalVideo(
       {

@@ -15,7 +15,7 @@ After months of daily use across two WhatsApp accounts, Telegram, Signal, four e
 
 Most personal context sits behind web apps and phone silos. Hooking an agent into them usually means driving a headless browser, dumping giant DOM trees or screenshots into context, or wiring up heavy MCP wrappers. You burn 20,000 to 50,000 tokens and wait ten seconds just to check one chat thread or see if Thursday afternoon is open.
 
-Every app I built under [Omarchy](/omarchy) flips that around:
+Every app I built under Omarchy flips that around:
 
 - Keep user data on disk in plain, native formats (`_chat.txt`, `result.json`, `main.jsonl`, Markdown files in `~/Documents/Notes` and `~/Documents/Reminders`).
 - Expose a narrow CLI that outputs compact JSON or plain text, with `--dry-run` on writes.
@@ -54,4 +54,4 @@ Half of maintaining a personal software stack is pruning projects once newer mod
 
 Keep only the pieces that buy you local ownership, real speed or major token savings; retire the rest cleanly.
 
-If you want to browse the individual apps, they are all on [the Omarchy page](/omarchy) and [the Mac page](/mac). For why Ghost splits into two models and supports both local and cloud backends, read [Why Ghost runs two models](/blog/ghost-decision-0-8b).
+If you want to browse the individual apps, they are all on [the homepage](/). For why Ghost splits into two models and supports both local and cloud backends, read [Why Ghost runs two models](/blog/ghost-decision-0-8b).

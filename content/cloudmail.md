@@ -6,7 +6,7 @@ description: Unlimited custom-domain email (*@domain) in your own Cloudflare acc
 
 # Cloudmail
 
-Unlimited custom-domain email (`*@domain.com`) in your own [Cloudflare](https://www.cloudflare.com) account with no mail server, IMAP, or third-party mail provider ($0/mo to receive, ~$5/mo Cloudflare Workers Paid to send). Web PWA, CLI, remote MCP server, and native [Omarchy](/omarchy) + [Apple Silicon macOS](/mac) apps; one install handles multiple domains.
+Unlimited custom-domain email (`*@domain.com`) in your own [Cloudflare](https://www.cloudflare.com) account with no mail server, IMAP, or third-party mail provider ($0/mo to receive, ~$5/mo Cloudflare Workers Paid to send). Web PWA, CLI, remote MCP server, and native Omarchy + Apple Silicon macOS apps; one install handles multiple domains.
 
 **[Try the live demo](https://cloudmail-demo.ferdousbhai.com)** (interactive web PWA, no account needed).
 
@@ -18,11 +18,11 @@ Unlimited custom-domain email (`*@domain.com`) in your own [Cloudflare](https://
 
 ## Install
 
-On [Omarchy](/omarchy) and Arch Linux (`x86_64`, `aarch64`):
+On Omarchy and Arch Linux (`x86_64`, `aarch64`):
 
 {install:cloudmail}
 
-On [Apple Silicon macOS](/mac) (macOS 15+, Homebrew):
+On Apple Silicon macOS (macOS 15+, Homebrew):
 
 {install-macos:cloudmail}
 
@@ -77,4 +77,4 @@ With the web client enabled, `https://mail.<your domain>/mcp` also works as a re
 - [Releases](https://github.com/ferdousbhai/cloudmail/releases)
 - [Privacy policy](/cloudmail-privacy)
 - [Install script](https://github.com/ferdousbhai/cloudmail/releases/latest/download/install.sh)
-- Pairs with [For you](/for-you) (inbox triage), [Ghost](/ghost) and [Recall](/recall) (offline mail search); see [Mac apps](/mac) and [Omarchy apps](/omarchy).
+- Pairs with [For you](/for-you) (inbox triage), [Ghost](/ghost) and [Recall](/recall) (offline mail search).

@@ -6,17 +6,17 @@ description: Third-party tested animal-free picks, screenshot visual search acro
 
 # Omashop
 
-A fast desktop shopping app and JSON CLI for [Omarchy](/omarchy), Arch Linux and [Apple Silicon macOS](/mac). Opens immediately from local cache into third-party tested, 100% animal-free picks from [Upgraded Living](https://upgraded.living), searches millions of Shopify merchants by text, pasted image or screen snip, watches prices and deliveries, and checks out through Shop.
+A fast desktop shopping app and JSON CLI for Omarchy, Arch Linux and Apple Silicon macOS. Opens immediately from local cache into third-party tested, 100% animal-free picks from [Upgraded Living](https://upgraded.living), searches millions of Shopify merchants by text, pasted image or screen snip, watches prices and deliveries, and checks out through Shop.
 
 ![Omashop: a full-width photo gallery of vetted animal-free picks with live prices](/img/work/omashop-app.webp)
 
 ## Install
 
-On [Omarchy](/omarchy) and Arch Linux (`x86_64` and `aarch64`):
+On Omarchy and Arch Linux (`x86_64` and `aarch64`):
 
 {install:omashop}
 
-On [Apple Silicon macOS](/mac) (macOS 15+, no `sudo`):
+On Apple Silicon macOS (macOS 15+, no `sudo`):
 
 {install-macos:omashop}
 
@@ -52,4 +52,3 @@ Coding-agent skill registration is built in (`omashop skill install`, or `--with
 
 - [Shipping a native Vulkan and Metal desktop app in Blood 0.0.22](/blog/shipping-a-native-desktop-app-in-blood)
 - [Source and releases](https://github.com/ferdousbhai/omashop), MIT
-- [Mac apps](/mac) and [Omarchy apps](/omarchy)

@@ -24,8 +24,7 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   source, page, `platforms`, `install`, optional `install_macos`, `note`, `mac_note`). A page line
   `{install:<id>}` becomes that product's Omarchy install command, `{install-macos:<id>}` becomes
   its macOS install command, `{install:<id> <package>}` expands its `alone` command with `{package}`
-  replaced (one iCloud app or one Messages package), `{omarchy-apps}` renders the list on `/omarchy`,
-  and `{mac-apps}` renders the macOS list on `/mac` (third-party entries are for agents only).
+  replaced (one iCloud app or one Messages package). Third-party entries are for agents only.
   The build publishes `public/products.json` at `/products.json`. `replaces`
   names the Mac apps a product stands in for. Our own `install.sh` commands are one line that always
   installs the latest release: `curl -fsSL https://ferdousbhai.com/<slug>/install.sh | sudo bash`

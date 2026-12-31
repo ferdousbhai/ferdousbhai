@@ -75,4 +75,4 @@ View-once media (photos, video, voice notes) is never saved. Disappearing messag
 - [Source and issues](https://github.com/ferdousbhai/messages-for-omarchy)
 - [Releases](https://github.com/ferdousbhai/messages-for-omarchy/releases)
 - [Install script](https://github.com/ferdousbhai/messages-for-omarchy/blob/main/packaging/repo/install.sh)
-- Pairs with [For you](/for-you) (cross-app triage), [Ghost](/ghost) (drafts and search) and [iCloud for Omarchy](/icloud); see [all Omarchy apps](/omarchy).
+- Pairs with [For you](/for-you) (cross-app triage), [Ghost](/ghost) (drafts and search) and [iCloud for Omarchy](/icloud).

@@ -88,7 +88,7 @@ Apple's web API has no access to iMessage, Passwords or Safari sync.
 
 ## Replacing the rest of macOS {#suite}
 
-Once iCloud is running, the rest of the [Omarchy apps](/omarchy) cover the other gaps after leaving a Mac:
+Once iCloud is running, these apps cover the other gaps after leaving a Mac:
 
 - [Omacloud](https://omacloud.computer): encrypted backup, folder/settings sync and machine migration on plain `restic`, plus 24/7 remote MCP access to your files ([how it works](/blog/omacloud-for-the-agentic-era)).
 - [Messages](/messages): WhatsApp, Telegram, Signal and Android SMS in one window, saved as plain folders on disk with a Screener for strangers.
@@ -104,4 +104,3 @@ Once iCloud is running, the rest of the [Omarchy apps](/omarchy) cover the other
 - [Releases](https://github.com/ferdousbhai/icloud-for-omarchy/releases)
 - [CLI reference](https://github.com/ferdousbhai/icloud-for-omarchy/blob/main/docs/CLI.md)
 - Install scripts: [suite](https://github.com/ferdousbhai/icloud-for-omarchy/blob/main/install-everything.sh), [apps](https://github.com/ferdousbhai/icloud-for-omarchy/blob/main/install.sh)
-- Staying on a Mac for now? See [Mac apps](/mac).

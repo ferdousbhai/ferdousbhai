@@ -6,13 +6,13 @@ description: Open-source local personal AI assistant for Omarchy, Linux and Appl
 
 # Ghost
 
-Open-source personal AI assistant over your local mail, chats, calendar, reminders, notes, photos, files and GitHub on [Omarchy](/omarchy), Arch Linux and [Apple Silicon macOS](/mac). Built as a native Rust daemon (`ghostd`) with a GTK4 prompt bar on Linux and SwiftUI `Ghost.app` on macOS, it sits one key away from any window and runs on local models or the AI subscriptions you already pay for.
+Open-source personal AI assistant over your local mail, chats, calendar, reminders, notes, photos, files and GitHub on Omarchy, Arch Linux and Apple Silicon macOS. Built as a native Rust daemon (`ghostd`) with a GTK4 prompt bar on Linux and SwiftUI `Ghost.app` on macOS, it sits one key away from any window and runs on local models or the AI subscriptions you already pay for.
 
 ![Ghost: For you hover triage, 1-click archive, and ghost-bar answer with clickable sources](/img/work/ghost.mp4)
 
 ## Install
 
-On [Omarchy](/omarchy):
+On Omarchy:
 
 {install:ghost}
 
@@ -24,7 +24,7 @@ ghost setup
 ghost say "What should I focus on today?"
 ```
 
-On [Apple Silicon macOS](/mac) (macOS 15+):
+On Apple Silicon macOS (macOS 15+):
 
 {install-macos:ghost}
 
@@ -53,4 +53,4 @@ Ghost splits fast background routing from conversation using [Ghost Models](/gho
 - [Source and issues](https://github.com/ferdousbhai/ghost), Apache-2.0
 - [For you](/for-you) and [Ghost Models](/ghost-models)
 - [Releases](https://github.com/ferdousbhai/ghost/releases)
-- Connects to [iCloud for Omarchy](/icloud), [Messages](/messages), [Cloudmail](/cloudmail), [Recall](/recall) and [Omacloud](https://omacloud.computer); see [Mac apps](/mac) and [Omarchy apps](/omarchy).
+- Connects to [iCloud for Omarchy](/icloud), [Messages](/messages), [Cloudmail](/cloudmail), [Recall](/recall) and [Omacloud](https://omacloud.computer).

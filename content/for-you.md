@@ -6,7 +6,7 @@ description: Your local AI chief of staff across mail, chats, calendar, and GitH
 
 # For you
 
-Your local AI chief of staff across mail, chats, calendar, GitHub and reminders, on [Omarchy](/omarchy), Linux and [Apple Silicon macOS](/mac). It mutes the noise in the background with a tiny local model (or cloud Gemini), queues reversible 1-click actions with an undo ledger, and wakes [Ghost](/ghost), `agy`, Claude Code, Codex or any script when real events hit.
+Your local AI chief of staff across mail, chats, calendar, GitHub and reminders, on Omarchy, Linux and Apple Silicon macOS. It mutes the noise in the background with a tiny local model (or cloud Gemini), queues reversible 1-click actions with an undo ledger, and wakes [Ghost](/ghost), `agy`, Claude Code, Codex or any script when real events hit.
 
 ![For you: cross-app triage in the Omarchy bar with local ghost-decision-0.8b, 1-click archive and Undo ledger](/img/work/for-you.mp4)
 
@@ -55,4 +55,4 @@ Decision-gated event triggers (`for-you wait`) wake Claude Code, Codex, `agy`, [
 - [Source and issues](https://github.com/ferdousbhai/for-you), Apache-2.0
 - [Releases](https://github.com/ferdousbhai/for-you/releases)
 - [Install script](https://github.com/ferdousbhai/for-you/releases/latest/download/install.sh)
-- [Ghost Models](/ghost-models), [Mac apps](/mac) and [Omarchy apps](/omarchy)
+- [Ghost Models](/ghost-models)

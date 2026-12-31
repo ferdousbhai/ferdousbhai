@@ -6,17 +6,17 @@ description: Native Omarchy and Apple Silicon macOS live-coding music studio wit
 
 # Algorave
 
-Native live-coding music studio for [Omarchy](/omarchy) and [Apple Silicon macOS](/mac). Runs Strudel and Superdough locally in a native GTK 4 (Linux) or SwiftUI (macOS) studio that follows your system theme, with a time-aware AI DJ that plays patterns, lets them breathe and evolves sets continuously.
+Native live-coding music studio for Omarchy and Apple Silicon macOS. Runs Strudel and Superdough locally in a native GTK 4 (Linux) or SwiftUI (macOS) studio that follows your system theme, with a time-aware AI DJ that plays patterns, lets them breathe and evolves sets continuously.
 
 ![Algorave: local AI DJ composing a 132 BPM Berlin techno groove in Strudel, pacing with sleep, then blending in a 303 acid line on steer](/img/work/algorave.mp4)
 
 ## Install
 
-On [Omarchy](/omarchy):
+On Omarchy:
 
 {install:algorave}
 
-On [Apple Silicon macOS](/mac) (macOS 15+, no `sudo`):
+On Apple Silicon macOS (macOS 15+, no `sudo`):
 
 {install-macos:algorave}
 
@@ -44,5 +44,3 @@ Outputs JSON over a private Unix socket (`$XDG_RUNTIME_DIR/algorave/control.sock
 ## Open source
 
 [Source and releases](https://github.com/ferdousbhai/algorave), MIT (embedded Strudel and Superdough components are AGPL-3.0-or-later).
-
-See [Mac apps](/mac) and [Omarchy apps](/omarchy).
