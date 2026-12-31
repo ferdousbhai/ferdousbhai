@@ -42,9 +42,9 @@ Design work follows the skills in `.claude/skills/` (`landing-page-design`,
   and posters in `public/img/work/` are tracked; this repo has no recorder, so record a changed
   scene outside it (step `render(t)` at 30 fps, encode with ffmpeg). Scenes hold invented sample
   content only: never a real person, address, file, message or location.
-- `motion/covers.html?<slug>`: draws a project's homepage picture, one softly lit 3D object in its own
-  colour. For a new project add a scene there, screenshot it at 1000x1000 with a headless
-  Chromium and save it as a 640x640 WebP in `public/img/cover/`.
+- `motion/covers.md`: the prompts behind the homepage pictures, one scene per project in one shared style,
+  generated with Gemini. For a new project add a scene there, generate it with the same style text and save
+  it as an 800x800 WebP in `public/img/cover/`.
 - `content/<slug>.md`: any other file is a page served at `/<slug>` (and `/<slug>.md`), with
   `title`, `description` and optional `seo_title` frontmatter and a body in plain markdown: headings, paragraphs,
   bullet lists, fenced code, images or `.mp4` clips on their own line (PNG, WebP, or `.mp4` with a

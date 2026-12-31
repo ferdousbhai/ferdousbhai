@@ -186,12 +186,14 @@ const mp4DurationSeconds = (src) => {
 const localHref = (url) => (url.startsWith(`${SITE_URL}/`) ? url.slice(SITE_URL.length) : url);
 
 // A project's picture is found by its name: public/img/cover/<slug>.webp. The
-// first row (5 cards on a laptop) loads eagerly to anchor LCP, the rest lazily.
+// first row (5 cards on a laptop) loads eagerly to anchor LCP, the rest lazily. The
+// address carries a hash of the picture, since browsers keep images for a week.
 const mediaHtml = (label, eager) => {
   const src = `/img/cover/${slugOf(label)}.webp`;
   const { width, height } = imageSize(src);
+  const version = createHash("sha256").update(readFileSync(publicDir + src.slice(1))).digest("hex").slice(0, 10);
   const imgAttrs = eager ? 'fetchpriority="high"' : 'loading="lazy"';
-  return `<img class="work__media" src="${src}" alt="" width="${width}" height="${height}" ${imgAttrs} decoding="async">`;
+  return `<img class="work__media" src="${src}?v=${version}" alt="" width="${width}" height="${height}" ${imgAttrs} decoding="async">`;
 };
 
 let projectIndex = 0;
@@ -701,48 +703,41 @@ const docStylesheet = minifyCss(`
 // share cards never show it, so its styles stay out of their bytes and out of
 // the cards' hashes.
 const galleryStylesheet = minifyCss(`
-.frame { max-width: 90rem; }
-.bar { padding-block: 24px 16px; }
-h1.bar__name {
-  margin: 0;
-  font-size: 3rem;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-.stage { padding-top: 8px; }
-/* One even grid: every project has the same picture, name and sentence. */
+body { padding: 0; }
+.frame { --gutter: 12px; max-width: none; }
+.bar { padding-block: 16px; }
+h1.bar__name { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+.stage { padding: 0 0 24px; }
+/* One even grid, edge to edge: every project has the same picture, name and
+   sentence, and the pictures lead. */
 .work {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 12px;
+  gap: 24px 2px;
 }
 .work__link { display: block; }
+.work__link:focus-visible { outline-offset: -2px; }
 .work__media {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 16px;
 }
-.work__name { margin: 12px 0 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.work__name, .work__blurb { margin: 0 var(--gutter); font-size: 0.875rem; line-height: 1.25rem; }
+.work__name { margin-top: 8px; font-weight: 500; }
 /* External links keep a quiet arrow, so visitors know before clicking. */
-.work__link:not([href^="/"]) .work__name::after { content: "↗"; margin-left: 4px; color: var(--dim); font-size: 0.875rem; }
-.work__blurb { margin: 0; color: var(--dim); font-size: 0.875rem; line-height: 1.25rem; }
+.work__link:not([href^="/"]) .work__name::after { content: "↗"; margin-left: 4px; color: var(--dim); font-size: 0.75rem; }
+.work__blurb { color: var(--dim); }
 .work__link:hover .work__name { color: var(--accent); }
 
 @media (prefers-reduced-motion: no-preference) {
   .work__name { transition: color 300ms var(--ease); }
 }
-@media (width < 40rem) {
-  body { padding: 0; }
-  .bar { padding-block: 16px 8px; }
-  h1.bar__name { font-size: 1.5rem; line-height: 2rem; }
-  .stage { row-gap: 8px; padding-top: 0; }
-}
 @media (min-width: 60rem) {
-  .work { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 16px; }
+  .frame { --gutter: 16px; }
+  .work { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 `);
 

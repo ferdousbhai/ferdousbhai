@@ -198,7 +198,7 @@ describe("built site artifacts", () => {
 
     for (const { from, url } of links) {
       if (!url.startsWith("/") && !url.startsWith("#")) continue;
-      const [rawPath, hash] = url.startsWith("#") ? [from, url.slice(1)] : url.split("#");
+      const [rawPath, hash] = url.startsWith("#") ? [from, url.slice(1)] : url.replace(/\?[^#]*/, "").split("#");
       const normalized = rawPath === "/" ? "/" : rawPath.replace(/\/$/, "");
       const ok =
         existsSync(`${publicDir}${rawPath.slice(1)}`) ||
