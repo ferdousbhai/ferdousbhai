@@ -263,5 +263,11 @@ describe("built site artifacts", () => {
     assert.match(llms, /https:\/\/ferdousbhai\.com\/ghost/);
     assert.match(llms, /https:\/\/ferdousbhai\.com\/for-you/);
     assert.match(llms, /https:\/\/ferdousbhai\.com\/ghost-models/);
+
+    const notFound = readFileSync(`${publicDir}404.html`, "utf8");
+    assert.equal(notFound.includes("\u2014"), false, "unexpected em dash in 404.html");
+    assert.match(notFound, /<meta name="robots" content="noindex">/);
+    assert.match(notFound, /<h1>Not found<\/h1>/);
+    assert.match(notFound, /href="\/"/);
   });
 });

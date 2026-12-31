@@ -1330,7 +1330,35 @@ const routeHeaders = routes
   )
   .join("\n\n");
 
+const notFoundHtml = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not found · ${escapeHtml(meta.title)}</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="${BG}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>${docStyleCss}</style>
+</head>
+<body>
+<div class="frame">
+<header class="bar">${headerNavHtml("/404", "Not found")}</header>
+<main class="stage">
+<article class="doc">
+<h1>Not found</h1>
+<p>This page does not exist. <a href="/">Back to ${escapeHtml(meta.title)}</a>.</p>
+</article>
+</main>
+<footer class="foot">${contactLinksHtml}</footer>
+</div>
+</body>
+</html>
+`;
+
 const generatedFiles = {
+  "404.html": notFoundHtml,
   "_headers": `/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' ${styleHash(homeStyleCss)} ${styleHash(docStyleCss)}; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
