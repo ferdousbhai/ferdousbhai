@@ -86,6 +86,8 @@ Both `decision/` and `agent/` live in [ferdousbhai/ghost-models](https://github.
 bash flywheel/weekly_pipeline.sh --model all --auto --start-if-stopped
 ```
 
+For hosted BF16 LoRA to GGUF fine-tuning without setting up a GPU box, upload JSONL shards at [summonghost.com/#/train](https://summonghost.com/#/train) (`$5` prepaid minimum, `$1.50` per 1M Spot tokens for `0.8B` or `$3.50` per 1M for `E2B`, built for structured triage, routing, tool veto, and 3-tool calling).
+
 ## Links
 
 - [Why Ghost runs two models](/blog/ghost-decision-0-8b)
