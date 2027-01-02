@@ -688,6 +688,9 @@ const docStylesheet = minifyCss(`
 // The homepage's gallery, inlined on the homepage alone: the other pages and the
 // share cards never show it, so its styles stay out of their bytes and out of
 // the cards' hashes.
+const desktopRows = Math.max(1, Math.ceil(projects.length / 5));
+const desktopRowGapRule =
+  desktopRows > 1 ? `.work > li:nth-child(-n+${(desktopRows - 1) * 5}) { margin-bottom: 16px; }` : "";
 const galleryStylesheet = minifyCss(`
 .stage { padding: 0 0 24px; }
 /* One even grid, edge to edge: every project has the same picture, name and
@@ -719,6 +722,38 @@ const galleryStylesheet = minifyCss(`
 }
 @media (min-width: 60rem) {
   .work { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+/* Fit the whole gallery in one laptop screen: image rows share the leftover
+   viewport height equally up to their 1:1 square size, cropping gently with
+   object-fit instead of pushing the footer below the fold. */
+@media (min-width: 60rem) and (min-height: 36rem) {
+  body { height: 100svh; }
+  .stage {
+    min-height: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    container-type: inline-size;
+  }
+  .work {
+    flex: 1;
+    min-height: 0;
+    align-content: start;
+    grid-template-rows: repeat(${desktopRows}, minmax(0, calc((100cqi - 8px) / 5)) auto auto);
+    row-gap: 0;
+  }
+  .work > li, .work__link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+  ${desktopRowGapRule}
+  .work__media {
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+  }
 }
 `);
 
